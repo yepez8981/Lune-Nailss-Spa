@@ -1,0 +1,832 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Instructora | Lune Nailss Spa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+  </script>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">☾</span>
+        <span class="brand-name">Lune <span>Nailss Spa</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="student.html">Vista alumna</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="badge" id="adminStatus">Acceso privado</span>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
+        <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <main class="auth-shell" id="loginShell">
+    <div class="auth-card">
+      <p class="eyebrow">Administración</p>
+      <h1>Panel de instructora</h1>
+      <p>Entra con tu cuenta de <strong>admin</strong> o <strong>instructor</strong> para gestionar masterclasses, alumnas, pagos y certificados.</p>
+      <form id="loginForm">
+        <div class="field"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@lunenailssspa.com"></div>
+        <div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar al panel</button>
+        <div class="form-msg" id="loginMsg"></div>
+      </form>
+      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres alumna? <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Ir al panel de alumna</a></p>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main class="panel-main" id="dash" style="display:none">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Panel de gestión</p>
+        <h1>Hola, <span id="adminName">instructora</span></h1>
+        <p class="muted-sm" id="roleHint">Gestiona tu academia desde un solo lugar.</p>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs" id="adminTabs">
+      <button class="tab-btn active" data-tab="courses">1. Masterclasses</button>
+      <button class="tab-btn" data-tab="content">2. Módulos · Etapas · Sesiones</button>
+      <button class="tab-btn" data-tab="users">3. Usuarios y roles</button>
+      <button class="tab-btn" data-tab="enrollments">4. Inscripciones y pagos</button>
+      <button class="tab-btn" data-tab="certificates">5. Certificados</button>
+      <button class="tab-btn" data-tab="config" id="tabConfigBtn">6. Configuración</button>
+    </div>
+
+    <!-- 1. MASTERCLASSES -->
+    <section class="tab-panel active" id="tab-courses">
+      <div class="panel-grid">
+        <div class="card">
+          <h3 id="courseFormTitle">Nueva masterclass</h3>
+          <p class="muted-sm" style="margin:6px 0 18px">Define el curso; luego agrégale módulos, etapas y sesiones.</p>
+          <form id="courseForm">
+            <input type="hidden" id="courseId">
+            <div class="field"><label for="courseTitle">Título *</label><input id="courseTitle" required placeholder="Ej. Manicure Ruso Profesional"></div>
+            <div class="field"><label for="courseSubtitle">Subtítulo</label><input id="courseSubtitle" placeholder="Técnica, precisión y acabado impecable"></div>
+            <div class="field"><label for="courseDesc">Descripción</label><textarea id="courseDesc" placeholder="Qué aprenderá la alumna..."></textarea></div>
+            <div class="form-grid">
+              <div class="field"><label for="courseCategory">Categoría</label><select id="courseCategory"><option>Manicure</option><option>Pedicure</option><option>Nail Art</option><option>Negocio</option><option>Otro</option></select></div>
+              <div class="field"><label for="courseLevel">Nivel</label><input id="courseLevel" placeholder="Principiante a Intermedio"></div>
+              <div class="field"><label for="coursePrice">Precio (USD)</label><input id="coursePrice" type="number" min="0" step="1" value="0"></div>
+              <div class="field"><label for="courseStatus">Estado</label><select id="courseStatus"><option value="draft">Borrador</option><option value="published">Publicada</option><option value="archived">Archivada</option></select></div>
+            </div>
+            <div class="field"><label for="courseCover">URL de portada (Drive u otra)</label><input id="courseCover" placeholder="https://drive.google.com/..."></div>
+            <div class="field" id="instructorField" style="display:none"><label for="courseInstructor">Instructora asignada</label><select id="courseInstructor"></select></div>
+            <button class="btn btn-primary btn-block" type="submit">Guardar masterclass</button>
+            <button class="btn btn-ghost btn-block" type="button" id="resetCourseBtn" style="margin-top:8px">Limpiar formulario</button>
+            <div class="msg" id="courseMsg"></div>
+          </form>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px">Masterclasses registradas</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Masterclass</th><th>Estado</th><th>Precio</th><th>Módulos</th><th>Sesiones</th><th>Acciones</th></tr></thead>
+            <tbody id="courseTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CONTENIDO -->
+    <section class="tab-panel" id="tab-content">
+      <div class="card" style="margin-bottom:22px">
+        <div class="form-grid" style="align-items:end">
+          <div class="field" style="margin-bottom:0"><label for="contentCourseSelect">Masterclass a editar</label><select id="contentCourseSelect"></select></div>
+          <div class="field" style="margin-bottom:0"><button class="btn btn-outline" id="syncDriveBtn">Sincronizar permisos de Drive</button><div class="field-hint" id="syncDriveMsg">Solo aplica si Config → Modo de Drive = Privado por correo.</div></div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:22px">
+        <!-- MÓDULOS -->
+        <div class="card">
+          <h3>Módulos</h3>
+          <p class="muted-sm" style="margin:6px 0 14px">Agrupa etapas de la masterclass.</p>
+          <form id="moduleForm">
+            <input type="hidden" id="moduleId">
+            <div class="field"><label for="moduleTitle">Título del módulo *</label><input id="moduleTitle" required placeholder="Módulo 1 · Preparación"></div>
+            <div class="field"><label for="moduleDesc">Descripción</label><input id="moduleDesc" placeholder="Bases y herramientas"></div>
+            <div class="field"><label for="moduleOrder">Orden</label><input id="moduleOrder" type="number" min="1" value="1"></div>
+            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar módulo</button>
+            <div class="msg" id="moduleMsg"></div>
+          </form>
+          <div class="session-list" id="moduleList" style="margin-top:14px"></div>
+        </div>
+
+        <!-- ETAPAS -->
+        <div class="card">
+          <h3>Etapas</h3>
+          <p class="muted-sm" style="margin:6px 0 14px">Dentro de un módulo, define cada etapa del proceso.</p>
+          <form id="stageForm">
+            <input type="hidden" id="stageId">
+            <div class="field"><label for="stageModule">Módulo *</label><select id="stageModule" required></select></div>
+            <div class="field"><label for="stageTitle">Título de la etapa *</label><input id="stageTitle" required placeholder="Etapa 1 · Set-up y materiales"></div>
+            <div class="field"><label for="stageDesc">Descripción</label><input id="stageDesc"></div>
+            <div class="field"><label for="stageOrder">Orden</label><input id="stageOrder" type="number" min="1" value="1"></div>
+            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar etapa</button>
+            <div class="msg" id="stageMsg"></div>
+          </form>
+          <div class="session-list" id="stageList" style="margin-top:14px"></div>
+        </div>
+
+        <!-- SESIONES -->
+        <div class="card">
+          <h3>Sesiones (proceso de clases)</h3>
+          <p class="muted-sm" style="margin:6px 0 14px">Cada sesión es una clase con su video y material.</p>
+          <form id="sessionForm">
+            <input type="hidden" id="sessionId">
+            <div class="field"><label for="sessionModule">Módulo *</label><select id="sessionModule" required></select></div>
+            <div class="field"><label for="sessionStage">Etapa *</label><select id="sessionStage" required></select></div>
+            <div class="field"><label for="sessionTitle">Título de la sesión *</label><input id="sessionTitle" required placeholder="Bienvenida y herramientas"></div>
+            <div class="field"><label for="sessionDesc">Descripción</label><textarea id="sessionDesc" style="min-height:64px"></textarea></div>
+            <div class="field"><label for="sessionProvider">Proveedor de video</label><select id="sessionProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option><option value="custom">Otro (URL directa)</option></select></div>
+            <div class="field"><label for="sessionVideo">Enlace o ID del video</label><input id="sessionVideo" placeholder="Pega URL de YouTube / Drive o el ID del archivo"><div class="field-hint">YouTube: watch?v=... · Drive: /d/ID/view · o solo el ID.</div></div>
+            <div class="dropzone" id="dropzone">
+              <strong>↑ Arrastra un video aquí o haz clic</strong>
+              <span>Sube directo a Drive (archivos ≤ 20 MB). Para clases largas, sube manualmente a Drive o YouTube y pega el enlace.</span>
+              <input type="file" id="videoFile" accept="video/*" style="display:none">
+            </div>
+            <div class="upload-result" id="uploadMsg"></div>
+            <div class="form-grid">
+              <div class="field"><label for="sessionDuration">Duración (min)</label><input id="sessionDuration" type="number" min="0" value="0"></div>
+              <div class="field"><label for="sessionOrder">Orden</label><input id="sessionOrder" type="number" min="1" value="1"></div>
+            </div>
+            <div class="field"><label for="sessionMaterial">URL de material / PDF</label><input id="sessionMaterial" placeholder="https://drive.google.com/..."></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:400"><input type="checkbox" id="sessionPreview" style="width:auto"> Mostrar como vista previa pública</label>
+            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar sesión</button>
+            <button class="btn btn-ghost btn-sm btn-block" type="button" id="resetSessionBtn" style="margin-top:8px">Limpiar sesión</button>
+            <div class="msg" id="sessionMsg"></div>
+          </form>
+          <div class="session-list" id="sessionList" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. USUARIOS -->
+    <section class="tab-panel" id="tab-users">
+      <div class="panel-grid">
+        <div class="card">
+          <h3 id="userFormTitle">Nuevo usuario</h3>
+          <p class="muted-sm" style="margin:6px 0 18px">Roles: <strong>admin</strong> (control total), <strong>instructor</strong> (sus masterclasses) y <strong>student</strong> (alumna).</p>
+          <form id="userForm">
+            <input type="hidden" id="userId">
+            <div class="field"><label for="userName">Nombre *</label><input id="userName" required placeholder="Nombre completo"></div>
+            <div class="field"><label for="userEmail">Correo *</label><input id="userEmail" type="email" required placeholder="nombre@correo.com"></div>
+            <div class="field"><label for="userPassword">Contraseña</label><input id="userPassword" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres (dejar vacía para no cambiar)"></div>
+            <div class="form-grid">
+              <div class="field"><label for="userRole">Rol</label><select id="userRole"><option value="student">student (alumna)</option><option value="instructor">instructor (profesora)</option><option value="admin">admin (profesora dueña)</option></select></div>
+              <div class="field"><label for="userStatus">Estado</label><select id="userStatus"><option value="active">Activo</option><option value="blocked">Bloqueado</option></select></div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="userSubmitBtn">Guardar usuario</button>
+            <button class="btn btn-ghost btn-block" type="button" id="resetUserBtn" style="margin-top:8px">Limpiar</button>
+            <div class="msg" id="userMsg"></div>
+          </form>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px">Usuarios registrados</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="userTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INSCRIPCIONES -->
+    <section class="tab-panel" id="tab-enrollments">
+      <div class="panel-grid">
+        <div class="card">
+          <h3>Dar acceso / registrar pago</h3>
+          <p class="muted-sm" style="margin:6px 0 18px">Pago manual (Zelle / CashApp / Venmo). Al poner estado <strong>active</strong> la alumna ve las clases; si Drive está en modo privado, se le da permiso por correo automáticamente.</p>
+          <form id="enrollForm">
+            <div class="field"><label for="enrollCourse">Masterclass *</label><select id="enrollCourse" required></select></div>
+            <div class="field"><label for="enrollEmail">Correo de la alumna *</label><input id="enrollEmail" type="email" required placeholder="alumna@correo.com"><div class="field-hint">Si no existe, se crea la cuenta con contraseña temporal <code>lune123</code>.</div></div>
+            <div class="field"><label for="enrollStudentName">Nombre (solo si es nueva)</label><input id="enrollStudentName" placeholder="Nombre para el certificado"></div>
+            <div class="form-grid">
+              <div class="field"><label for="enrollStatus">Estado</label><select id="enrollStatus"><option value="active">active (acceso activo)</option><option value="pending">pending (esperando pago)</option><option value="completed">completed (finalizó)</option><option value="cancelled">cancelled (cancelado)</option></select></div>
+              <div class="field"><label for="enrollMethod">Método de pago</label><select id="enrollMethod"><option value="zelle">Zelle</option><option value="cashapp">CashApp</option><option value="venmo">Venmo</option><option value="manual">Otro / manual</option></select></div>
+            </div>
+            <div class="field"><label for="enrollRef">Referencia / comprobante</label><input id="enrollRef" placeholder="Últimos dígitos o nota del pago"></div>
+            <button class="btn btn-primary btn-block" type="submit">Guardar acceso</button>
+            <div class="msg" id="enrollMsg"></div>
+          </form>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px">Inscripciones</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Alumna</th><th>Masterclass</th><th>Pago</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="enrollTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CERTIFICADOS -->
+    <section class="tab-panel" id="tab-certificates">
+      <div class="panel-grid">
+        <div class="card">
+          <h3>Emitir certificado</h3>
+          <p class="muted-sm" style="margin:6px 0 18px">Se genera un código único verificable. Requiere inscripción activa y el progreso mínimo configurado (por defecto 100%).</p>
+          <form id="certForm">
+            <div class="field"><label for="certCourse">Masterclass *</label><select id="certCourse" required></select></div>
+            <div class="field"><label for="certStudent">Alumna inscrita *</label><select id="certStudent" required></select></div>
+            <div class="card" style="background:#FCF8F2;margin-bottom:14px"><div class="progress-row"><span>Requisito de progreso</span><span id="certRequirement">-</span></div><div class="progress"><div class="progress-bar" id="certProgressBar" style="width:0%"></div></div></div>
+            <button class="btn btn-gold btn-block" type="submit">Emitir certificado</button>
+            <div class="msg" id="certMsg"></div>
+          </form>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px">Certificados emitidos</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Código</th><th>Alumna</th><th>Masterclass</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="certTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONFIGURACIÓN -->
+    <section class="tab-panel" id="tab-config">
+      <div class="panel-grid">
+        <div class="card">
+          <h3>Marca y pagos</h3>
+          <form id="configForm" style="margin-top:16px">
+            <div class="field"><label for="cfgBrand">Nombre de la marca</label><input id="cfgBrand"></div>
+            <div class="field"><label for="cfgTagline">Frase / tagline</label><input id="cfgTagline"></div>
+            <div class="form-grid">
+              <div class="field"><label for="cfgEmail">Correo de contacto</label><input id="cfgEmail" type="email"></div>
+              <div class="field"><label for="cfgInstagram">Instagram</label><input id="cfgInstagram"></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="cfgWhatsapp">WhatsApp (con código de país)</label><input id="cfgWhatsapp" placeholder="+1 305 000 0000"></div>
+              <div class="field"><label for="cfgCurrency">Moneda</label><input id="cfgCurrency" value="USD"></div>
+            </div>
+            <div class="field"><label for="cfgPayments">Instrucciones de pago (Zelle / CashApp / Venmo)</label><textarea id="cfgPayments" style="min-height:140px"></textarea></div>
+            <h3 style="margin:18px 0 12px">Videos y certificados</h3>
+            <div class="form-grid">
+              <div class="field"><label for="cfgVideoProvider">Proveedor por defecto</label><select id="cfgVideoProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option></select></div>
+              <div class="field"><label for="cfgDriveSharing">Modo de Drive</label><select id="cfgDriveSharing"><option value="link">Enlace (embebible, NO privado)</option><option value="private">Privado por correo (solo alumnas)</option></select><div class="field-hint">Privado abre en pestaña nueva con cuenta Google; no se puede embeber.</div></div>
+            </div>
+            <div class="field"><label for="cfgMinProgress">Progreso mínimo para certificado (%)</label><input id="cfgMinProgress" type="number" min="1" max="100" value="100"></div>
+            <button class="btn btn-primary btn-block" type="submit">Guardar configuración</button>
+            <div class="msg" id="configMsg"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Cambiar mi contraseña</h3>
+          <form id="passwordForm" style="margin-top:16px">
+            <div class="field"><label for="pwdCurrent">Contraseña actual</label><input id="pwdCurrent" type="password" required></div>
+            <div class="field"><label for="pwdNew">Nueva contraseña (mínimo 8)</label><input id="pwdNew" type="password" required minlength="8"></div>
+            <button class="btn btn-outline btn-block" type="submit">Actualizar contraseña</button>
+            <div class="msg" id="pwdMsg"></div>
+          </form>
+          <div class="card" style="background:#FCF8F2;margin-top:22px">
+            <h3 style="font-size:22px;margin-bottom:8px">Credenciales iniciales</h3>
+            <p class="muted-sm">Se crean al ejecutar <code>setupLune()</code> y aparecen en <strong>Ver → Registros</strong>:</p>
+            <p class="muted-sm" style="margin-top:10px">admin@lunenailssspa.com / LuneAdmin2026!<br>profesora@lunenailssspa.com / LuneProfe2026!</p>
+            <p class="muted-sm" style="margin-top:10px">Cámbialas en cuanto entres.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var TOKEN_KEY = 'lune_admin_token';
+    var token = localStorage.getItem(TOKEN_KEY) || '';
+    var DB = { courses: [], modules: [], stages: [], sessions: [], users: [], students: [], enrollments: [], certificates: [], session_user: null };
+
+    function byId(id) { return document.getElementById(id); }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function setMsg(id, text, type) { var el = byId(id); el.textContent = text || ''; el.className = (id === 'courseMsg' || id === 'loginMsg' || id === 'configMsg' || id === 'pwdMsg' || id === 'userMsg' || id === 'enrollMsg' || id === 'certMsg') ? 'msg ' + (type || '') : 'form-msg ' + (type || ''); }
+    async function api(action, payload, tok) {
+      if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1) {
+        throw new Error('Configura API_URL en admin.html con la URL de tu Apps Script (/exec).');
+      }
+      var res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || {}, token: tok || null })
+      });
+      var data = await res.json();
+      if (data && data.ok === false) throw new Error(data.error || 'Error en la API');
+      return data;
+    }
+    function isAdmin() { return DB.session_user && DB.session_user.role === 'admin'; }
+    function showLogin() { byId('loginShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; byId('adminStatus').textContent = 'Acceso privado'; }
+    function showDash() { byId('loginShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; byId('adminStatus').textContent = 'Sesión activa · ' + (DB.session_user ? DB.session_user.role : ''); }
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
+    }
+    function badge(status) { return '<span class="badge ' + esc(status || '') + '">' + esc(status || '-') + '</span>'; }
+    function fillSelect(el, items, valueKey, labelKey, placeholder, selected) {
+      var current = selected !== undefined ? String(selected) : String(el.value || '');
+      el.innerHTML = (placeholder ? '<option value="">' + esc(placeholder) + '</option>' : '') +
+        (items || []).map(function (it) {
+          return '<option value="' + esc(it[valueKey]) + '">' + esc(it[labelKey]) + '</option>';
+        }).join('');
+      if (current && (items || []).some(function (it) { return String(it[valueKey]) === current; })) el.value = current;
+    }
+    function contentCourseId() { return String(byId('contentCourseSelect').value || ''); }
+    function modulesOf(courseId) { return (DB.modules || []).filter(function (m) { return String(m.course_id) === String(courseId); }).sort(function (a, b) { return Number(a.order_index || 0) - Number(b.order_index || 0); }); }
+    function stagesOf(moduleId) { return (DB.stages || []).filter(function (s) { return String(s.module_id) === String(moduleId); }).sort(function (a, b) { return Number(a.order_index || 0) - Number(b.order_index || 0); }); }
+    function sessionsOf(stageId) { return (DB.sessions || []).filter(function (s) { return String(s.stage_id) === String(stageId); }).sort(function (a, b) { return Number(a.order_index || 0) - Number(b.order_index || 0); }); }
+
+    function renderAll() {
+      byId('adminName').textContent = (DB.session_user && DB.session_user.name) || 'instructora';
+      byId('tabConfigBtn').style.display = isAdmin() ? '' : 'none';
+      byId('instructorField').style.display = isAdmin() ? '' : 'none';
+      byId('userRole').disabled = !isAdmin();
+      byId('roleHint').textContent = isAdmin()
+        ? 'Rol: admin · control total de usuarios, cursos, pagos, certificados y configuración.'
+        : 'Rol: instructor · gestionas tus masterclasses, alumnas y certificados.';
+      fillSelect(byId('courseInstructor'), (DB.users || []).filter(function (u) { return u.role === 'admin' || u.role === 'instructor'; }), 'id', 'name');
+      renderStats();
+      renderCourses();
+      renderCourseSelectors();
+      renderUsers();
+      renderEnrollments();
+      renderCertificates();
+      renderConfig();
+      renderContent();
+    }
+
+    /* ---------- Stats ---------- */
+    function renderStats() {
+      var active = (DB.enrollments || []).filter(function (e) { return e.status === 'active' || e.status === 'completed'; }).length;
+      byId('stats').innerHTML =
+        '<div class="stat"><div class="label">Masterclasses</div><div class="value">' + (DB.courses || []).length + '</div><div class="hint">Publicadas: ' + (DB.courses || []).filter(function (c) { return c.status === 'published'; }).length + '</div></div>' +
+        '<div class="stat"><div class="label">Sesiones</div><div class="value">' + (DB.sessions || []).length + '</div><div class="hint">En ' + (DB.modules || []).length + ' módulos / ' + (DB.stages || []).length + ' etapas</div></div>' +
+        '<div class="stat"><div class="label">Alumnas</div><div class="value">' + (DB.students || []).length + '</div><div class="hint">' + active + ' accesos activos</div></div>' +
+        '<div class="stat"><div class="label">Certificados</div><div class="value">' + (DB.certificates || []).length + '</div><div class="hint">Vigentes: ' + (DB.certificates || []).filter(function (c) { return c.status === 'valid'; }).length + '</div></div>';
+    }
+
+    /* ---------- 1. Cursos ---------- */
+    function renderCourses() {
+      var cMap = {}; (DB.courses || []).forEach(function (c) { cMap[String(c.id)] = c; });
+      var mCount = {}, sCount = {};
+      (DB.modules || []).forEach(function (m) { mCount[String(m.course_id)] = (mCount[String(m.course_id)] || 0) + 1; });
+      (DB.sessions || []).forEach(function (s) { sCount[String(s.course_id)] = (sCount[String(s.course_id)] || 0) + 1; });
+      byId('courseTable').innerHTML = (DB.courses || []).length ? (DB.courses || []).map(function (c) {
+        return '<tr><td><strong>' + esc(c.title) + '</strong>' + (c.subtitle ? '<div class="muted-sm">' + esc(c.subtitle) + '</div>' : '') + '</td>' +
+          '<td class="nowrap">' + badge(c.status) + '</td><td class="nowrap">$' + Number(c.price_usd || 0) + '</td>' +
+          '<td>' + (mCount[String(c.id)] || 0) + '</td><td>' + (sCount[String(c.id)] || 0) + '</td>' +
+          '<td class="nowrap"><div class="actions">' +
+            '<button class="btn btn-outline btn-sm" data-edit-course="' + esc(c.id) + '">Editar</button>' +
+            '<button class="btn btn-outline btn-sm" data-goto-content="' + esc(c.id) + '">Programa</button>' +
+            '<button class="btn btn-danger btn-sm" data-del-course="' + esc(c.id) + '">Eliminar</button>' +
+          '</div></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay masterclasses. Crea la primera con el formulario.</td></tr>';
+
+      byId('courseTable').querySelectorAll('[data-edit-course]').forEach(function (b) {
+        b.addEventListener('click', function () { editCourse(b.getAttribute('data-edit-course')); });
+      });
+      byId('courseTable').querySelectorAll('[data-goto-content]').forEach(function (b) {
+        b.addEventListener('click', function () { byId('contentCourseSelect').value = b.getAttribute('data-goto-content'); switchTab('content'); renderContent(); });
+      });
+      byId('courseTable').querySelectorAll('[data-del-course]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Eliminar esta masterclass con todos sus módulos, etapas y sesiones?')) return;
+          api('adminDeleteCourse', { courseId: b.getAttribute('data-del-course') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+    }
+    function editCourse(id) {
+      var c = (DB.courses || []).find(function (x) { return String(x.id) === String(id); });
+      if (!c) return;
+      byId('courseId').value = c.id;
+      byId('courseTitle').value = c.title || '';
+      byId('courseSubtitle').value = c.subtitle || '';
+      byId('courseDesc').value = c.description || '';
+      byId('courseCategory').value = c.category || 'Manicure';
+      byId('courseLevel').value = c.level || '';
+      byId('coursePrice').value = c.price_usd || 0;
+      byId('courseStatus').value = c.status || 'draft';
+      byId('courseCover').value = c.cover_url || '';
+      if (c.instructor_id) byId('courseInstructor').value = c.instructor_id;
+      byId('courseFormTitle').textContent = 'Editar masterclass';
+      setMsg('courseMsg', '', '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function resetCourseForm() {
+      byId('courseForm').reset(); byId('courseId').value = '';
+      byId('courseStatus').value = 'draft'; byId('coursePrice').value = 0;
+      byId('courseFormTitle').textContent = 'Nueva masterclass'; setMsg('courseMsg', '', '');
+    }
+
+    /* ---------- 2. Contenido ---------- */
+    function renderCourseSelectors() {
+      var opts = (DB.courses || []).map(function (c) { return { id: c.id, title: c.title + (c.status !== 'published' ? ' (' + c.status + ')' : '') }; });
+      var prevContent = contentCourseId();
+      fillSelect(byId('contentCourseSelect'), opts, 'id', 'title', null, prevContent || (DB.courses[0] ? DB.courses[0].id : ''));
+      if (!byId('contentCourseSelect').value && DB.courses[0]) byId('contentCourseSelect').value = DB.courses[0].id;
+      var prevEnroll = byId('enrollCourse').value;
+      fillSelect(byId('enrollCourse'), DB.courses, 'id', 'title', null, prevEnroll);
+      var prevCert = byId('certCourse').value;
+      fillSelect(byId('certCourse'), DB.courses, 'id', 'title', null, prevCert);
+    }
+
+    function renderContent() {
+      var cid = contentCourseId();
+      var mods = modulesOf(cid);
+      fillSelect(byId('stageModule'), mods, 'id', 'title', 'Selecciona un módulo');
+      fillSelect(byId('sessionModule'), mods, 'id', 'title', 'Selecciona un módulo');
+      syncStageSelect();
+
+      byId('moduleList').innerHTML = mods.length ? mods.map(function (m, i) {
+        return '<div class="session-item"><div class="session-main"><div class="session-title">' + (i + 1) + '. ' + esc(m.title) + '</div>' +
+          '<div class="session-sub">' + stagesOf(m.id).length + ' etapas</div></div>' +
+          '<div class="session-actions"><button class="icon-btn" data-del-module="' + esc(m.id) + '" title="Eliminar módulo y su contenido">✕</button></div></div>';
+      }).join('') : '<p class="muted-sm">Crea el primer módulo de esta masterclass.</p>';
+
+      var stageMod = byId('stageModule').value;
+      var stages = stageMod ? stagesOf(stageMod) : [];
+      byId('stageList').innerHTML = stages.length ? stages.map(function (st, i) {
+        return '<div class="session-item"><div class="session-main"><div class="session-title">' + (i + 1) + '. ' + esc(st.title) + '</div>' +
+          '<div class="session-sub">' + sessionsOf(st.id).length + ' sesiones</div></div>' +
+          '<div class="session-actions"><button class="icon-btn" data-del-stage="' + esc(st.id) + '" title="Eliminar etapa y sus sesiones">✕</button></div></div>';
+      }).join('') : '<p class="muted-sm">Selecciona un módulo para ver sus etapas.</p>';
+
+      var sessStage = byId('sessionStage').value;
+      var sesss = sessStage ? sessionsOf(sessStage) : [];
+      byId('sessionList').innerHTML = sesss.length ? sesss.map(function (s, i) {
+        return '<div class="session-item"><div class="session-main"><div class="session-title">' + (i + 1) + '. ' + esc(s.title) + '</div>' +
+          '<div class="session-sub">' + esc(s.video_provider || '') + (s.duration_min ? ' · ' + s.duration_min + ' min' : '') + (s.is_preview ? ' · vista previa' : '') + '</div></div>' +
+          '<div class="session-actions"><button class="icon-btn" data-edit-session="' + esc(s.id) + '" title="Editar sesión">✎</button>' +
+          '<button class="icon-btn" data-del-session="' + esc(s.id) + '" title="Eliminar sesión">✕</button></div></div>';
+      }).join('') : '<p class="muted-sm">Selecciona una etapa para ver sus sesiones.</p>';
+
+      byId('moduleList').querySelectorAll('[data-del-module]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Eliminar el módulo y todas sus etapas y sesiones?')) return;
+          api('adminDeleteModule', { moduleId: b.getAttribute('data-del-module') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+      byId('stageList').querySelectorAll('[data-del-stage]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Eliminar la etapa y sus sesiones?')) return;
+          api('adminDeleteStage', { stageId: b.getAttribute('data-del-stage') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+      byId('sessionList').querySelectorAll('[data-edit-session]').forEach(function (b) {
+        b.addEventListener('click', function () { editSession(b.getAttribute('data-edit-session')); });
+      });
+      byId('sessionList').querySelectorAll('[data-del-session]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Eliminar esta sesión?')) return;
+          api('adminDeleteSession', { sessionId: b.getAttribute('data-del-session') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+    }
+    function syncStageSelect() {
+      var mid = byId('sessionModule').value;
+      var prev = byId('sessionStage').value;
+      fillSelect(byId('sessionStage'), mid ? stagesOf(mid) : [], 'id', 'title', 'Selecciona una etapa', prev);
+    }
+    function editSession(id) {
+      var s = (DB.sessions || []).find(function (x) { return String(x.id) === String(id); });
+      if (!s) return;
+      byId('sessionId').value = s.id;
+      byId('sessionModule').value = s.module_id;
+      syncStageSelect();
+      byId('sessionStage').value = s.stage_id;
+      byId('sessionTitle').value = s.title || '';
+      byId('sessionDesc').value = s.description || '';
+      byId('sessionProvider').value = s.video_provider || 'youtube';
+      byId('sessionVideo').value = s.video_url || s.video_id || '';
+      byId('sessionDuration').value = s.duration_min || 0;
+      byId('sessionOrder').value = s.order_index || 1;
+      byId('sessionMaterial').value = s.material_url || '';
+      byId('sessionPreview').checked = !!s.is_preview;
+      setMsg('sessionMsg', '', '');
+    }
+    function resetSessionForm() {
+      byId('sessionForm').reset(); byId('sessionId').value = '';
+      byId('sessionDuration').value = 0; byId('sessionOrder').value = 1;
+      byId('uploadMsg').textContent = ''; setMsg('sessionMsg', '', '');
+      syncStageSelect();
+    }
+
+    /* ---------- 3. Usuarios ---------- */
+    function renderUsers() {
+      byId('userTable').innerHTML = (DB.users || []).length ? (DB.users || []).map(function (u) {
+        return '<tr><td><strong>' + esc(u.name) + '</strong></td><td>' + esc(u.email) + '</td>' +
+          '<td>' + badge(u.role) + '</td><td>' + badge(u.status) + '</td>' +
+          '<td class="nowrap"><button class="btn btn-outline btn-sm" data-edit-user="' + esc(u.id) + '">Editar</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Sin usuarios.</td></tr>';
+      byId('userTable').querySelectorAll('[data-edit-user]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var u = (DB.users || []).find(function (x) { return String(x.id) === b.getAttribute('data-edit-user'); });
+          if (!u) return;
+          byId('userId').value = u.id; byId('userName').value = u.name || ''; byId('userEmail').value = u.email || '';
+          byId('userPassword').value = ''; byId('userRole').value = u.role; byId('userStatus').value = u.status || 'active';
+          byId('userFormTitle').textContent = 'Editar usuario'; setMsg('userMsg', '', '');
+        });
+      });
+    }
+    function resetUserForm() {
+      byId('userForm').reset(); byId('userId').value = '';
+      byId('userRole').value = 'student'; byId('userStatus').value = 'active';
+      byId('userFormTitle').textContent = 'Nuevo usuario'; setMsg('userMsg', '', '');
+    }
+
+    /* ---------- 4. Inscripciones ---------- */
+    function renderEnrollments() {
+      byId('enrollTable').innerHTML = (DB.enrollments || []).length ? (DB.enrollments || []).map(function (e) {
+        return '<tr><td><strong>' + esc(e.student_name || e.student_email) + '</strong><div class="muted-sm">' + esc(e.student_email || '') + '</div></td>' +
+          '<td>' + esc(e.course_title || e.course_id) + '</td>' +
+          '<td>' + esc(e.payment_method || '-') + (e.payment_ref ? '<div class="muted-sm">' + esc(e.payment_ref) + '</div>' : '') + '</td>' +
+          '<td>' + Number(e.progress_percent || 0) + '%</td>' +
+          '<td>' + badge(e.status) + '</td>' +
+          '<td class="nowrap"><div class="actions">' +
+            '<button class="btn btn-outline btn-sm" data-cert-enroll="' + esc(e.user_id) + '|' + esc(e.course_id) + '">Certificado</button>' +
+            '<button class="btn btn-danger btn-sm" data-del-enroll="' + esc(e.id) + '">Eliminar</button>' +
+          '</div></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay inscripciones.</td></tr>';
+      byId('enrollTable').querySelectorAll('[data-cert-enroll]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var parts = b.getAttribute('data-cert-enroll').split('|');
+          switchTab('certificates');
+          byId('certCourse').value = parts[1];
+          renderCertStudents();
+          byId('certStudent').value = parts[0];
+          updateCertRequirement();
+        });
+      });
+      byId('enrollTable').querySelectorAll('[data-del-enroll]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Eliminar este acceso? También se quitan los permisos de Drive si aplica.')) return;
+          api('adminDeleteEnrollment', { enrollmentId: b.getAttribute('data-del-enroll') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+    }
+
+    /* ---------- 5. Certificados ---------- */
+    function renderCertStudents() {
+      var cid = byId('certCourse').value;
+      var enrolls = (DB.enrollments || []).filter(function (e) { return String(e.course_id) === String(cid); });
+      fillSelect(byId('certStudent'), enrolls.map(function (e) {
+        return { id: e.user_id, label: (e.student_name || e.student_email) + ' · ' + e.progress_percent + '% (' + e.status + ')' };
+      }), 'id', 'label', 'Selecciona una alumna');
+      updateCertRequirement();
+    }
+    function updateCertRequirement() {
+      var cid = byId('certCourse').value, uid = byId('certStudent').value;
+      var e = (DB.enrollments || []).find(function (x) { return String(x.course_id) === String(cid) && String(x.user_id) === String(uid); });
+      var pct = e ? Number(e.progress_percent || 0) : 0;
+      var min = Number((DB.config && DB.config.certificate_min_progress) || 100);
+      byId('certRequirement').textContent = pct + '% / mínimo ' + min + '%';
+      byId('certProgressBar').style.width = pct + '%';
+    }
+    function renderCertificates() {
+      var urlBase = API_URL && API_URL.indexOf('PEGA_AQUI') === -1 ? API_URL.split('?')[0] : '';
+      byId('certTable').innerHTML = (DB.certificates || []).length ? (DB.certificates || []).map(function (c) {
+        return '<tr><td class="nowrap"><span class="code-box">' + esc(c.certificate_code) + '</span></td>' +
+          '<td>' + esc(c.student_name || c.student_email) + '</td><td>' + esc(c.course_title || c.course_id) + '</td>' +
+          '<td class="nowrap">' + esc(c.issued_at || '-') + '</td><td>' + badge(c.status) + '</td>' +
+          '<td class="nowrap"><div class="actions">' +
+            '<a class="btn btn-outline btn-sm" href="' + esc(urlBase + '?page=certificate&code=' + encodeURIComponent(c.certificate_code)) + '" target="_blank" rel="noopener">Ver / Imprimir</a>' +
+            (c.status === 'valid' ? '<button class="btn btn-danger btn-sm" data-revoke-cert="' + esc(c.id) + '">Revocar</button>' : '') +
+          '</div></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no se han emitido certificados.</td></tr>';
+      byId('certTable').querySelectorAll('[data-revoke-cert]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('¿Revocar este certificado? Ya no será verificable.')) return;
+          api('adminRevokeCertificate', { certificateId: b.getAttribute('data-revoke-cert') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+      renderCertStudents();
+    }
+
+    /* ---------- 6. Config ---------- */
+    function renderConfig() {
+      var c = DB.config || {};
+      byId('cfgBrand').value = c.brand_name || '';
+      byId('cfgTagline').value = c.tagline || '';
+      byId('cfgEmail').value = c.contact_email || '';
+      byId('cfgInstagram').value = c.instagram || '';
+      byId('cfgWhatsapp').value = c.whatsapp || '';
+      byId('cfgCurrency').value = c.currency || 'USD';
+      byId('cfgPayments').value = c.payment_instructions || '';
+      byId('cfgVideoProvider').value = c.video_provider_default || 'youtube';
+      byId('cfgDriveSharing').value = c.drive_video_sharing || 'link';
+      byId('cfgMinProgress').value = c.certificate_min_progress || 100;
+    }
+
+    /* ---------- Carga ---------- */
+    async function loadDashboard() {
+      try {
+        DB = await api('adminGetDashboard', {}, token);
+        showDash();
+        renderAll();
+      } catch (err) {
+        localStorage.removeItem(TOKEN_KEY); token = '';
+        showLogin();
+        setMsg('loginMsg', err.message || 'No se pudo cargar el panel. Revisa API_URL.', 'error');
+      }
+    }
+
+    function init() {
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+      });
+      byId('contentCourseSelect').addEventListener('change', renderContent);
+      byId('stageModule').addEventListener('change', renderContent);
+      byId('sessionModule').addEventListener('change', function () { syncStageSelect(); renderContent(); });
+      byId('sessionStage').addEventListener('change', renderContent);
+      byId('certCourse').addEventListener('change', renderCertStudents);
+      byId('certStudent').addEventListener('change', updateCertRequirement);
+
+      byId('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', 'Verificando...', '');
+        api('adminLogin', { email: byId('adminEmail').value, password: byId('adminPassword').value })
+          .then(function (res) {
+            byId('loginBtn').disabled = false;
+            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            setMsg('loginMsg', '', ''); loadDashboard();
+          })
+          .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
+      });
+      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; showLogin(); });
+      byId('refreshBtn').addEventListener('click', loadDashboard);
+
+      /* Cursos */
+      byId('courseForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('courseMsg', 'Guardando...', '');
+        var payload = {
+          id: byId('courseId').value || undefined,
+          title: byId('courseTitle').value, subtitle: byId('courseSubtitle').value,
+          description: byId('courseDesc').value, category: byId('courseCategory').value,
+          level: byId('courseLevel').value, price_usd: Number(byId('coursePrice').value || 0),
+          cover_url: byId('courseCover').value, status: byId('courseStatus').value,
+          instructor_id: byId('courseInstructor').value || undefined
+        };
+        api('adminSaveCourse', payload, token)
+          .then(function () { setMsg('courseMsg', 'Masterclass guardada.', 'success'); resetCourseForm(); return loadDashboard(); })
+          .catch(function (err) { setMsg('courseMsg', err.message || err, 'error'); });
+      });
+      byId('resetCourseBtn').addEventListener('click', resetCourseForm);
+
+      /* Módulos */
+      byId('moduleForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('moduleMsg', 'Guardando...', '');
+        api('adminSaveModule', {
+          id: byId('moduleId').value || undefined, course_id: contentCourseId(),
+          title: byId('moduleTitle').value, description: byId('moduleDesc').value,
+          order_index: Number(byId('moduleOrder').value || 1)
+        }, token)
+          .then(function () { byId('moduleForm').reset(); byId('moduleOrder').value = 1; setMsg('moduleMsg', 'Módulo guardado.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('moduleMsg', err.message || err, 'error'); });
+      });
+
+      /* Etapas */
+      byId('stageForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('stageMsg', 'Guardando...', '');
+        api('adminSaveStage', {
+          id: byId('stageId').value || undefined, course_id: contentCourseId(),
+          module_id: byId('stageModule').value, title: byId('stageTitle').value,
+          description: byId('stageDesc').value, order_index: Number(byId('stageOrder').value || 1)
+        }, token)
+          .then(function () { byId('stageForm').reset(); byId('stageOrder').value = 1; setMsg('stageMsg', 'Etapa guardada.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('stageMsg', err.message || err, 'error'); });
+      });
+
+      /* Sesiones */
+      byId('sessionForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('sessionMsg', 'Guardando...', '');
+        api('adminSaveSession', {
+          id: byId('sessionId').value || undefined, course_id: contentCourseId(),
+          module_id: byId('sessionModule').value, stage_id: byId('sessionStage').value,
+          title: byId('sessionTitle').value, description: byId('sessionDesc').value,
+          video_provider: byId('sessionProvider').value, video_url: byId('sessionVideo').value,
+          duration_min: Number(byId('sessionDuration').value || 0),
+          material_url: byId('sessionMaterial').value, order_index: Number(byId('sessionOrder').value || 1),
+          is_preview: byId('sessionPreview').checked
+        }, token)
+          .then(function () { setMsg('sessionMsg', 'Sesión guardada.', 'success'); resetSessionForm(); return loadDashboard(); })
+          .catch(function (err) { setMsg('sessionMsg', err.message || err, 'error'); });
+      });
+      byId('resetSessionBtn').addEventListener('click', resetSessionForm);
+
+      /* Drag & drop de video a Drive (≤20 MB) */
+      var dz = byId('dropzone'), fileInput = byId('videoFile');
+      dz.addEventListener('click', function () { fileInput.click(); });
+      ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('dragover'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('dragover'); }); });
+      dz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) uploadVideo(e.dataTransfer.files[0]); });
+      fileInput.addEventListener('change', function () { if (fileInput.files.length) uploadVideo(fileInput.files[0]); });
+      function uploadVideo(file) {
+        byId('uploadMsg').textContent = 'Subiendo ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + ' MB)...';
+        var reader = new FileReader();
+        reader.onload = function () {
+          api('adminUploadVideoToDrive', { name: file.name, mimeType: file.type || 'video/mp4', base64: reader.result, course_id: contentCourseId() }, token)
+            .then(function (res) {
+              byId('sessionProvider').value = 'drive';
+              byId('sessionVideo').value = res.video_id;
+              byId('uploadMsg').innerHTML = '<span class="msg success">✓ Subido a Drive (' + res.size_mb + ' MB, modo ' + esc(res.sharing) + (res.viewers_synced ? ', ' + res.viewers_synced + ' alumnas autorizadas' : '') + '). ID: <code>' + esc(res.video_id) + '</code></span>';
+            })
+            .catch(function (err) { byId('uploadMsg').innerHTML = '<span class="msg error">' + esc(err.message || err) + '</span>'; });
+        };
+        reader.onerror = function () { byId('uploadMsg').textContent = 'No se pudo leer el archivo.'; };
+        reader.readAsDataURL(file);
+      }
+
+      /* Usuarios */
+      byId('userForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('userMsg', 'Guardando...', '');
+        var p = {
+          name: byId('userName').value, email: byId('userEmail').value,
+          password: byId('userPassword').value, role: isAdmin() ? byId('userRole').value : 'student',
+          status: byId('userStatus').value
+        };
+        var action = isAdmin() ? 'adminSaveUser' : 'adminUpsertStudent';
+        api(action, p, token)
+          .then(function () { setMsg('userMsg', 'Usuario guardado.', 'success'); resetUserForm(); return loadDashboard(); })
+          .catch(function (err) { setMsg('userMsg', err.message || err, 'error'); });
+      });
+      byId('resetUserBtn').addEventListener('click', resetUserForm);
+
+      /* Inscripciones */
+      byId('enrollForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('enrollMsg', 'Guardando...', '');
+        api('adminSaveEnrollment', {
+          course_id: byId('enrollCourse').value, student_email: byId('enrollEmail').value,
+          student_name: byId('enrollStudentName').value, status: byId('enrollStatus').value,
+          payment_method: byId('enrollMethod').value, payment_ref: byId('enrollRef').value
+        }, token)
+          .then(function (res) {
+            setMsg('enrollMsg', 'Acceso guardado. ' + (res.drive_access_synced ? 'Permisos de Drive sincronizados (' + res.drive_access_synced + ').' : 'La alumna ya puede entrar.'), 'success');
+            byId('enrollForm').reset(); byId('enrollStatus').value = 'active'; byId('enrollMethod').value = 'zelle';
+            return loadDashboard();
+          })
+          .catch(function (err) { setMsg('enrollMsg', err.message || err, 'error'); });
+      });
+      byId('syncDriveBtn').addEventListener('click', function () {
+        if (!contentCourseId()) return;
+        setMsg('syncDriveMsg', 'Sincronizando...', '');
+        api('adminSyncDriveAccess', { courseId: contentCourseId() }, token)
+          .then(function (res) { setMsg('syncDriveMsg', 'Listo: ' + res.enrollments + ' inscripciones, ' + res.drive_files_synced + ' archivos sincronizados.', 'success'); })
+          .catch(function (err) { setMsg('syncDriveMsg', err.message || err, 'error'); });
+      });
+
+      /* Certificados */
+      byId('certForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('certMsg', 'Emitiendo...', '');
+        api('adminIssueCertificate', { course_id: byId('certCourse').value, user_id: byId('certStudent').value }, token)
+          .then(function (res) {
+            setMsg('certMsg', 'Certificado ' + res.certificate.code + ' emitido. Ya es verificable e imprimible.', 'success');
+            return loadDashboard();
+          })
+          .catch(function (err) { setMsg('certMsg', err.message || err, 'error'); });
+      });
+
+      /* Config */
+      byId('configForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('configMsg', 'Guardando...', '');
+        api('adminSaveConfig', {
+          brand_name: byId('cfgBrand').value, tagline: byId('cfgTagline').value,
+          contact_email: byId('cfgEmail').value, instagram: byId('cfgInstagram').value,
+          whatsapp: byId('cfgWhatsapp').value, currency: byId('cfgCurrency').value,
+          payment_instructions: byId('cfgPayments').value,
+          video_provider_default: byId('cfgVideoProvider').value,
+          drive_video_sharing: byId('cfgDriveSharing').value,
+          certificate_min_progress: Number(byId('cfgMinProgress').value || 100)
+        }, token)
+          .then(function () { setMsg('configMsg', 'Configuración guardada.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('configMsg', err.message || err, 'error'); });
+      });
+      byId('passwordForm').addEventListener('submit', function (e) {
+        e.preventDefault(); setMsg('pwdMsg', 'Actualizando...', '');
+        api('adminChangeOwnPassword', { current_password: byId('pwdCurrent').value, new_password: byId('pwdNew').value }, token)
+          .then(function () { byId('passwordForm').reset(); setMsg('pwdMsg', 'Contraseña actualizada.', 'success'); })
+          .catch(function (err) { setMsg('pwdMsg', err.message || err, 'error'); });
+      });
+
+      if (token) loadDashboard(); else showLogin();
+    }
+    init();
+  </script>
+</body>
+</html>

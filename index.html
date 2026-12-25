@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lune Nailss Spa | Masterclasses de Manicure &amp; Pedicure</title>
+  <meta name="description" content="Masterclasses profesionales de manicure y pedicure. Módulos, etapas y sesiones paso a paso con certificado de finalización.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+  </script>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"/><path d="m18 4 .6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6L18 4Z"/></svg>
+        </span>
+        <span class="brand-name">Lune <span>Nailss Spa</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#masterclasses">Masterclasses</a>
+        <a href="#metodo">Método</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="student.html">Soy alumna</a>
+        <a class="btn btn-outline btn-sm" href="#masterclasses">Ver clases</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="inicio">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Educación profesional en belleza</p>
+        <h1>El arte de unas manos <em>impecables</em></h1>
+        <p class="hero-lead">Masterclasses de manicure y pedicure organizadas por módulos, etapas y sesiones. Aprende a tu ritmo, domina cada técnica y obtén tu certificado de finalización.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#masterclasses">Explorar masterclasses</a>
+          <a class="btn btn-outline" href="student.html">Ingresar al panel</a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item">
+            <span class="trust-icon">✦</span>
+            <span>Acceso al confirmar el pago manual</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">☾</span>
+            <span>Clases a tu ritmo, desde cualquier lugar</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-arch">
+          <div class="hero-arch-fallback">
+            <div class="moon-illustration" aria-hidden="true">
+              <div class="moon-circle"></div>
+              <div class="moon-cut"></div>
+              <span class="star s1">✦</span>
+              <span class="star s2">✦</span>
+              <span class="star s3">✧</span>
+            </div>
+            <div class="fallback-text">Tu brillo,<br>en cada detalle.</div>
+            <div class="fallback-sub">Lune Nailss Spa</div>
+          </div>
+        </div>
+        <div class="floating-card fc-top">
+          <span class="fc-label">Modalidad</span>
+          <div class="fc-value">100% online</div>
+        </div>
+        <div class="floating-card fc-bottom">
+          <span class="fc-label">Certificado</span>
+          <div class="fc-value">Al completar</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="masterclasses">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Nuestras masterclasses</p>
+        <h2>Formación que se nota en tus resultados</h2>
+        <p>Cada masterclass está dividida en módulos, etapas y sesiones para que avances con claridad, paso a paso.</p>
+      </div>
+      <div class="courses-grid" id="coursesGrid">
+        <div class="loading">Cargando masterclasses...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="metodo">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">La experiencia Lune</p>
+        <h2>Aprende con calma, brilla con seguridad</h2>
+        <p>Una plataforma pensada para que te enfoques en lo importante: perfeccionar tu arte.</p>
+      </div>
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="feature-icon">✦</div>
+          <h3>Estructura clara</h3>
+          <p>Módulos, etapas y sesiones ordenadas de principio a fin: preparación, técnica y acabado profesional.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☾</div>
+          <h3>A tu propio ritmo</h3>
+          <p>Accede a tus clases cuando quieras, marca tu progreso y repite cada sesión las veces que necesites.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✧</div>
+          <h3>Certificado real</h3>
+          <p>Al completar la masterclass recibes un certificado verificable con código único y nombre de la instructora.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" id="como-funciona">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Cómo funciona</p>
+        <h2>Empieza en 3 pasos</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><h3>Elige tu masterclass</h3><p>Revisa el contenido, los módulos y las sesiones disponibles.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Realiza tu pago</h3><p>Paga por Zelle, CashApp o Venmo y envía tu comprobante por WhatsApp o Instagram.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Activamos tu acceso</h3><p>Entra al panel de alumna, ve tus clases y descarga tu certificado al terminar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="contacto">
+    <div class="container grid-2">
+      <div>
+        <p class="eyebrow">Inscripciones</p>
+        <h2 style="margin:14px 0 16px">Da el siguiente paso en tu carrera</h2>
+        <p class="muted" style="margin-bottom:20px">Los pagos se confirman manualmente. En cuanto recibamos tu comprobante, activamos tu acceso al panel de alumna.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" id="whatsappBtn" href="#">Escribir por WhatsApp</a>
+          <a class="btn btn-outline" href="student.html">Panel de alumna</a>
+        </div>
+        <p class="muted-sm" style="margin-top:18px">¿Eres la instructora? <a href="admin.html" style="color:var(--gold-deep);text-decoration:underline">Entrar al panel de instructora</a></p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:12px">Datos de pago</h3>
+        <div class="payment-box" id="paymentBox">Cargando instrucciones de pago...</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#inicio"><span class="brand-mark">☾</span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
+          <p style="margin-top:12px" id="footerTagline">Masterclasses de manicure &amp; pedicure</p>
+        </div>
+        <div>
+          <p><a href="student.html">Panel de alumna</a> · <a href="admin.html">Panel de instructora</a></p>
+          <p id="footerContact" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> Lune Nailss Spa</span><span>Hecho con luna, cuidado y precisión ✦</span></div>
+    </div>
+  </footer>
+
+  <!-- Modal de detalle de masterclass -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow no-line-after" id="modalCategory">Masterclass</p>
+          <h2 id="modalTitle" style="margin-top:8px">Masterclass</h2>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    function byId(id) { return document.getElementById(id); }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    async function api(action, payload, token) {
+      if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1) {
+        throw new Error('Configura API_URL en index.html con la URL de tu Apps Script (/exec).');
+      }
+      var res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || {}, token: token || null })
+      });
+      var data = await res.json();
+      if (data && data.ok === false) throw new Error(data.error || 'Error en la API');
+      return data;
+    }
+    function waLink(text) {
+      var phone = String(CONFIG.whatsapp || '').replace(/[^\d]/g, '');
+      return phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text) : '#contacto';
+    }
+    var CONFIG = {};
+    var COURSES = [];
+
+    function applyConfig(cfg) {
+      CONFIG = cfg || {};
+      byId('paymentBox').textContent = CONFIG.payment_instructions || 'Pago manual: Zelle / CashApp / Venmo.';
+      byId('footerTagline').textContent = CONFIG.tagline || 'Masterclasses de manicure & pedicure';
+      byId('footerContact').textContent = [CONFIG.contact_email, CONFIG.instagram].filter(Boolean).join(' · ');
+      byId('whatsappBtn').href = waLink('Hola Lune Nailss Spa, quiero inscribirme en una masterclass.');
+    }
+
+    function renderCourses(courses) {
+      COURSES = courses || [];
+      var grid = byId('coursesGrid');
+      if (!COURSES.length) {
+        grid.innerHTML = '<div class="loading">Aún no hay masterclasses publicadas. Vuelve pronto ✦</div>';
+        return;
+      }
+      grid.innerHTML = COURSES.map(function (c) {
+        var cover = c.image_url || c.cover_url
+          ? '<img src="' + esc(c.image_url || c.cover_url) + '" alt="' + esc(c.title) + '">'
+          : '<div class="cover-moon" aria-hidden="true"></div>';
+        var hours = Math.round(Number(c.total_duration_min || 0) / 6) / 10;
+        return '<article class="course-card">' +
+          '<div class="course-cover">' + cover + '<span class="course-badge">' + esc(c.category || 'Masterclass') + '</span></div>' +
+          '<div class="course-body">' +
+            '<h3>' + esc(c.title) + '</h3>' +
+            (c.subtitle ? '<p class="muted-sm">' + esc(c.subtitle) + '</p>' : '') +
+            '<p class="course-desc">' + esc((c.description || '').slice(0, 160)) + ((c.description || '').length > 160 ? '…' : '') + '</p>' +
+            '<div class="course-meta">' +
+              '<span>☾ ' + Number(c.module_count || 0) + ' módulos</span>' +
+              '<span>✦ ' + Number(c.session_count || 0) + ' sesiones</span>' +
+              (hours > 0 ? '<span>◷ ' + hours + ' h</span>' : '') +
+              (c.level ? '<span>' + esc(c.level) + '</span>' : '') +
+            '</div>' +
+            '<div class="course-foot">' +
+              '<div class="price">$' + Number(c.price_usd || 0) + '<small>' + esc(CONFIG.currency || 'USD') + '</small></div>' +
+              '<button class="btn btn-primary btn-sm" data-course="' + esc(c.id) + '">Ver programa</button>' +
+            '</div>' +
+          '</div></article>';
+      }).join('');
+      grid.querySelectorAll('[data-course]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openCourse(btn.getAttribute('data-course')); });
+      });
+    }
+
+    function renderTree(modules) {
+      if (!modules || !modules.length) return '<p class="muted">El programa de esta masterclass se está preparando.</p>';
+      return '<div class="tree">' + modules.map(function (m, mi) {
+        var stages = (m.stages || []).map(function (st) {
+          var sessions = (st.sessions || []).map(function (s) {
+            var extra = [];
+            if (s.duration_min) extra.push(s.duration_min + ' min');
+            if (s.is_preview) extra.push('Vista previa');
+            return '<div class="session-item"><div class="session-main">' +
+              '<div class="session-title">' + esc(s.title) + '</div>' +
+              (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
+              (extra.length ? '<div class="session-sub">' + esc(extra.join(' · ')) + '</div>' : '') +
+              '</div>' + (s.is_preview && s.video_url ? '<a class="btn btn-outline btn-sm" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Ver clase</a>' : '<span class="badge">Inscripción</span>') +
+              '</div>';
+          }).join('');
+          return '<div class="stage-block"><div class="stage-head"><h5>' + esc(st.title) + '</h5><span class="muted-sm">' + (st.sessions || []).length + ' sesiones</span></div>' +
+            '<div class="session-list">' + (sessions || '<p class="muted-sm">Sin sesiones</p>') + '</div></div>';
+        }).join('');
+        return '<div class="mod-block"><div class="mod-head"><div><div class="mod-num">Módulo ' + (mi + 1) + '</div><h4>' + esc(m.title) + '</h4>' +
+          (m.description ? '<div class="muted-sm">' + esc(m.description) + '</div>' : '') +
+          '</div><span class="badge">' + (m.stages || []).length + ' etapas</span></div>' + stages + '</div>';
+      }).join('') + '</div>';
+    }
+
+    async function openCourse(courseId) {
+      byId('modalBackdrop').classList.add('show');
+      byId('modalBody').innerHTML = '<div class="loading">Cargando programa...</div>';
+      try {
+        var c = await api('getPublishedCourseDetail', { courseId: courseId });
+        if (!c) { byId('modalBody').innerHTML = '<p class="muted">Masterclass no disponible.</p>'; return; }
+        byId('modalCategory').textContent = c.category || 'Masterclass';
+        byId('modalTitle').textContent = c.title;
+        var hours = Math.round(Number(c.total_duration_min || 0) / 6) / 10;
+        var preview = (c.modules || []).reduce(function (n, m) {
+          return n + (m.stages || []).reduce(function (x, st) {
+            return x + (st.sessions || []).filter(function (s) { return s.is_preview; }).length;
+          }, 0);
+        }, 0);
+        byId('modalBody').innerHTML =
+          (c.subtitle ? '<p class="muted" style="margin-bottom:12px">' + esc(c.subtitle) + '</p>' : '') +
+          '<p style="margin-bottom:18px">' + esc(c.description || '') + '</p>' +
+          '<div class="course-meta" style="margin-bottom:20px">' +
+            '<span>☾ ' + (c.modules || []).length + ' módulos</span>' +
+            '<span>✦ ' + (c.lessons || []).length + ' sesiones</span>' +
+            (hours > 0 ? '<span>◷ ' + hours + ' h</span>' : '') +
+            (c.level ? '<span>' + esc(c.level) + '</span>' : '') +
+          '</div>' +
+          '<h3 style="margin-bottom:14px">Programa de clases</h3>' +
+          renderTree(c.modules) +
+          '<div class="card" style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">' +
+            '<div><div class="eyebrow no-line-after">Inscripción</div><div class="price" style="margin-top:6px">$' + Number(c.price_usd || 0) + '<small>' + esc(CONFIG.currency || 'USD') + '</small></div></div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<a class="btn btn-gold" href="' + esc(waLink('Hola, quiero inscribirme en la masterclass: ' + c.title)) + '" target="_blank" rel="noopener">Inscribirme por WhatsApp</a>' +
+              '<a class="btn btn-outline" href="student.html">Ya soy alumna</a>' +
+            '</div>' +
+          '</div>' +
+          '<p class="muted-sm" style="margin-top:14px">' + (preview ? 'Hay ' + preview + ' sesión(es) de vista previa disponibles.' : 'Las sesiones se desbloquean al activar tu inscripción.') + '</p>';
+      } catch (err) {
+        byId('modalBody').innerHTML = '<p class="form-msg error">' + esc(err.message || err) + '</p>';
+      }
+    }
+    function closeModal() { byId('modalBackdrop').classList.remove('show'); }
+
+    async function init() {
+      byId('year').textContent = new Date().getFullYear();
+      byId('modalClose').addEventListener('click', closeModal);
+      byId('modalBackdrop').addEventListener('click', function (e) { if (e.target === byId('modalBackdrop')) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+      byId('mobileToggle').addEventListener('click', function () { byId('navLinks').classList.toggle('open'); });
+
+      try {
+        var cfg = await api('getPublicConfig', {});
+        applyConfig(cfg);
+        var courses = await api('getPublishedCourses', {});
+        renderCourses(courses);
+      } catch (err) {
+        byId('coursesGrid').innerHTML = '<div class="loading"><span class="form-msg error">' + esc(err.message || err) + '</span></div>';
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

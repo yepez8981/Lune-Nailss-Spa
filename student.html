@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Alumna | Lune Nailss Spa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+  </script>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">☾</span>
+        <span class="brand-name">Lune <span>Nailss Spa</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="student.html">Mis clases</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
+        <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH -->
+  <main class="auth-shell" id="authShell">
+    <div class="auth-card">
+      <p class="eyebrow">Espacio de alumnas</p>
+      <h1 id="authTitle">Iniciar sesión</h1>
+      <p id="authSub">Accede a tus masterclasses, sigue tu progreso y descarga tu certificado.</p>
+
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Correo</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
+        <div class="field"><label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar</button>
+        <div class="form-msg" id="loginMsg"></div>
+      </form>
+
+      <form id="registerForm" style="display:none">
+        <div class="field"><label for="regName">Nombre completo</label><input id="regName" type="text" required placeholder="Nombre y apellido (para tu certificado)"></div>
+        <div class="field"><label for="regEmail">Correo</label><input id="regEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
+        <div class="field"><label for="regPassword">Contraseña</label><input id="regPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+        <button class="btn btn-primary btn-block" id="registerBtn" type="submit">Crear cuenta</button>
+        <div class="form-msg" id="registerMsg"></div>
+      </form>
+
+      <div class="auth-switch" id="authSwitch">
+        ¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>
+      </div>
+      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres instructora? <a href="admin.html" style="color:var(--gold-deep);text-decoration:underline">Panel de instructora</a></p>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main class="panel-main dash" id="dash" style="display:none">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Mi espacio</p>
+        <h1>Hola, <span id="studentName">alumna</span></h1>
+        <p class="muted-sm">Avanza módulo a módulo. Tu certificado se activa al completar la masterclass.</p>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="clases">Mis masterclasses</button>
+      <button class="tab-btn" data-tab="certificados">Mis certificados</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-clases">
+      <div class="panel-grid">
+        <div>
+          <h3 style="margin-bottom:14px">Tus masterclasses</h3>
+          <div class="my-courses" id="courseList"><div class="loading">Cargando...</div></div>
+        </div>
+        <div class="card" id="courseDetail">
+          <div class="loading">Selecciona una masterclass para ver sus módulos y clases.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-certificados">
+      <div id="certList" class="grid-3"><div class="loading">Cargando...</div></div>
+    </section>
+  </main>
+
+  <script>
+    var TOKEN_KEY = 'lune_student_token';
+    var token = localStorage.getItem(TOKEN_KEY) || '';
+    var DB = { student: null, courses: [] };
+    var selectedCourseId = '';
+    var activeSession = null;
+
+    function byId(id) { return document.getElementById(id); }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function setMsg(id, text, type) { var el = byId(id); el.textContent = text || ''; el.className = 'form-msg ' + (type || ''); }
+    async function api(action, payload, tok) {
+      if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1) {
+        throw new Error('Configura API_URL en student.html con la URL de tu Apps Script (/exec).');
+      }
+      var res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || {}, token: tok || null })
+      });
+      var data = await res.json();
+      if (data && data.ok === false) throw new Error(data.error || 'Error en la API');
+      return data;
+    }
+    function showAuth() { byId('authShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; }
+    function showDash() { byId('authShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; }
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
+    }
+
+    function renderStats() {
+      var courses = DB.courses || [];
+      var certs = courses.filter(function (c) { return c.certificate; }).length;
+      var totalSessions = courses.reduce(function (a, c) { return a + Number(c.progress.total || 0); }, 0);
+      var doneSessions = courses.reduce(function (a, c) { return a + Number(c.progress.completed || 0); }, 0);
+      var avg = totalSessions ? Math.round((doneSessions / totalSessions) * 100) : 0;
+      byId('stats').innerHTML =
+        '<div class="stat"><div class="label">Masterclasses</div><div class="value">' + courses.length + '</div><div class="hint">Con acceso activo</div></div>' +
+        '<div class="stat"><div class="label">Sesiones vistas</div><div class="value">' + doneSessions + ' / ' + totalSessions + '</div><div class="hint">Marcadas como completadas</div></div>' +
+        '<div class="stat"><div class="label">Progreso global</div><div class="value">' + avg + '%</div><div class="hint">Avanza a tu ritmo</div></div>' +
+        '<div class="stat"><div class="label">Certificados</div><div class="value">' + certs + '</div><div class="hint">Verificables con código</div></div>';
+    }
+
+    function renderCourseList() {
+      var courses = DB.courses || [];
+      if (!courses.length) {
+        byId('courseList').innerHTML = '<div class="card"><p class="muted">Aún no tienes acceso a ninguna masterclass. Escríbenos por WhatsApp para inscribirte.</p><a class="btn btn-gold btn-sm" style="margin-top:14px" href="index.html#contacto">Ver datos de pago</a></div>';
+        byId('courseDetail').innerHTML = '<div class="loading">Inscríbete para comenzar ✦</div>';
+        return;
+      }
+      if (!selectedCourseId || !courses.some(function (c) { return String(c.id) === String(selectedCourseId); })) {
+        selectedCourseId = String(courses[0].id);
+      }
+      byId('courseList').innerHTML = courses.map(function (c) {
+        return '<div class="my-course' + (String(c.id) === selectedCourseId ? ' selected' : '') + '" data-course="' + esc(c.id) + '">' +
+          '<span class="badge ' + esc(c.enrollment_status || '') + '">' + esc(c.enrollment_status || 'activo') + '</span>' +
+          '<h3>' + esc(c.title) + '</h3>' +
+          '<div class="progress-row"><span>Progreso</span><span>' + c.progress.percent + '% (' + c.progress.completed + '/' + c.progress.total + ')</span></div>' +
+          '<div class="progress"><div class="progress-bar" style="width:' + c.progress.percent + '%"></div></div>' +
+          '</div>';
+      }).join('');
+      byId('courseList').querySelectorAll('[data-course]').forEach(function (el) {
+        el.addEventListener('click', function () { selectedCourseId = el.getAttribute('data-course'); activeSession = null; renderCourseList(); renderCourseDetail(); });
+      });
+    }
+
+    function renderSessionItem(s) {
+      var done = !!s.completed;
+      return '<div class="session-item' + (activeSession && String(activeSession.id) === String(s.id) ? ' active' : '') + '">' +
+        '<button class="session-check' + (done ? ' done' : '') + '" data-toggle="' + esc(s.id) + '" title="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '">✓</button>' +
+        '<div class="session-main"><div class="session-title">' + esc(s.title) + '</div>' +
+          (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
+          '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min · ' : '') + (done ? 'Completada' : 'Pendiente') + '</div>' +
+        '</div>' +
+        '<div class="session-actions">' +
+          '<button class="btn btn-outline btn-sm" data-play="' + esc(s.id) + '">Ver clase</button>' +
+          (s.material_url ? '<a class="btn btn-ghost btn-sm" href="' + esc(s.material_url) + '" target="_blank" rel="noopener">Material</a>' : '') +
+        '</div></div>';
+    }
+
+    function renderTree(course) {
+      var modules = course.modules || [];
+      if (!modules.length) return '<p class="muted">Esta masterclass aún no tiene módulos publicados.</p>';
+      return '<div class="tree">' + modules.map(function (m, i) {
+        var stages = (m.stages || []).map(function (st) {
+          return '<div class="stage-block"><div class="stage-head"><h5>' + esc(st.title) + '</h5><span class="muted-sm">' + (st.sessions || []).length + ' sesiones</span></div>' +
+            '<div class="session-list">' + ((st.sessions || []).map(renderSessionItem).join('') || '<p class="muted-sm">Sin sesiones en esta etapa.</p>') + '</div></div>';
+        }).join('');
+        return '<div class="mod-block"><div class="mod-head"><div><div class="mod-num">Módulo ' + (i + 1) + '</div><h4>' + esc(m.title) + '</h4>' +
+          (m.description ? '<div class="muted-sm">' + esc(m.description) + '</div>' : '') +
+          '</div></div>' + (stages || '<div class="stage-block muted-sm">Sin etapas</div>') + '</div>';
+      }).join('') + '</div>';
+    }
+
+    function renderPlayer() {
+      if (!activeSession) return '';
+      var s = activeSession;
+      var isLink = s.player_mode === 'link' || s.provider === 'drive_private';
+      var player = isLink
+        ? '<div class="card" style="background:#FBF8F4;text-align:center;padding:30px">' +
+            '<p class="muted">Este video está restringido a tu cuenta de Google.</p>' +
+            '<a class="btn btn-primary" style="margin-top:14px" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Abrir clase en Drive</a>' +
+          '</div>'
+        : '<iframe class="player-frame" src="' + esc(s.video_url) + '" title="' + esc(s.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return '<div class="card" style="margin-bottom:20px">' +
+        '<div class="player-head"><div><div class="eyebrow no-line-after">Clase en reproducción</div><h3 style="margin-top:6px">' + esc(s.title) + '</h3></div>' +
+        '<button class="btn btn-ghost btn-sm" id="closePlayer">Cerrar</button></div>' +
+        player +
+        (s.privacy_note ? '<div class="player-notice">' + esc(s.privacy_note) + '</div>' : '') +
+        '<div style="display:flex;justify-content:flex-end;margin-top:14px">' +
+          '<button class="btn ' + (s.completed ? 'btn-outline' : 'btn-gold') + ' btn-sm" id="markDone">' + (s.completed ? '✓ Clase completada (desmarcar)' : 'Marcar clase como completada') + '</button>' +
+        '</div><div class="form-msg" id="progressMsg"></div></div>';
+    }
+
+    function renderCourseDetail() {
+      var course = (DB.courses || []).find(function (c) { return String(c.id) === String(selectedCourseId); });
+      if (!course) return;
+      var certHtml = '';
+      if (course.certificate) {
+        certHtml = '<div class="certificate-card" style="margin-top:20px">' +
+          '<div class="seal">✦</div><h3>Certificado emitido</h3>' +
+          '<p>Código: <span class="code-box">' + esc(course.certificate.code) + '</span></p>' +
+          '<a class="btn btn-gold btn-sm" href="' + esc(course.certificate.verify_url) + '" target="_blank" rel="noopener">Ver / Imprimir certificado</a>' +
+        '</div>';
+      } else {
+        certHtml = '<div class="card" style="margin-top:20px"><div class="progress-row"><span>Certificado de esta masterclass</span><span>' + course.progress.percent + '%</span></div>' +
+          '<div class="progress"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
+          '<p class="muted-sm" style="margin-top:10px">Completa todas las sesiones para que la instructora emita tu certificado.</p></div>';
+      }
+      byId('courseDetail').innerHTML =
+        '<p class="eyebrow no-line-after">' + esc(course.category || 'Masterclass') + '</p>' +
+        '<h2 style="margin:8px 0 10px">' + esc(course.title) + '</h2>' +
+        (course.description ? '<p class="muted-sm" style="margin-bottom:18px">' + esc(course.description) + '</p>' : '') +
+        '<div class="progress-row"><span>Tu progreso</span><span>' + course.progress.completed + ' / ' + course.progress.total + ' sesiones (' + course.progress.percent + '%)</span></div>' +
+        '<div class="progress" style="margin-bottom:20px"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
+        renderPlayer() + renderTree(course) + certHtml;
+
+      var detail = byId('courseDetail');
+      var closeBtn = byId('closePlayer');
+      if (closeBtn) closeBtn.addEventListener('click', function () { activeSession = null; renderCourseDetail(); });
+      var markBtn = byId('markDone');
+      if (markBtn) markBtn.addEventListener('click', function () {
+        var s = activeSession;
+        api('setSessionProgress', { session_id: s.id, completed: !s.completed }, token)
+          .then(function () { return loadDashboard(); })
+          .then(function () {
+            var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+            var updated = (c.lessons || []).find(function (x) { return String(x.id) === String(s.id); });
+            if (updated) activeSession = updated;
+            renderCourseDetail();
+          })
+          .catch(function (err) { setMsg('progressMsg', err.message || err, 'error'); });
+      });
+      detail.querySelectorAll('[data-play]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+          activeSession = (c.lessons || []).find(function (x) { return String(x.id) === btn.getAttribute('data-play'); }) || null;
+          renderCourseDetail();
+          byId('courseDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      detail.querySelectorAll('[data-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+          var s = (c.lessons || []).find(function (x) { return String(x.id) === btn.getAttribute('data-toggle'); });
+          if (!s) return;
+          api('setSessionProgress', { session_id: s.id, completed: !s.completed }, token)
+            .then(loadDashboard)
+            .catch(function (err) { alert(err.message || err); });
+        });
+      });
+    }
+
+    function renderCertificates() {
+      var list = (DB.courses || []).filter(function (c) { return c.certificate; });
+      if (!list.length) {
+        byId('certList').innerHTML = '<div class="card"><p class="muted">Todavía no tienes certificados. Completa una masterclass para recibir el tuyo.</p></div>';
+        return;
+      }
+      byId('certList').innerHTML = list.map(function (c) {
+        var cert = c.certificate;
+        return '<div class="certificate-card"><div class="seal">☾</div>' +
+          '<p class="eyebrow no-line-after">Certificado de finalización</p>' +
+          '<h3 style="margin:10px 0 6px">' + esc(c.title) + '</h3>' +
+          '<p>Emitido por ' + esc(cert.issued_by_name) + ' · ' + esc(cert.issued_at) + '</p>' +
+          '<p class="code-box" style="margin-bottom:16px">' + esc(cert.code) + '</p>' +
+          '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Ver e imprimir</a></div>';
+      }).join('');
+    }
+
+    function renderAll() {
+      byId('studentName').textContent = (DB.student && DB.student.name) || 'alumna';
+      renderStats();
+      renderCourseList();
+      renderCourseDetail();
+      renderCertificates();
+    }
+
+    async function loadDashboard() {
+      try {
+        DB = await api('getStudentDashboard', {}, token);
+        showDash();
+        renderAll();
+      } catch (err) {
+        localStorage.removeItem(TOKEN_KEY); token = '';
+        showAuth();
+        setMsg('loginMsg', err.message || 'No se pudo cargar tu panel. Revisa API_URL.', 'error');
+      }
+    }
+
+    function init() {
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+      });
+      byId('authSwitch').addEventListener('click', function (e) {
+        if (!e.target || e.target.id !== 'toggleRegister') return;
+        e.preventDefault();
+        var reg = byId('registerForm').style.display === 'none';
+        byId('registerForm').style.display = reg ? 'block' : 'none';
+        byId('loginForm').style.display = reg ? 'none' : 'block';
+        byId('authTitle').textContent = reg ? 'Crear cuenta de alumna' : 'Iniciar sesión';
+        byId('authSwitch').innerHTML = reg
+          ? '¿Ya tienes cuenta? <a href="#" id="toggleRegister">Inicia sesión aquí</a>'
+          : '¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>';
+      });
+
+      byId('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', 'Verificando...', '');
+        api('loginStudent', { email: byId('loginEmail').value, password: byId('loginPassword').value })
+          .then(function (res) {
+            byId('loginBtn').disabled = false;
+            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            loadDashboard();
+          })
+          .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
+      });
+
+      byId('registerForm').addEventListener('submit', function (e) {
+        e.preventDefault(); byId('registerBtn').disabled = true; setMsg('registerMsg', 'Creando cuenta...', '');
+        api('registerStudent', { name: byId('regName').value, email: byId('regEmail').value, password: byId('regPassword').value })
+          .then(function () {
+            return api('loginStudent', { email: byId('regEmail').value, password: byId('regPassword').value });
+          })
+          .then(function (res) {
+            byId('registerBtn').disabled = false;
+            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            setMsg('registerMsg', '', '');
+            loadDashboard();
+          })
+          .catch(function (err) { byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
+      });
+
+      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; DB = { student: null, courses: [] }; showAuth(); });
+      byId('refreshBtn').addEventListener('click', loadDashboard);
+
+      if (token) loadDashboard(); else showAuth();
+    }
+    init();
+  </script>
+</body>
+</html>
