@@ -9,7 +9,8 @@
 <body>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar">
@@ -24,6 +25,8 @@
         <a href="index.html#contacto">Contacto</a>
       </nav>
       <div class="nav-actions">
+        <span class="streak-pill" id="streakPill" style="display:none" title="Días seguidos estudiando">✦ Racha: 0 días</span>
+        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
         <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
       </div>
@@ -35,7 +38,7 @@
     <div class="auth-card">
       <p class="eyebrow">Espacio de alumnas</p>
       <h1 id="authTitle">Iniciar sesión</h1>
-      <p id="authSub">Accede a tus masterclasses, sigue tu progreso y descarga tu certificado.</p>
+      <p id="authSub">Tu espacio de clases, progreso y certificados.</p>
 
       <form id="loginForm">
         <div class="field"><label for="loginEmail">Correo</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
@@ -64,15 +67,18 @@
     <div class="panel-head">
       <div>
         <p class="eyebrow">Mi espacio</p>
-        <h1>Hola, <span id="studentName">alumna</span></h1>
-        <p class="muted-sm">Avanza módulo a módulo. Tu certificado se activa al completar la masterclass.</p>
+        <h1>Hola, <span id="studentName">alumna</span> ☾</h1>
+        <p class="muted-sm" id="greetingSub">Bienvenida de nuevo ✦</p>
       </div>
       <div class="nav-actions">
         <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
       </div>
     </div>
 
+    <div class="welcome-guide" id="welcomeGuide" style="display:none"></div>
+    <div id="nextUpCard" style="display:none"></div>
     <div class="stats" id="stats"></div>
+    <div class="badges-row" id="badgesRow"></div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="clases">Mis masterclasses</button>
@@ -96,12 +102,19 @@
     </section>
   </main>
 
+  <a class="help-fab" id="helpFab" href="index.html#contacto" title="¿Necesitas ayuda? Escríbenos" style="display:none">
+    <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda?</span>
+  </a>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
   <script>
     var TOKEN_KEY = 'lune_student_token';
     var token = localStorage.getItem(TOKEN_KEY) || '';
     var DB = { student: null, courses: [] };
+    var CONFIG = {};
     var selectedCourseId = '';
     var activeSession = null;
+    var openModules = {};
 
     function byId(id) { return document.getElementById(id); }
     function esc(str) {
@@ -123,24 +136,122 @@
       if (data && data.ok === false) throw new Error(data.error || 'Error en la API');
       return data;
     }
-    function showAuth() { byId('authShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; }
-    function showDash() { byId('authShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; }
+    function showAuth() { byId('authShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; if (byId('helpFab')) byId('helpFab').style.display = 'none'; }
+    function showDash() { byId('authShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; if (byId('helpFab')) byId('helpFab').style.display = 'inline-flex'; }
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
       document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
     }
 
+    function motivational(avg) {
+      if (avg >= 100) return '¡Lo lograste! Eres una estrella Lune ✦';
+      if (avg >= 70) return '¡Vas increíble! Ya casi terminas ✨';
+      if (avg >= 35) return 'Vas muy bien, sigue brillando ☾';
+      if (avg > 0) return 'Buen comienzo, paso a paso ✦';
+      return 'Tu viaje empieza hoy ☾';
+    }
+    function firstName(name) { return String(name || 'alumna').trim().split(/\s+/)[0] || 'alumna'; }
+    function storageKey(name) { return 'lune_' + name + '_' + ((DB.student && DB.student.id) || 'guest'); }
+    function localGet(name, fallback) {
+      try { var v = localStorage.getItem(storageKey(name)); return v == null ? fallback : JSON.parse(v); }
+      catch (e) { return fallback; }
+    }
+    function localSet(name, value) {
+      try { localStorage.setItem(storageKey(name), JSON.stringify(value)); } catch (e) {}
+    }
+    function allLessons() {
+      return (DB.courses || []).reduce(function (arr, c) { return arr.concat((c.lessons || []).map(function (l) { return Object.assign({}, l, { course_title: c.title }); })); }, []);
+    }
+    function streakDays(lessons) {
+      var days = {};
+      lessons.forEach(function (l) {
+        var d = String(l.completed_at || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days[d] = true;
+      });
+      var keys = Object.keys(days).sort();
+      if (!keys.length) return 0;
+      function toDay(s) { var p = s.split('-'); return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
+      var today = toDay(new Date().toISOString().slice(0, 10));
+      var last = toDay(keys[keys.length - 1]);
+      if (today - last > 1) return 0;
+      var count = 0, cur = last;
+      while (days[new Date(cur * 86400000).toISOString().slice(0, 10)]) { count++; cur--; }
+      return count;
+    }
+    function computeAchievements(courses, lessons) {
+      var done = lessons.filter(function (l) { return l.completed; }).length;
+      var fullModules = 0;
+      courses.forEach(function (c) {
+        (c.modules || []).forEach(function (m) {
+          var list = [];
+          (m.stages || []).forEach(function (st) { list = list.concat(st.sessions || []); });
+          if (list.length && list.every(function (s) { return s.completed; })) fullModules++;
+        });
+      });
+      return [
+        { icon: '✦', label: 'Primera clase', earned: done >= 1 },
+        { icon: '☾', label: '5 clases vistas', earned: done >= 5 },
+        { icon: '◐', label: 'Módulo completo', earned: fullModules >= 1 },
+        { icon: '✧', label: 'Media masterclass', earned: courses.some(function (c) { return Number(c.progress.percent || 0) >= 50; }) },
+        { icon: '☼', label: '¡Graduada!', earned: courses.some(function (c) { return Number(c.progress.percent || 0) >= 100 || c.certificate; }) }
+      ];
+    }
+    function launchConfetti() {
+      var layer = byId('confettiLayer');
+      if (!layer) return;
+      var colors = ['#C8A97A', '#E9DFC9', '#DCC7B8', '#A8895B', '#FBF4E6', '#8FB89A'];
+      for (var i = 0; i < 44; i++) {
+        var p = document.createElement('span');
+        p.className = 'confetti-piece';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.6) + 's';
+        p.style.animationDuration = (2.3 + Math.random() * 1.2) + 's';
+        layer.appendChild(p);
+      }
+      setTimeout(function () { layer.innerHTML = ''; }, 4000);
+    }
+    function renderWelcomeGuide() {
+      var box = byId('welcomeGuide');
+      if (!box) return;
+      if (localGet('guide_seen', false)) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      box.innerHTML =
+        '<p class="eyebrow no-line-after">Tu primer viaje Lune</p>' +
+        '<h3>Así de fácil es estudiar aquí ✦</h3>' +
+        '<div class="guide-steps">' +
+          '<div class="guide-step"><b>01</b><span>Elige una masterclass y explora sus módulos y clases.</span></div>' +
+          '<div class="guide-step"><b>02</b><span>Pulsa «Ver clase», toma tus notas y prepara tus materiales.</span></div>' +
+          '<div class="guide-step"><b>03</b><span>Al terminar, marca la clase como completada para avanzar.</span></div>' +
+        '</div>' +
+        '<div class="guide-foot"><button class="btn btn-gold btn-sm" id="dismissGuide">¡Entendido, a brillar! ✦</button></div>';
+      var b = byId('dismissGuide');
+      if (b) b.addEventListener('click', function () { localSet('guide_seen', true); box.style.display = 'none'; });
+    }
     function renderStats() {
       var courses = DB.courses || [];
+      var lessons = allLessons();
       var certs = courses.filter(function (c) { return c.certificate; }).length;
       var totalSessions = courses.reduce(function (a, c) { return a + Number(c.progress.total || 0); }, 0);
       var doneSessions = courses.reduce(function (a, c) { return a + Number(c.progress.completed || 0); }, 0);
       var avg = totalSessions ? Math.round((doneSessions / totalSessions) * 100) : 0;
+      byId('studentName').textContent = firstName(DB.student && DB.student.name);
+      byId('greetingSub').textContent = motivational(avg);
+      var streak = streakDays(lessons);
+      var pill = byId('streakPill');
+      if (pill) {
+        pill.style.display = streak > 0 ? 'inline-flex' : 'none';
+        pill.textContent = '✦ Racha: ' + streak + (streak === 1 ? ' día' : ' días');
+      }
       byId('stats').innerHTML =
         '<div class="stat"><div class="label">Masterclasses</div><div class="value">' + courses.length + '</div><div class="hint">Con acceso activo</div></div>' +
-        '<div class="stat"><div class="label">Sesiones vistas</div><div class="value">' + doneSessions + ' / ' + totalSessions + '</div><div class="hint">Marcadas como completadas</div></div>' +
-        '<div class="stat"><div class="label">Progreso global</div><div class="value">' + avg + '%</div><div class="hint">Avanza a tu ritmo</div></div>' +
-        '<div class="stat"><div class="label">Certificados</div><div class="value">' + certs + '</div><div class="hint">Verificables con código</div></div>';
+        '<div class="stat"><div class="label">Sesiones vistas</div><div class="value">' + doneSessions + ' / ' + totalSessions + '</div><div class="hint">' + esc(motivational(avg)) + '</div></div>' +
+        '<div class="stat"><div class="label">Progreso global</div><div class="value">' + avg + '%</div><div class="hint"><div class="progress" style="margin-top:8px"><div class="progress-bar" style="width:' + avg + '%"></div></div></div></div>' +
+        '<div class="stat"><div class="label">Certificados</div><div class="value">' + certs + '</div><div class="hint">' + (certs ? '¡Felicidades! ✦' : 'Cada clase cuenta ☾') + '</div></div>';
+      byId('badgesRow').innerHTML = computeAchievements(courses, lessons).map(function (a) {
+        return '<span class="achievement' + (a.earned ? ' earned' : '') + '" title="' + (a.earned ? '¡Logro desbloqueado!' : 'Sigue avanzando para desbloquearlo') + '">' +
+          '<span class="ach-icon">' + a.icon + '</span>' + esc(a.label) + '</span>';
+      }).join('');
     }
 
     function renderCourseList() {
@@ -154,28 +265,44 @@
         selectedCourseId = String(courses[0].id);
       }
       byId('courseList').innerHTML = courses.map(function (c) {
+        var p = c.progress.percent || 0;
+        var mood = p >= 100 ? 'Completada ✦' : (p > 0 ? 'En progreso' : 'Lista para empezar');
         return '<div class="my-course' + (String(c.id) === selectedCourseId ? ' selected' : '') + '" data-course="' + esc(c.id) + '">' +
-          '<span class="badge ' + esc(c.enrollment_status || '') + '">' + esc(c.enrollment_status || 'activo') + '</span>' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge ' + esc(c.enrollment_status || '') + '">' + esc(c.enrollment_status || 'activo') + '</span><span class="muted-sm">' + esc(mood) + '</span></div>' +
           '<h3>' + esc(c.title) + '</h3>' +
           '<div class="progress-row"><span>Progreso</span><span>' + c.progress.percent + '% (' + c.progress.completed + '/' + c.progress.total + ')</span></div>' +
           '<div class="progress"><div class="progress-bar" style="width:' + c.progress.percent + '%"></div></div>' +
           '</div>';
       }).join('');
       byId('courseList').querySelectorAll('[data-course]').forEach(function (el) {
-        el.addEventListener('click', function () { selectedCourseId = el.getAttribute('data-course'); activeSession = null; renderCourseList(); renderCourseDetail(); });
+        el.addEventListener('click', function () { selectedCourseId = el.getAttribute('data-course'); activeSession = null; openModules = {}; renderCourseList(); renderCourseDetail(); });
       });
     }
 
+    function moduleStats(m) {
+      var list = [];
+      (m.stages || []).forEach(function (st) { list = list.concat(st.sessions || []); });
+      var done = list.filter(function (s) { return !!s.completed; }).length;
+      return { total: list.length, completed: done, percent: list.length ? Math.round((done / list.length) * 100) : 0 };
+    }
+    function firstOpenModule(course) {
+      var modules = course.modules || [];
+      for (var i = 0; i < modules.length; i++) {
+        var st = moduleStats(modules[i]);
+        if (st.total && st.completed < st.total) return String(modules[i].id);
+      }
+      return modules.length ? String(modules[0].id) : '';
+    }
     function renderSessionItem(s) {
       var done = !!s.completed;
       return '<div class="session-item' + (activeSession && String(activeSession.id) === String(s.id) ? ' active' : '') + '">' +
-        '<button class="session-check' + (done ? ' done' : '') + '" data-toggle="' + esc(s.id) + '" title="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '">✓</button>' +
+        '<button class="session-check' + (done ? ' done' : '') + '" data-toggle="' + esc(s.id) + '" title="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '" aria-label="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '">✓</button>' +
         '<div class="session-main"><div class="session-title">' + esc(s.title) + '</div>' +
           (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
-          '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min · ' : '') + (done ? 'Completada' : 'Pendiente') + '</div>' +
+          '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min · ' : '') + '<span class="session-status">' + (done ? 'Vista ✓' : 'Por ver') + '</span></div>' +
         '</div>' +
         '<div class="session-actions">' +
-          '<button class="btn btn-outline btn-sm" data-play="' + esc(s.id) + '">Ver clase</button>' +
+          '<button class="btn ' + (done ? 'btn-outline' : 'btn-gold') + ' btn-sm" data-play="' + esc(s.id) + '">' + (done ? 'Repetir clase' : 'Ver clase') + '</button>' +
           (s.material_url ? '<a class="btn btn-ghost btn-sm" href="' + esc(s.material_url) + '" target="_blank" rel="noopener">Material</a>' : '') +
         '</div></div>';
     }
@@ -183,35 +310,124 @@
     function renderTree(course) {
       var modules = course.modules || [];
       if (!modules.length) return '<p class="muted">Esta masterclass aún no tiene módulos publicados.</p>';
+      var currentId = firstOpenModule(course);
       return '<div class="tree">' + modules.map(function (m, i) {
-        var stages = (m.stages || []).map(function (st) {
+        var mid = String(m.id);
+        var stats = moduleStats(m);
+        var isOpen = Object.prototype.hasOwnProperty.call(openModules, mid) ? !!openModules[mid] : (mid === currentId);
+        var status = stats.total && stats.completed === stats.total ? 'done' : (mid === currentId || stats.completed > 0 ? 'current' : '');
+        var statusLabel = status === 'done' ? 'Completado ✦' : (status === 'current' ? 'En curso' : 'Por empezar');
+        var stages = (m.stages || []).filter(function (st) { return (st.sessions || []).length; }).map(function (st) {
           return '<div class="stage-block"><div class="stage-head"><h5>' + esc(st.title) + '</h5><span class="muted-sm">' + (st.sessions || []).length + ' sesiones</span></div>' +
-            '<div class="session-list">' + ((st.sessions || []).map(renderSessionItem).join('') || '<p class="muted-sm">Sin sesiones en esta etapa.</p>') + '</div></div>';
+            '<div class="session-list">' + (st.sessions || []).map(renderSessionItem).join('') + '</div></div>';
         }).join('');
-        return '<div class="mod-block"><div class="mod-head"><div><div class="mod-num">Módulo ' + (i + 1) + '</div><h4>' + esc(m.title) + '</h4>' +
-          (m.description ? '<div class="muted-sm">' + esc(m.description) + '</div>' : '') +
-          '</div></div>' + (stages || '<div class="stage-block muted-sm">Sin etapas</div>') + '</div>';
+        return '<div class="mod-block' + (isOpen ? '' : ' collapsed') + '">' +
+          '<div class="mod-head mod-head-btn"><button class="mod-toggle" data-mod-toggle="' + esc(mid) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+            '<span class="mod-toggle-left"><span class="mod-chevron">▾</span><span><span class="mod-num">Módulo ' + (i + 1) + '</span><h4>' + esc(m.title) + '</h4>' +
+            (m.description ? '<span class="muted-sm">' + esc(m.description) + '</span>' : '') + '</span></span>' +
+            '<span class="mod-meta"><span class="mod-status ' + status + '">' + statusLabel + '</span><span class="muted-sm">' + stats.completed + '/' + stats.total + ' clases</span></span>' +
+          '</button></div>' +
+          '<div class="mod-body">' + (stages || '<p class="muted-sm" style="padding:16px 20px 0">Contenido en preparación ✦</p>') + '</div></div>';
       }).join('') + '</div>';
+    }
+
+    function renderMoonMap(course) {
+      var modules = course.modules || [];
+      if (!modules.length) return '';
+      var currentId = firstOpenModule(course);
+      return '<div class="moon-map-wrap"><div class="moon-map-title">Tu camino lunar por módulos</div><div class="moon-map">' +
+        modules.map(function (m, i) {
+          var st = moduleStats(m);
+          var cls = st.percent >= 100 ? 'done' : (st.completed > 0 || String(m.id) === currentId ? 'partial current' : '');
+          var orb = st.percent >= 100 ? '☼' : (st.completed > 0 ? '◐' : '☾');
+          return '<button type="button" class="moon-step ' + cls + '" data-moon="' + esc(m.id) + '" title="' + esc(m.title) + ' · ' + st.percent + '%">' +
+            '<span class="moon-orb">' + orb + '</span>' +
+            '<span class="moon-label">' + esc(m.title) + '<br>' + st.percent + '%</span></button>';
+        }).join('') + '</div></div>';
+    }
+
+    function flatLessons(course) { return (course && course.lessons) || []; }
+    function nextLesson(course, currentId) {
+      var list = flatLessons(course); var idx = -1;
+      for (var i=0;i<list.length;i++) if (String(list[i].id) === String(currentId)) { idx = i; break; }
+      return (idx >= 0 && idx + 1 < list.length) ? list[idx+1] : null;
+    }
+
+    function renderSessionExtras(s) {
+      var note = localGet('note_' + s.id, '');
+      var items = localGet('checklist_' + s.id, null);
+      if (!Array.isArray(items)) items = [
+        { text: 'Preparar mi espacio de trabajo', done: false },
+        { text: 'Tener herramientas y esmaltes listos', done: false },
+        { text: 'Ver la clase con calma', done: false }
+      ];
+      return '<div class="session-extras" id="sessionExtras">' +
+        '<div class="extras-box"><h4>✎ Mis notas de esta clase</h4>' +
+          '<textarea id="sessionNote" placeholder="Anota técnicas, productos o dudas para repasar...">' + esc(note) + '</textarea>' +
+          '<div class="notes-saved" id="notesSaved">Se guarda sola en este dispositivo ✦</div></div>' +
+        '<div class="extras-box"><h4>✦ Checklist de materiales</h4>' +
+          '<ul class="checklist">' + items.map(function (it, i) {
+            return '<li class="checklist-item' + (it.done ? ' checked' : '') + '">' +
+              '<input type="checkbox" data-check="' + i + '"' + (it.done ? ' checked' : '') + '>' +
+              '<span>' + esc(it.text) + '</span></li>';
+          }).join('') + '</ul>' +
+          (s.material_url ? '<p class="muted-sm" style="margin-bottom:10px"><a href="' + esc(s.material_url) + '" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:underline">Abrir material de la clase ↗</a></p>' : '') +
+          '<div class="checklist-add"><input id="checklistNew" type="text" placeholder="Agregar utensilio..." maxlength="80">' +
+          '<button type="button" id="checklistAddBtn">+ Agregar</button></div></div></div>';
+    }
+    function bindSessionExtras(s) {
+      var note = byId('sessionNote');
+      if (note) note.addEventListener('input', function () {
+        localSet('note_' + s.id, note.value);
+        var saved = byId('notesSaved');
+        if (saved) { saved.textContent = '✓ Nota guardada'; setTimeout(function () { if (byId('notesSaved')) byId('notesSaved').textContent = 'Se guarda sola en este dispositivo ✦'; }, 1600); }
+      });
+      var box = byId('sessionExtras');
+      if (box) box.querySelectorAll('[data-check]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          var items = localGet('checklist_' + s.id, []) || [];
+          var idx = Number(cb.getAttribute('data-check'));
+          if (items[idx]) { items[idx].done = cb.checked; localSet('checklist_' + s.id, items); }
+          cb.closest('.checklist-item').classList.toggle('checked', cb.checked);
+        });
+      });
+      var addBtn = byId('checklistAddBtn');
+      if (addBtn) addBtn.addEventListener('click', function () {
+        var inp = byId('checklistNew');
+        var text = inp ? String(inp.value || '').trim() : '';
+        if (!text) return;
+        var items = localGet('checklist_' + s.id, null);
+        if (!Array.isArray(items)) items = [{ text: 'Preparar mi espacio de trabajo', done: false }, { text: 'Tener herramientas y esmaltes listos', done: false }, { text: 'Ver la clase con calma', done: false }];
+        items.push({ text: text, done: false });
+        localSet('checklist_' + s.id, items);
+        var wrap = byId('sessionExtras');
+        if (wrap) { wrap.innerHTML = renderSessionExtras(s); bindSessionExtras(s); var ni = byId('checklistNew'); if (ni) ni.focus(); }
+      });
     }
 
     function renderPlayer() {
       if (!activeSession) return '';
       var s = activeSession;
+      var course = (DB.courses || []).find(function (c) { return String(c.id) === String(selectedCourseId); });
+      var nxt = nextLesson(course, s.id);
       var isLink = s.player_mode === 'link' || s.provider === 'drive_private';
       var player = isLink
-        ? '<div class="card" style="background:#FBF8F4;text-align:center;padding:30px">' +
+        ? '<div class="card" style="background:var(--surface-alt);text-align:center;padding:30px">' +
             '<p class="muted">Este video está restringido a tu cuenta de Google.</p>' +
-            '<a class="btn btn-primary" style="margin-top:14px" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Abrir clase en Drive</a>' +
+            '<a class="btn btn-primary" id="openDriveVideo" style="margin-top:14px" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Abrir clase en Drive</a>' +
+            '<p class="muted-sm" style="margin-top:12px">Cuando termines de verlo, vuelve aquí y pulsa “Marcar como completada”.</p>' +
           '</div>'
-        : '<iframe class="player-frame" src="' + esc(s.video_url) + '" title="' + esc(s.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
-      return '<div class="card" style="margin-bottom:20px">' +
-        '<div class="player-head"><div><div class="eyebrow no-line-after">Clase en reproducción</div><h3 style="margin-top:6px">' + esc(s.title) + '</h3></div>' +
-        '<button class="btn btn-ghost btn-sm" id="closePlayer">Cerrar</button></div>' +
+        : '<iframe class="player-frame" id="lessonFrame" src="' + esc(s.video_url) + (String(s.video_url||'').indexOf('youtube')!==-1 ? (String(s.video_url).indexOf('?')===-1?'?':'&') + 'enablejsapi=1&origin=' + encodeURIComponent(location.origin) : '') + '" title="' + esc(s.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return '<div class="card" style="margin-bottom:20px" id="playerCard">' +
+        '<div class="player-head"><div><div class="eyebrow no-line-after">Clase en reproducción</div><h3 style="margin-top:6px">' + esc(s.title) + '</h3>' +
+          '<p class="muted-sm" style="margin-top:4px">' + (s.completed ? '✓ Esta clase ya está marcada como completada.' : 'Al terminar el video, marca la clase como completada para avanzar tu progreso.') + '</p>' +
+        '</div><button class="btn btn-ghost btn-sm" id="closePlayer">Cerrar</button></div>' +
         player +
-        (s.privacy_note ? '<div class="player-notice">' + esc(s.privacy_note) + '</div>' : '') +
-        '<div style="display:flex;justify-content:flex-end;margin-top:14px">' +
-          '<button class="btn ' + (s.completed ? 'btn-outline' : 'btn-gold') + ' btn-sm" id="markDone">' + (s.completed ? '✓ Clase completada (desmarcar)' : 'Marcar clase como completada') + '</button>' +
-        '</div><div class="form-msg" id="progressMsg"></div></div>';
+        '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap">' +
+          '<button class="btn ' + (s.completed ? 'btn-outline' : 'btn-gold') + '" id="markDone">' + (s.completed ? '✓ Clase completada (desmarcar)' : 'Marcar clase como completada') + '</button>' +
+          (nxt ? '<button class="btn btn-outline" id="nextLessonBtn">Siguiente clase →</button>' : '<span class="muted-sm" style="align-self:center">Esta es la última clase del curso ✦</span>') +
+        '</div><div class="form-msg" id="progressMsg"></div>' +
+        renderSessionExtras(s) + '</div>';
     }
 
     function renderCourseDetail() {
@@ -219,40 +435,85 @@
       if (!course) return;
       var certHtml = '';
       if (course.certificate) {
-        certHtml = '<div class="certificate-card" style="margin-top:20px">' +
-          '<div class="seal">✦</div><h3>Certificado emitido</h3>' +
+        certHtml = '<div class="diploma-preview" style="margin-top:20px">' +
+          '<div class="seal">☾</div><p class="eyebrow no-line-after">Certificado de finalización</p>' +
+          '<div class="diploma-name">' + esc((DB.student && DB.student.name) || 'Alumna Lune') + '</div>' +
+          '<div class="diploma-course">' + esc(course.title) + '</div>' +
           '<p>Código: <span class="code-box">' + esc(course.certificate.code) + '</span></p>' +
           '<a class="btn btn-gold btn-sm" href="' + esc(course.certificate.verify_url) + '" target="_blank" rel="noopener">Ver / Imprimir certificado</a>' +
         '</div>';
       } else {
-        certHtml = '<div class="card" style="margin-top:20px"><div class="progress-row"><span>Certificado de esta masterclass</span><span>' + course.progress.percent + '%</span></div>' +
+        certHtml = '<div class="card" style="margin-top:20px"><div class="progress-row"><span>Tu certificado</span><span>' + course.progress.percent + '%</span></div>' +
           '<div class="progress"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
-          '<p class="muted-sm" style="margin-top:10px">Completa todas las sesiones para que la instructora emita tu certificado.</p></div>';
+          '<p class="muted-sm" style="margin-top:10px">Completa todas las sesiones para recibir tu certificado ✦</p></div>';
       }
+      var remaining = Math.max(0, Number(course.progress.total||0) - Number(course.progress.completed||0));
+      var progressMsg = course.progress.percent >= 100
+        ? '¡Masterclass completada! Tu certificado te espera ✦'
+        : (remaining === 1 ? 'Te falta solo 1 sesión para completar esta masterclass ✦' : 'Te faltan ' + remaining + ' sesiones. Tú puedes ☾');
       byId('courseDetail').innerHTML =
         '<p class="eyebrow no-line-after">' + esc(course.category || 'Masterclass') + '</p>' +
         '<h2 style="margin:8px 0 10px">' + esc(course.title) + '</h2>' +
         (course.description ? '<p class="muted-sm" style="margin-bottom:18px">' + esc(course.description) + '</p>' : '') +
         '<div class="progress-row"><span>Tu progreso</span><span>' + course.progress.completed + ' / ' + course.progress.total + ' sesiones (' + course.progress.percent + '%)</span></div>' +
-        '<div class="progress" style="margin-bottom:20px"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
-        renderPlayer() + renderTree(course) + certHtml;
+        '<div class="progress" style="margin-bottom:8px"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
+        '<p class="muted-sm" style="margin-bottom:6px">' + esc(progressMsg) + '</p>' +
+        renderMoonMap(course) + renderPlayer() + renderTree(course) + certHtml;
 
       var detail = byId('courseDetail');
+      if (activeSession) bindSessionExtras(activeSession);
       var closeBtn = byId('closePlayer');
       if (closeBtn) closeBtn.addEventListener('click', function () { activeSession = null; renderCourseDetail(); });
       var markBtn = byId('markDone');
-      if (markBtn) markBtn.addEventListener('click', function () {
-        var s = activeSession;
-        api('setSessionProgress', { session_id: s.id, completed: !s.completed }, token)
+      function doMark(completed, autoNext) {
+        var s = activeSession; if (!s) return;
+        var before = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+        var wasDone = !!(before && Number(before.progress.percent || 0) >= 100);
+        setMsg('progressMsg', 'Guardando progreso...', '');
+        api('setSessionProgress', { session_id: s.id, completed: completed }, token)
           .then(function () { return loadDashboard(); })
           .then(function () {
             var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
             var updated = (c.lessons || []).find(function (x) { return String(x.id) === String(s.id); });
             if (updated) activeSession = updated;
+            if (autoNext && completed) {
+              var nxt = nextLesson(c, s.id);
+              if (nxt) { activeSession = nxt; }
+            }
             renderCourseDetail();
+            if (completed && !wasDone && c && Number(c.progress.percent || 0) >= 100) launchConfetti();
+            var pc = byId('playerCard'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'start' });
           })
           .catch(function (err) { setMsg('progressMsg', err.message || err, 'error'); });
+      }
+      if (markBtn) markBtn.addEventListener('click', function () { doMark(!activeSession.completed, true); });
+      var nextBtn = byId('nextLessonBtn');
+      if (nextBtn) nextBtn.addEventListener('click', function () {
+        var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+        var nxt = nextLesson(c, activeSession.id);
+        if (nxt) { activeSession = nxt; renderCourseDetail(); var pc = byId('playerCard'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
+      var driveBtn = byId('openDriveVideo');
+      if (driveBtn) driveBtn.addEventListener('click', function () {
+        if (activeSession && !activeSession.completed) {
+          setMsg('progressMsg', 'Cuando termines de ver el video en Drive, regresa y confirma con “Marcar clase como completada”.', '');
+        }
+      });
+
+      // Activar eventos de YouTube (para auto-marcar al terminar)
+      var ytFrame = byId('lessonFrame');
+      if (ytFrame && String(activeSession.video_url || '').indexOf('youtube') !== -1) {
+        var sendYt = function () {
+          try {
+            ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'lessonFrame' }), '*');
+            ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
+          } catch (e) {}
+        };
+        ytFrame.addEventListener('load', function () { sendYt(); setTimeout(sendYt, 800); setTimeout(sendYt, 2000); });
+        // por si ya cargó
+        setTimeout(sendYt, 1200);
+      }
+
       detail.querySelectorAll('[data-play]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
@@ -266,9 +527,33 @@
           var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
           var s = (c.lessons || []).find(function (x) { return String(x.id) === btn.getAttribute('data-toggle'); });
           if (!s) return;
+          var before = Number(c.progress.percent || 0) >= 100;
           api('setSessionProgress', { session_id: s.id, completed: !s.completed }, token)
             .then(loadDashboard)
+            .then(function () {
+              var after = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+              if (!s.completed && !before && after && Number(after.progress.percent || 0) >= 100) launchConfetti();
+            })
             .catch(function (err) { alert(err.message || err); });
+        });
+      });
+      detail.querySelectorAll('[data-mod-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var block = btn.closest('.mod-block');
+          var willOpen = block.classList.contains('collapsed');
+          block.classList.toggle('collapsed', !willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          openModules[btn.getAttribute('data-mod-toggle')] = willOpen;
+        });
+      });
+      detail.querySelectorAll('[data-moon]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mid = btn.getAttribute('data-moon');
+          openModules = {};
+          openModules[mid] = true;
+          renderCourseDetail();
+          var block = detail.querySelector('[data-mod-toggle="' + mid + '"]');
+          if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       });
     }
@@ -281,18 +566,74 @@
       }
       byId('certList').innerHTML = list.map(function (c) {
         var cert = c.certificate;
-        return '<div class="certificate-card"><div class="seal">☾</div>' +
+        return '<div class="diploma-preview"><div class="seal">☾</div>' +
           '<p class="eyebrow no-line-after">Certificado de finalización</p>' +
-          '<h3 style="margin:10px 0 6px">' + esc(c.title) + '</h3>' +
+          '<div class="diploma-name">' + esc((DB.student && DB.student.name) || 'Alumna Lune') + '</div>' +
+          '<div class="diploma-course">' + esc(c.title) + '</div>' +
           '<p>Emitido por ' + esc(cert.issued_by_name) + ' · ' + esc(cert.issued_at) + '</p>' +
           '<p class="code-box" style="margin-bottom:16px">' + esc(cert.code) + '</p>' +
-          '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Ver e imprimir</a></div>';
+          '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Ver e imprimir certificado</a></div>';
       }).join('');
     }
 
+    function renderNextUp() {
+      var card = byId('nextUpCard');
+      var courses = DB.courses || [];
+      var pick = null, pickCourse = null, pickModule = '';
+      for (var i=0;i<courses.length;i++) {
+        var c = courses[i]; var list = (c.lessons||[]);
+        for (var j=0;j<list.length;j++) {
+          if (!list[j].completed) {
+            pick = list[j]; pickCourse = c;
+            (c.modules || []).some(function (m) {
+              return (m.stages || []).some(function (st) {
+                return (st.sessions || []).some(function (s) { return String(s.id) === String(pick.id); }) && (pickModule = m.title, true);
+              });
+            });
+            break;
+          }
+        }
+        if (pick) break;
+      }
+      if (!pick || !pickCourse) {
+        if (!courses.length) { card.style.display='none'; return; }
+        card.style.display='block';
+        card.className = 'next-hero is-done';
+        card.innerHTML = '<div class="next-hero-inner"><div class="next-hero-copy"><p class="eyebrow no-line-after">¡Felicidades, ' + esc(firstName(DB.student && DB.student.name)) + '!</p>' +
+          '<h2>Completaste todas tus clases ☼</h2><p class="muted-sm">Tu dedicación brilló en cada sesión. Revisa tus certificados.</p></div>' +
+          '<div class="next-hero-actions"><button class="btn btn-gold" id="goCertTab">Ver mis certificados ✦</button></div></div>';
+        var b = byId('goCertTab'); if (b) b.addEventListener('click', function(){ switchTab('certificados'); });
+        return;
+      }
+      card.style.display='block';
+      card.className = 'next-hero';
+      card.innerHTML = '<div class="next-hero-inner"><div class="next-hero-copy">' +
+        '<p class="eyebrow no-line-after">Continúa donde te quedaste ☾</p>' +
+        '<h2>' + esc(pick.title) + '</h2>' +
+        '<div class="next-course">' + esc(pickCourse.title) + '</div>' +
+        (pickModule ? '<div class="next-module">Módulo: ' + esc(pickModule) + '</div>' : '') +
+        '</div><div class="next-hero-actions">' +
+        '<button class="btn btn-gold" id="continueBtn">Continuar clase →</button>' +
+        '<span class="muted-sm">Tu progreso: ' + pickCourse.progress.percent + '%</span></div></div>';
+      var cb = byId('continueBtn'); if (cb) cb.addEventListener('click', function(){
+        selectedCourseId = String(pickCourse.id);
+        openModules = {};
+        (pickCourse.modules || []).some(function (m) {
+          return (m.stages || []).some(function (st) {
+            return (st.sessions || []).some(function (s) { return String(s.id) === String(pick.id) ? (openModules[String(m.id)] = true, true) : false; });
+          });
+        });
+        activeSession = pick;
+        switchTab('clases');
+        renderCourseList(); renderCourseDetail();
+        var pc = byId('playerCard'); if (pc) pc.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    }
+
     function renderAll() {
-      byId('studentName').textContent = (DB.student && DB.student.name) || 'alumna';
       renderStats();
+      renderWelcomeGuide();
+      renderNextUp();
       renderCourseList();
       renderCourseDetail();
       renderCertificates();
@@ -309,6 +650,33 @@
         setMsg('loginMsg', err.message || 'No se pudo cargar tu panel. Revisa API_URL.', 'error');
       }
     }
+
+    // Auto-marcar cuando un video de YouTube termina (postMessage API)
+    window.addEventListener('message', function (e) {
+      try {
+        var d = e.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch(err) { return; } }
+        if (!d || (d.event !== 'onStateChange' && d.info !== 0)) return;
+        var ended = (d.event === 'onStateChange' && Number(d.info) === 0) || d.info === 0;
+        if (!ended) return;
+        if (activeSession && !activeSession.completed && token) {
+          var s = activeSession;
+          var beforeCourse = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+          var wasDone = !!(beforeCourse && Number(beforeCourse.progress.percent || 0) >= 100);
+          api('setSessionProgress', { session_id: s.id, completed: true }, token)
+            .then(function(){ return loadDashboard(); })
+            .then(function(){
+              var c = (DB.courses || []).find(function (x) { return String(x.id) === String(selectedCourseId); });
+              var nxt = nextLesson(c, s.id);
+              activeSession = nxt || ((c.lessons||[]).find(function(x){ return String(x.id)===String(s.id); }) || null);
+              renderCourseDetail();
+              if (!wasDone && c && Number(c.progress.percent || 0) >= 100) launchConfetti();
+              var msg = byId('progressMsg');
+              if (msg) { msg.textContent = '✓ Clase completada automáticamente al terminar el video. Continuamos con la siguiente.'; msg.className = 'form-msg success'; }
+            }).catch(function(){});
+        }
+      } catch (err) {}
+    });
 
     function init() {
       document.querySelectorAll('.tab-btn').forEach(function (b) {
@@ -354,6 +722,26 @@
 
       byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; DB = { student: null, courses: [] }; showAuth(); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
+
+      var tt = byId('themeToggle');
+      function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
+      syncThemeIcon();
+      if (tt) tt.addEventListener('click', function () {
+        var night = document.documentElement.getAttribute('data-theme') === 'night';
+        if (night) document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'night');
+        localStorage.setItem('lune_theme', night ? 'day' : 'night');
+        syncThemeIcon();
+      });
+      api('getPublicConfig', {}).then(function (cfg) {
+        CONFIG = cfg || {};
+        var fab = byId('helpFab');
+        var phone = String(CONFIG.whatsapp || '').replace(/[^\d]/g, '');
+        if (fab && phone) {
+          fab.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hola Lune Nailss Spa, tengo una duda sobre mis clases.');
+          fab.title = 'Escríbenos por WhatsApp';
+        }
+      }).catch(function () {});
 
       if (token) loadDashboard(); else showAuth();
     }

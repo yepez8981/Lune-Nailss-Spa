@@ -348,3 +348,241 @@ td .actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .auth-card { padding: 28px 22px; }
   .modal-head, .modal-body { padding: 18px; }
 }
+
+/* ============================================================
+   Experiencia Lune · Panel de alumna (cálida, guiada, lunar)
+   ============================================================ */
+
+/* Interruptor de modo noche */
+.theme-toggle {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface);
+  display: inline-grid; place-items: center; font-size: 17px; color: var(--gold-deep);
+  transition: transform var(--transition), background var(--transition); flex-shrink: 0;
+}
+.theme-toggle:hover { transform: rotate(-12deg); background: var(--bg-soft); }
+
+/* Tarjeta protagonista: Tu siguiente clase */
+.next-hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(233,223,201,.55), transparent 45%),
+    linear-gradient(120deg, #FFFDF9 0%, #F6EDE1 100%);
+  border: 1px solid var(--gold); border-radius: 20px;
+  padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.next-hero::after {
+  content: '☾'; position: absolute; right: 26px; bottom: -34px;
+  font-size: 150px; line-height: 1; color: rgba(200,169,122,.14); pointer-events: none;
+}
+.next-hero-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
+.next-hero-copy { max-width: 680px; }
+.next-hero h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); margin: 8px 0 6px; }
+.next-hero .next-course { font-size: 13px; color: var(--gold-deep); font-weight: 500; }
+.next-hero .next-module { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
+.next-hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.next-hero.is-done { text-align: center; justify-content: center; }
+.next-hero.is-done .next-hero-inner { justify-content: center; text-align: center; }
+
+/* Racha y logros */
+.streak-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: 12px; color: var(--gold-deep); font-weight: 500;
+}
+.badges-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; align-items: center; }
+.achievement {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-muted);
+  opacity: .55; filter: grayscale(.6); transition: all var(--transition);
+}
+.achievement .ach-icon { font-size: 15px; }
+.achievement.earned {
+  opacity: 1; filter: none; border-color: var(--gold); color: var(--gold-deep);
+  background: linear-gradient(180deg, #FFFDF8, #F8F0E4);
+}
+
+/* Mini-guía de bienvenida */
+.welcome-guide {
+  background: var(--surface); border: 1px solid var(--gold); border-radius: var(--radius);
+  padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.welcome-guide h3 { font-size: 24px; margin: 6px 0 12px; }
+.guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+.guide-step { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink-muted); }
+.guide-step b { color: var(--gold-deep); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; line-height: 1; }
+.welcome-guide .guide-foot { display: flex; justify-content: flex-end; }
+
+/* Mapa lunar por módulo */
+.moon-map-wrap { margin: 16px 0 22px; padding: 18px 20px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius); }
+.moon-map-title { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 14px; }
+.moon-map { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding: 4px 2px 6px; }
+.moon-step { flex: 1 0 92px; min-width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; gap: 6px; }
+.moon-step:not(:last-child)::after {
+  content: ''; position: absolute; top: 21px; left: calc(50% + 22px); right: calc(-50% + 22px);
+  height: 2px; background: var(--line); z-index: 0;
+}
+.moon-step.done:not(:last-child)::after { background: var(--gold); }
+.moon-orb {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold);
+  background: var(--surface); color: var(--gold-deep); display: grid; place-items: center;
+  font-size: 20px; position: relative; z-index: 1; transition: transform var(--transition);
+}
+.moon-step:hover .moon-orb { transform: scale(1.08); }
+.moon-step.done .moon-orb { background: linear-gradient(145deg, #E7D2AE, #C8A97A); color: #fff; border-color: var(--gold-deep); }
+.moon-step.partial .moon-orb { background: #FBF2E3; }
+.moon-label { font-size: 11px; color: var(--ink-muted); line-height: 1.35; max-width: 110px; }
+.moon-step.current .moon-label { color: var(--ink); font-weight: 600; }
+
+/* Árbol acordeón */
+.mod-head.mod-head-btn { padding: 0; }
+.mod-toggle { width: 100%; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; flex-wrap: wrap; }
+.mod-toggle-left { display: flex; align-items: center; gap: 10px; }
+.mod-chevron { font-size: 12px; color: var(--gold-deep); transition: transform var(--transition); display: inline-block; }
+.mod-block.collapsed .mod-chevron { transform: rotate(-90deg); }
+.mod-block.collapsed .mod-body { display: none; }
+.mod-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mod-status { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-muted); background: var(--surface); }
+.mod-status.current { border-color: var(--gold); color: var(--gold-deep); background: #FFF9EF; }
+.mod-status.done { border-color: #CDE3D2; color: #4F7D5D; background: #EDF5EE; }
+.session-status { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); }
+.session-check { font-size: 13px; }
+.session-check:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
+.session-check.done:hover { color: #fff; }
+
+/* Notas personales y checklist */
+.session-extras { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.extras-box { background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.extras-box h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 10px; font-family: Inter, sans-serif; }
+.extras-box textarea { min-height: 84px; font-size: 13px; }
+.notes-saved { font-size: 11px; color: var(--success); margin-top: 6px; min-height: 16px; }
+.checklist { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 7px; }
+.checklist-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.checklist-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--gold-deep); padding: 0; flex-shrink: 0; }
+.checklist-item.checked span { text-decoration: line-through; color: var(--ink-muted); }
+.checklist-add { display: flex; gap: 6px; }
+.checklist-add input { padding: 8px 10px; font-size: 12px; }
+.checklist-add button { padding: 8px 12px; font-size: 11px; border-radius: 8px; border: 1px solid var(--gold); color: var(--gold-deep); white-space: nowrap; }
+.checklist-add button:hover { background: #FCF6EC; }
+
+/* Botón flotante de ayuda */
+.help-fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 18px; border-radius: 999px;
+  background: var(--ink); color: #FAF7F3; border: 1px solid var(--gold);
+  box-shadow: 0 12px 30px rgba(63,53,48,.25); font-size: 12px; letter-spacing: .04em;
+  transition: transform var(--transition);
+}
+.help-fab:hover { transform: translateY(-2px); }
+.help-fab .fab-icon { font-size: 16px; color: var(--gold); }
+
+/* Certificado con presencia de diploma */
+.diploma-preview {
+  background: linear-gradient(140deg, #FFFDF9, #F5EBDC);
+  border: 2px solid var(--gold); border-radius: var(--radius);
+  padding: 26px 24px; text-align: center; position: relative;
+  box-shadow: inset 0 0 0 6px rgba(255,255,255,.6), var(--shadow);
+}
+.diploma-preview::before, .diploma-preview::after {
+  content: '✦'; position: absolute; top: 12px; color: var(--gold); font-size: 12px;
+}
+.diploma-preview::before { left: 16px; }
+.diploma-preview::after { right: 16px; }
+.diploma-preview .seal { width: 62px; height: 62px; border: 1px solid var(--gold); border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; color: var(--gold-deep); font-size: 24px; }
+.diploma-preview .diploma-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: var(--ink); margin: 6px 0; }
+.diploma-preview .diploma-course { font-size: 14px; color: var(--gold-deep); margin-bottom: 12px; }
+
+/* Confeti suave al completar */
+.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+.confetti-piece {
+  position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px;
+  animation: confettiFall 2.8s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+/* Modo noche suave */
+html[data-theme="night"] {
+  --bg: #1B1714;
+  --bg-soft: #241E1A;
+  --surface: #28211C;
+  --surface-alt: #312822;
+  --ink: #F2E8DD;
+  --ink-muted: #BDA99A;
+  --line: #4B3D33;
+  --gold: #D7B88B;
+  --gold-deep: #E3C79E;
+  --rose: #6E584A;
+  --moon: #4B3D2E;
+  --danger: #DC9A9A;
+  --success: #A3CBAE;
+  --shadow: 0 12px 34px rgba(0,0,0,.35);
+}
+html[data-theme="night"] body,
+html[data-theme="night"] input, html[data-theme="night"] select, html[data-theme="night"] textarea { background: var(--bg); color: var(--ink); }
+html[data-theme="night"] input, html[data-theme="night"] select, html[data-theme="night"] textarea { background: var(--surface-alt); }
+html[data-theme="night"] .topbar { background: rgba(27,23,20,.92); border-bottom-color: var(--line); }
+html[data-theme="night"] .brand-mark, html[data-theme="night"] .feature-icon { background: var(--surface-alt); }
+html[data-theme="night"] .btn-primary { background: var(--gold-deep); color: #231B15; border-color: var(--gold-deep); }
+html[data-theme="night"] .btn-primary:hover { background: #EED6B2; }
+html[data-theme="night"] .btn-outline, html[data-theme="night"] .btn-outline:hover,
+html[data-theme="night"] .btn-ghost:hover, html[data-theme="night"] .theme-toggle:hover,
+html[data-theme="night"] .checklist-add button:hover { background: var(--surface-alt); border-color: var(--line); color: var(--ink); }
+html[data-theme="night"] .hero { background: radial-gradient(ellipse 500px 500px at 85% 20%, rgba(215,184,139,.12), transparent 70%), linear-gradient(180deg, #1B1714 0%, #241E1A 100%); }
+html[data-theme="night"] .hero-arch, html[data-theme="night"] .hero-arch-fallback,
+html[data-theme="night"] .course-cover, html[data-theme="night"] .floating-card,
+html[data-theme="night"] .course-badge, html[data-theme="night"] .card,
+html[data-theme="night"] .course-card, html[data-theme="night"] .stat,
+html[data-theme="night"] .feature-card, html[data-theme="night"] .step,
+html[data-theme="night"] .table-wrap, html[data-theme="night"] .modal-head,
+html[data-theme="night"] .auth-card, html[data-theme="night"] .dropzone,
+html[data-theme="night"] .payment-box, html[data-theme="night"] .code-box,
+html[data-theme="night"] .mod-block, html[data-theme="night"] .stage-block,
+html[data-theme="night"] .session-item, html[data-theme="night"] .session-item.active,
+html[data-theme="night"] .my-course, html[data-theme="night"] .welcome-guide,
+html[data-theme="night"] .moon-map-wrap { background: var(--surface); border-color: var(--line); color: var(--ink); }
+html[data-theme="night"] .hero-arch-fallback { background: radial-gradient(circle at 60% 35%, rgba(215,184,139,.18), transparent 45%), linear-gradient(180deg, #2C241E 0%, #3A2E24 100%); }
+html[data-theme="night"] .moon-illustration .moon-cut { background: #3A2E24; }
+html[data-theme="night"] .course-cover .cover-moon::after { background: #3E3228; }
+html[data-theme="night"] .mod-head, html[data-theme="night"] th,
+html[data-theme="night"] .badge, html[data-theme="night"] .session-check { background: var(--surface-alt); border-color: var(--line); color: var(--ink-muted); }
+html[data-theme="night"] .session-item:hover, html[data-theme="night"] .my-course:hover { background: var(--surface-alt); }
+html[data-theme="night"] .session-item.active { background: var(--surface-alt); border-color: var(--gold-deep); }
+html[data-theme="night"] .my-course.selected { border-color: var(--gold-deep); }
+html[data-theme="night"] .tab-btn.active { background: var(--gold-deep); color: #231B15; border-color: var(--gold-deep); }
+html[data-theme="night"] .badge.published, html[data-theme="night"] .badge.active,
+html[data-theme="night"] .badge.valid, html[data-theme="night"] .badge.completed,
+html[data-theme="night"] .mod-status.done { background: #24352A; border-color: #3C5A45; color: #A3CBAE; }
+html[data-theme="night"] .badge.draft, html[data-theme="night"] .badge.pending,
+html[data-theme="night"] .mod-status.current { background: #3B3021; border-color: #6B5638; color: #E3C79E; }
+html[data-theme="night"] .next-hero, html[data-theme="night"] .achievement.earned,
+html[data-theme="night"] .diploma-preview, html[data-theme="night"] .certificate-card {
+  background: linear-gradient(120deg, #2B231D 0%, #3A2E24 100%); border-color: var(--gold); color: var(--ink);
+}
+html[data-theme="night"] .diploma-preview { box-shadow: inset 0 0 0 6px rgba(255,255,255,.06), var(--shadow); }
+html[data-theme="night"] .help-fab { background: #E3C79E; color: #231B15; }
+html[data-theme="night"] .help-fab .fab-icon { color: #7A5930; }
+html[data-theme="night"] .moon-step.done .moon-orb { color: #231B15; }
+html[data-theme="night"] .moon-step.partial .moon-orb { background: #443526; }
+html[data-theme="night"] .session-check.done { background: var(--gold-deep); border-color: var(--gold-deep); color: #231B15; }
+html[data-theme="night"] .footer { background: #14100E; }
+
+/* Comodidad táctil en móvil */
+@media (max-width: 760px) {
+  .next-hero { padding: 22px 20px; }
+  .next-hero-actions { align-items: stretch; width: 100%; }
+  .next-hero-actions .btn { width: 100%; padding: 15px 22px; }
+  .guide-steps, .session-extras { grid-template-columns: 1fr; }
+  .session-item { padding: 14px; }
+  .session-check { width: 28px; height: 28px; }
+  .session-actions .btn-sm { padding: 11px 15px; font-size: 11px; }
+  .mod-head { padding: 16px; }
+  .btn { padding: 14px 22px; }
+  .btn-sm { padding: 11px 16px; }
+  .help-fab { right: 14px; bottom: 14px; padding: 12px 15px; }
+  .help-fab .fab-text { display: none; }
+}

@@ -9,7 +9,8 @@
 <body>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar">
@@ -24,6 +25,7 @@
         <a href="index.html#contacto">Contacto</a>
       </nav>
       <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <span class="badge" id="adminStatus">Acceso privado</span>
         <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
         <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
@@ -38,7 +40,7 @@
       <h1>Panel de instructora</h1>
       <p>Entra con tu cuenta de <strong>admin</strong> o <strong>instructor</strong> para gestionar masterclasses, alumnas, pagos y certificados.</p>
       <form id="loginForm">
-        <div class="field"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@lunenailssspa.com"></div>
+        <div class="field"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="tu-correo@ejemplo.com"></div>
         <div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
         <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar al panel</button>
         <div class="form-msg" id="loginMsg"></div>
@@ -299,8 +301,8 @@
           </form>
           <div class="card" style="background:#FCF8F2;margin-top:22px">
             <h3 style="font-size:22px;margin-bottom:8px">Credenciales iniciales</h3>
-            <p class="muted-sm">Se crean al ejecutar <code>setupLune()</code> y aparecen en <strong>Ver → Registros</strong>:</p>
-            <p class="muted-sm" style="margin-top:10px">admin@lunenailssspa.com / LuneAdmin2026!<br>profesora@lunenailssspa.com / LuneProfe2026!</p>
+            <p class="muted-sm">Se crean al ejecutar <code>setupLune()</code> y quedan guardadas en <strong>Ver → Registros</strong> de Apps Script.</p>
+            <p class="muted-sm" style="margin-top:10px">Ejemplo: <code>tu-correo@ejemplo.com</code> / <code>tu-contraseña-segura</code></p>
             <p class="muted-sm" style="margin-top:10px">Cámbialas en cuanto entres.</p>
           </div>
         </div>
@@ -649,6 +651,16 @@
     }
 
     function init() {
+      var tt = byId('themeToggle');
+      function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
+      syncThemeIcon();
+      if (tt) tt.addEventListener('click', function () {
+        var night = document.documentElement.getAttribute('data-theme') === 'night';
+        if (night) document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'night');
+        localStorage.setItem('lune_theme', night ? 'day' : 'night');
+        syncThemeIcon();
+      });
       document.querySelectorAll('.tab-btn').forEach(function (b) {
         b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
       });

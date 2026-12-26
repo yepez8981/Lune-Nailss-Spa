@@ -10,15 +10,14 @@
 <body>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbzYMcTe6vzfLAo96-A4yEwZ8vFtoQKcMMNe5a5cE0819ktBAnF9SlH54_tEkp16IFp0/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar">
     <div class="container nav">
       <a class="brand" href="#inicio">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"/><path d="m18 4 .6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6L18 4Z"/></svg>
-        </span>
+        <span class="brand-mark" aria-hidden="true">☾</span>
         <span class="brand-name">Lune <span>Nailss Spa</span></span>
       </a>
       <nav class="nav-links" id="navLinks">
@@ -28,6 +27,7 @@
         <a href="#contacto">Contacto</a>
       </nav>
       <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <a class="btn btn-ghost btn-sm" href="student.html">Soy alumna</a>
         <a class="btn btn-outline btn-sm" href="#masterclasses">Ver clases</a>
         <button class="mobile-toggle" id="mobileToggle" aria-label="Menú">☰</button>
@@ -171,6 +171,10 @@
     </div>
   </footer>
 
+  <a class="help-fab" id="helpFab" href="#contacto" title="¿Necesitas ayuda? Escríbenos">
+    <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda?</span>
+  </a>
+
   <!-- Modal de detalle de masterclass -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -218,6 +222,8 @@
       byId('footerTagline').textContent = CONFIG.tagline || 'Masterclasses de manicure & pedicure';
       byId('footerContact').textContent = [CONFIG.contact_email, CONFIG.instagram].filter(Boolean).join(' · ');
       byId('whatsappBtn').href = waLink('Hola Lune Nailss Spa, quiero inscribirme en una masterclass.');
+      byId('helpFab').href = waLink('Hola Lune Nailss Spa, tengo una duda sobre las masterclasses.');
+      byId('helpFab').title = CONFIG.whatsapp ? 'Escríbenos por WhatsApp' : '¿Necesitas ayuda?';
     }
 
     function renderCourses(courses) {
@@ -324,6 +330,16 @@
       byId('modalBackdrop').addEventListener('click', function (e) { if (e.target === byId('modalBackdrop')) closeModal(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
       byId('mobileToggle').addEventListener('click', function () { byId('navLinks').classList.toggle('open'); });
+      var tt = byId('themeToggle');
+      function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
+      syncThemeIcon();
+      if (tt) tt.addEventListener('click', function () {
+        var night = document.documentElement.getAttribute('data-theme') === 'night';
+        if (night) document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'night');
+        localStorage.setItem('lune_theme', night ? 'day' : 'night');
+        syncThemeIcon();
+      });
 
       try {
         var cfg = await api('getPublicConfig', {});
