@@ -586,3 +586,39 @@ html[data-theme="night"] .footer { background: #14100E; }
   .help-fab { right: 14px; bottom: 14px; padding: 12px 15px; }
   .help-fab .fab-text { display: none; }
 }
+
+/* Barra superior del panel de gestión + selector de roles */
+.brand-group { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.topbar-divider { width: 1px; height: 26px; background: var(--line); flex-shrink: 0; }
+.topbar-subtitle {
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--gold-deep); white-space: nowrap;
+}
+.role-switch { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.role-switch-label {
+  display: block; text-align: center; font-size: 10px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--ink-muted); margin-bottom: 10px;
+}
+.role-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.role-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 8px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface-alt); color: var(--ink-muted);
+  font-size: 11px; font-weight: 500; letter-spacing: .03em;
+  transition: all var(--transition); white-space: nowrap;
+}
+.role-btn:hover { border-color: var(--gold); color: var(--ink); transform: translateY(-1px); }
+.role-btn.active {
+  border-color: var(--gold-deep); color: var(--gold-deep);
+  background: linear-gradient(180deg, #FFFDF8, #F8F0E4);
+  box-shadow: 0 0 0 2px rgba(200,169,122,.15);
+}
+.role-ico { font-size: 14px; }
+html[data-theme="night"] .role-btn { background: var(--surface-alt); color: var(--ink-muted); }
+html[data-theme="night"] .role-btn.active { background: #3A2E24; color: #E3C79E; border-color: var(--gold-deep); }
+@media (max-width: 760px) {
+  .topbar-subtitle { display: none; }
+  .topbar-divider { display: none; }
+  .role-buttons { grid-template-columns: 1fr; }
+  .role-switch-label { text-align: left; }
+}

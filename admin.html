@@ -15,20 +15,19 @@
 
   <header class="topbar">
     <div class="container nav">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">☾</span>
-        <span class="brand-name">Lune <span>Nailss Spa</span></span>
-      </a>
-      <nav class="nav-links">
-        <a href="index.html">Inicio</a>
-        <a href="student.html">Vista alumna</a>
-        <a href="index.html#contacto">Contacto</a>
-      </nav>
+      <div class="brand-group">
+        <a class="brand" href="admin.html">
+          <span class="brand-mark" aria-hidden="true">☾</span>
+          <span class="brand-name">Lune <span>Nailss Spa</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-subtitle" id="adminContext">Panel de gestión</span>
+      </div>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <span class="badge" id="adminStatus">Acceso privado</span>
+        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
-        <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
+        <a class="btn btn-ghost btn-sm" href="index.html" title="Ir al sitio público">Sitio público ↗</a>
       </div>
     </div>
   </header>
@@ -45,7 +44,15 @@
         <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar al panel</button>
         <div class="form-msg" id="loginMsg"></div>
       </form>
-      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres alumna? <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Ir al panel de alumna</a></p>
+      <p class="muted-sm" id="loginRoleHint" style="margin-top:12px;text-align:center"></p>
+      <div class="role-switch">
+        <span class="role-switch-label">Elige tu espacio</span>
+        <div class="role-buttons">
+          <a class="role-btn" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
+          <a class="role-btn" id="roleProfe" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
+          <a class="role-btn" id="roleAdmin" href="admin.html?role=admin"><span class="role-ico">✧</span>Soy admin</a>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -336,8 +343,8 @@
       return data;
     }
     function isAdmin() { return DB.session_user && DB.session_user.role === 'admin'; }
-    function showLogin() { byId('loginShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; byId('adminStatus').textContent = 'Acceso privado'; }
-    function showDash() { byId('loginShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; byId('adminStatus').textContent = 'Sesión activa · ' + (DB.session_user ? DB.session_user.role : ''); }
+    function showLogin() { byId('loginShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; byId('adminStatus').textContent = 'Acceso privado'; byId('adminContext').textContent = 'Panel de gestión'; }
+    function showDash() { byId('loginShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; var role = DB.session_user ? DB.session_user.role : ''; byId('adminStatus').textContent = 'Sesión activa · ' + role; byId('adminContext').textContent = role === 'admin' ? 'Administración' : 'Panel de instructora'; }
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
       document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
@@ -651,6 +658,17 @@
     }
 
     function init() {
+      var qRole = new URLSearchParams(location.search).get('role');
+      var rp = byId('roleProfe'), ra = byId('roleAdmin'), hint = byId('loginRoleHint');
+      if (qRole === 'admin') {
+        if (ra) ra.classList.add('active');
+        if (rp) rp.classList.remove('active');
+        if (hint) hint.textContent = 'Acceso de administradora · entra con tu cuenta';
+      } else {
+        if (rp) rp.classList.add('active');
+        if (ra) ra.classList.remove('active');
+        if (hint && qRole === 'instructor') hint.textContent = 'Acceso de instructora · entra con tu cuenta';
+      }
       var tt = byId('themeToggle');
       function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
       syncThemeIcon();

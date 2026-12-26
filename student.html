@@ -58,7 +58,14 @@
       <div class="auth-switch" id="authSwitch">
         ¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>
       </div>
-      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres instructora? <a href="admin.html" style="color:var(--gold-deep);text-decoration:underline">Panel de instructora</a></p>
+      <div class="role-switch">
+        <span class="role-switch-label">Elige tu espacio</span>
+        <div class="role-buttons">
+          <a class="role-btn active" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
+          <a class="role-btn" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
+          <a class="role-btn" href="admin.html?role=admin"><span class="role-ico">✧</span>Soy admin</a>
+        </div>
+      </div>
     </div>
   </main>
 
