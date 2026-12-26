@@ -103,11 +103,29 @@ p { margin: 0; }
   font-size: 28px; line-height: 1; font-weight: 500; letter-spacing: 0.02em; color: var(--ink);
 }
 .brand-name span { color: var(--gold-deep); }
-.nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); transition: color var(--transition); white-space: nowrap; }
-.nav-links a:hover { color: var(--ink); }
+.nav-links { display: flex; align-items: center; gap: 26px; }
+.nav-links a {
+  position: relative; padding: 6px 0;
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-muted); transition: color var(--transition); white-space: nowrap;
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--gold-deep); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--transition);
+}
+.nav-links a:hover, .nav-links a.active { color: var(--ink); }
+.nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
 .nav-actions { display: flex; align-items: center; gap: 10px; }
-.mobile-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; align-items: center; justify-content: center; }
+.mobile-toggle {
+  display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px;
+  align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+  background: var(--surface); transition: border-color var(--transition);
+}
+.mobile-toggle span { display: block; width: 17px; height: 1.5px; background: var(--ink); border-radius: 2px; transition: transform var(--transition), opacity var(--transition); }
+.mobile-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.mobile-toggle.open span:nth-child(2) { opacity: 0; }
+.mobile-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
 /* Buttons */
 .btn {
@@ -129,6 +147,8 @@ p { margin: 0; }
 .btn-sm { padding: 9px 16px; font-size: 11px; }
 .btn-block { width: 100%; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+body.modal-open { overflow: hidden; }
 
 /* Hero */
 .hero {
@@ -334,12 +354,25 @@ td .actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .panel-grid, .student-layout { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); }
 }
+@media (max-width: 960px) {
+  .nav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--bg); border-bottom: 1px solid var(--gold);
+    box-shadow: 0 18px 36px rgba(63,53,48,.12);
+    flex-direction: column; align-items: stretch; gap: 0; padding: 8px 18px 14px;
+    animation: mobileMenuIn .22s ease both;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 13px 6px; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .nav-links a:last-child { border-bottom: 0; }
+  .nav-links a::after { display: none; }
+  .nav-links a.active { color: var(--gold-deep); }
+  .mobile-toggle { display: inline-flex; }
+  @keyframes mobileMenuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
 @media (max-width: 760px) {
   .container, .panel-main { width: calc(100% - 32px); }
   .section { padding: 58px 0; }
-  .nav-links { display: none; position: absolute; top: 78px; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; padding: 18px 24px; gap: 16px; }
-  .nav-links.open { display: flex; }
-  .mobile-toggle { display: inline-flex; }
   .hero-grid, .grid-2, .courses-grid, .grid-3, .steps, .form-grid { grid-template-columns: 1fr; }
   .hero-visual { min-height: 400px; }
   .floating-card.fc-top { left: 0; }
@@ -643,13 +676,398 @@ html[data-theme="night"] .role-btn.active { background: #3A2E24; color: #E3C79E;
 }
 .login-menu-item b { display: block; font-size: 13px; font-weight: 600; }
 .login-menu-item small { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+.login-menu-foot {
+  border-top: 1px solid var(--line); margin-top: 6px; padding: 10px 10px 4px;
+  text-align: center; font-size: 10px; letter-spacing: .09em; color: var(--ink-muted);
+}
 .role-buttons.two { grid-template-columns: repeat(2, 1fr); }
 html[data-theme="night"] .login-menu { background: var(--surface); border-color: var(--line); box-shadow: 0 18px 46px rgba(0,0,0,.45); }
 
+/* ============================================================
+   Lune Nailss Spa 2.0 · Portada premium y secciones
+   ============================================================ */
+section[id] { scroll-margin-top: 92px; }
+
+/* Aparición progresiva (solo opacidad y transform) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; transition-delay: var(--d, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.hero-enter { animation: heroIn .7s ease both; animation-delay: var(--d, 0s); }
+
+.lune-hero {
+  position: relative; overflow: hidden;
+  padding: clamp(38px, 5vw, 72px) 0 clamp(44px, 6vw, 84px);
+  background: radial-gradient(ellipse 620px 520px at 88% 18%, rgba(233,223,201,.5), transparent 70%), var(--bg);
+}
+.lune-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: clamp(28px, 4.5vw, 64px); align-items: center;
+}
+.lune-hero-copy, .lune-method-intro, .lune-how { min-width: 0; }
+.lune-kicker {
+  font-size: 11px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase;
+  color: var(--gold-deep); margin-bottom: 18px;
+}
+.lune-kicker.light { color: #D7B88B; }
+.lune-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400; font-size: clamp(3.2rem, 7.2vw, 6.4rem);
+  line-height: .94; letter-spacing: -.02em; color: var(--ink);
+}
+.lune-display em { font-style: italic; font-weight: 400; color: var(--gold-deep); }
+.lune-display.light { color: #F7EFE6; }
+.lune-display.light em { color: #D7B88B; }
+.lune-dot { color: var(--gold); }
+.lune-lead { max-width: 480px; margin-top: 22px; font-size: 15px; line-height: 1.8; color: var(--ink-muted); }
+.lune-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.lune-hero-points {
+  list-style: none; padding: 20px 0 0; margin: 30px 0 0;
+  border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
+  gap: 10px 22px; font-size: 12px; color: var(--ink-muted);
+}
+.lune-hero-points span { color: var(--gold-deep); margin-right: 6px; }
+.lune-text-link {
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-muted); border-bottom: 1px solid var(--gold); padding-bottom: 3px;
+  transition: color var(--transition), border-color var(--transition);
+}
+.lune-text-link:hover { color: var(--gold-deep); border-color: var(--gold-deep); }
+
+/* Fotografía protagonista y tarjetas flotantes */
+.lune-hero-visual { position: relative; display: flex; justify-content: center; padding: 6px 18px 6px 0; }
+.lune-hero-frame {
+  position: relative; width: min(430px, 100%); aspect-ratio: 4 / 5;
+  border-radius: 220px 220px 18px 18px; overflow: hidden;
+  border: 1px solid rgba(168,137,91,.45);
+  box-shadow: 0 24px 60px rgba(63,53,48,.14);
+  background: var(--bg-soft);
+}
+.lune-hero-frame::after {
+  content: ''; position: absolute; inset: 9px;
+  border-radius: 212px 212px 12px 12px;
+  border: 1px solid rgba(255,255,255,.45); pointer-events: none;
+}
+.lune-hero-frame img, .lune-benefits-photo img, .lune-instructor-visual img,
+.lune-course-media img, .lune-modal-hero img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: saturate(.86) contrast(.99) sepia(.05);
+}
+.lune-hero-frame img { transition: transform .8s ease; }
+.lune-hero-visual:hover .lune-hero-frame img { transform: scale(1.025); }
+.lune-hero-caption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 18px; background: linear-gradient(180deg, rgba(63,53,48,0), rgba(63,53,48,.62));
+  color: #FBF8F3; font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+}
+.lune-caption-mark { color: #E9DFC9; font-size: 14px; }
+.lune-float {
+  position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px;
+  background: rgba(255,253,250,.95); backdrop-filter: blur(8px);
+  border: 1px solid var(--gold); border-radius: 14px;
+  padding: 12px 16px; box-shadow: 0 14px 36px rgba(63,53,48,.12);
+}
+.lune-float-ico {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gold);
+  color: var(--gold-deep); display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+  background: var(--surface-alt);
+}
+.lune-float b { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
+.lune-float small { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+.lune-float-top { top: 9%; left: -18px; }
+.lune-float-bottom { bottom: 11%; right: -14px; }
+.lune-hero-side {
+  position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
+  writing-mode: vertical-rl; font-size: 10px; letter-spacing: .3em; color: var(--gold-deep);
+}
+
+/* Banda de técnicas */
+.lune-strip { background: #352D29; color: #EFE5D8; overflow: hidden; border-block: 1px solid rgba(200,169,122,.25); }
+.lune-strip-track { display: flex; gap: 30px; align-items: center; width: max-content; padding: 14px 0; animation: luneMarquee 38s linear infinite; }
+.lune-strip-track span { font-size: 11px; letter-spacing: .24em; white-space: nowrap; }
+.lune-strip-track i { font-style: normal; color: var(--gold); font-size: 12px; }
+@keyframes luneMarquee { to { transform: translateX(-50%); } }
+
+/* Encabezados de sección y tarjetas de masterclasses */
+.lune-section { padding: clamp(64px, 7vw, 104px) 0; }
+.lune-sec-head {
+  display: grid; grid-template-columns: 1fr minmax(0, 360px); gap: 30px; align-items: end;
+  margin-bottom: 40px; padding-bottom: 22px; border-bottom: 1px solid var(--line);
+}
+.lune-h2 { font-size: clamp(2.1rem, 4.8vw, 3.8rem); font-weight: 400; margin-top: 12px; }
+.lune-h2 em, .lune-h2 span { font-style: italic; color: var(--gold-deep); }
+.lune-sec-note { font-size: 14px; line-height: 1.8; color: var(--ink-muted); }
+.lune-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 24px; }
+.lune-course-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 8px 26px rgba(63,53,48,.06);
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.lune-course-card:hover { transform: translateY(-5px); border-color: var(--gold); box-shadow: 0 18px 44px rgba(63,53,48,.12); }
+.lune-course-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg-soft); }
+.lune-course-media img { transition: transform .5s ease; }
+.lune-course-card:hover .lune-course-media img { transform: scale(1.045); }
+.lune-course-badge, .lune-course-level {
+  position: absolute; top: 14px; padding: 5px 11px; border-radius: 999px;
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  background: rgba(255,253,250,.94); border: 1px solid rgba(200,169,122,.55); color: var(--gold-deep);
+}
+.lune-course-badge { left: 14px; }
+.lune-course-level { right: 14px; }
+.lune-course-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.lune-course-status {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px;
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted);
+}
+.lune-course-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.lune-course-status.ready { color: var(--gold-deep); }
+.lune-course-status.ready i { background: var(--gold-deep); box-shadow: 0 0 0 3px rgba(200,169,122,.22); }
+.lune-course-body h3 { font-size: 27px; margin-bottom: 6px; }
+.lune-course-sub { font-size: 13px; color: var(--gold-deep); margin-bottom: 8px; }
+.lune-course-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+.lune-course-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); margin: 16px 0; }
+.lune-course-meta span + span::before { content: '·'; margin-right: 14px; color: var(--gold); }
+.lune-course-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lune-course-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; line-height: 1; color: var(--ink); }
+.lune-course-price small { font-family: Inter, sans-serif; font-size: 10px; letter-spacing: .1em; color: var(--ink-muted); margin-left: 3px; }
+.lune-price-note { font-family: Inter, sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); }
+.lune-course-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Beneficios */
+.lune-benefits { padding: clamp(64px, 7vw, 104px) 0; background: var(--bg-soft); }
+.lune-benefits-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(32px, 6vw, 76px); align-items: center; }
+.lune-benefits-photo { position: relative; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--gold); box-shadow: var(--shadow); background: var(--surface); }
+.lune-benefits-stamp {
+  position: absolute; right: 18px; bottom: 18px; width: 86px; height: 86px; border-radius: 50%;
+  background: rgba(255,253,250,.94); border: 1px solid var(--gold);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold-deep);
+}
+.lune-benefits-stamp span { font-size: 24px; line-height: 1; }
+.lune-benefits-stamp small { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; }
+.lune-benefit-list { display: flex; flex-direction: column; }
+.lune-benefit { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
+.lune-benefit:last-child { border-bottom: 1px solid var(--line); }
+.lune-benefit-ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-deep); display: grid; place-items: center; font-size: 18px; background: var(--surface); }
+.lune-benefit h3 { font-size: 22px; margin-bottom: 4px; }
+.lune-benefit p { font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+
+/* Método (bloque oscuro asimétrico) */
+.lune-method { background: #352D29; color: #F2E8DD; padding: clamp(64px, 7vw, 104px) 0; }
+.lune-method-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 90px); align-items: start; }
+.lune-method-lead { margin-top: 24px; max-width: 420px; color: #C9BAB0; font-size: 15px; line-height: 1.85; }
+.lune-method-list { border-top: 1px solid rgba(255,255,255,.16); }
+.lune-method-row { display: grid; grid-template-columns: 60px 1fr; gap: 20px; padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,.16); }
+.lune-m-num { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; color: #C8A97A; line-height: 1; }
+.lune-method-row h3 { color: #FAF4EC; font-size: 26px; margin-bottom: 6px; }
+.lune-method-row p { color: #C9BAB0; font-size: 14px; line-height: 1.75; }
+
+/* Presentación de la academia / instructora */
+.lune-instructor { padding: clamp(64px, 7vw, 104px) 0; }
+.lune-instructor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 76px); align-items: center; }
+.lune-instructor-copy > p { font-size: 15px; color: var(--ink-muted); line-height: 1.85; margin-bottom: 14px; }
+.lune-instructor-copy .lune-text-link { display: inline-block; margin-top: 12px; }
+.lune-instructor-visual { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--bg-soft); }
+.lune-instructor-quote {
+  position: absolute; left: 18px; right: 18px; bottom: 18px;
+  background: rgba(255,253,250,.94); border: 1px solid var(--gold); border-radius: 12px;
+  padding: 16px 20px; font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px; font-style: italic; color: var(--ink); text-align: center;
+}
+.lune-instructor-quote span { color: var(--gold-deep); font-style: normal; }
+
+/* Tres pasos */
+.lune-steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.lune-step { padding: 28px 30px 8px 0; border-right: 1px solid var(--line); }
+.lune-step + .lune-step { padding-left: 30px; }
+.lune-step:last-child { border-right: 0; }
+.lune-step > span { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 52px; line-height: 1; color: var(--gold); margin-bottom: 16px; }
+.lune-step h3 { font-size: 24px; margin-bottom: 8px; }
+.lune-step p { font-size: 13px; color: var(--ink-muted); line-height: 1.75; }
+
+/* Certificados */
+.lune-cert-section { padding: clamp(64px, 7vw, 104px) 0; background: var(--bg-soft); }
+.lune-cert-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 76px); align-items: center; }
+.lune-cert-copy h2 span { display: block; }
+.lune-cert-copy > p { font-size: 15px; color: var(--ink-muted); line-height: 1.85; margin: 18px 0 24px; max-width: 480px; }
+.lune-cert-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.lune-diploma {
+  background: linear-gradient(140deg, #FFFDF9, #F3E8D8); border: 2px solid var(--gold);
+  border-radius: 14px; padding: 12px;
+  box-shadow: inset 0 0 0 5px rgba(255,255,255,.65), var(--shadow);
+}
+.lune-diploma-inner { border: 1px solid rgba(168,137,91,.45); border-radius: 8px; padding: 30px 28px; text-align: center; position: relative; }
+.lune-diploma-corner { position: absolute; color: var(--gold-deep); font-size: 11px; }
+.lune-diploma-corner.tl { top: 10px; left: 12px; }
+.lune-diploma-corner.tr { top: 10px; right: 12px; }
+.lune-diploma-corner.bl { bottom: 10px; left: 12px; }
+.lune-diploma-corner.br { bottom: 10px; right: 12px; }
+.lune-diploma-seal { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-deep); display: grid; place-items: center; font-size: 24px; margin: 0 auto 12px; }
+.lune-diploma-kicker { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-deep); }
+.lune-diploma-brand { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; margin: 6px 0 12px; }
+.lune-diploma-line { width: 64px; height: 1px; background: var(--gold); margin: 0 auto 16px; }
+.lune-diploma-label { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted); margin-top: 12px; }
+.lune-diploma-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-style: italic; color: var(--ink); margin: 2px 0; }
+.lune-diploma-course { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; color: var(--gold-deep); margin: 2px 0 22px; }
+.lune-diploma-sign { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--ink-muted); text-align: left; }
+.lune-diploma-sign span { flex: 1; }
+.lune-diploma-sign i { display: block; height: 1px; background: var(--line); margin-bottom: 8px; }
+.lune-diploma-code { margin-top: 18px; font-family: monospace; font-size: 11px; color: var(--ink-muted); }
+
+/* Detalle de masterclass en modal */
+.lune-modal-hero { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; align-items: center; }
+.lune-modal-hero img { border-radius: 14px; aspect-ratio: 4 / 3; }
+.lune-modal-hero-copy p { font-size: 14px; color: var(--ink-muted); line-height: 1.75; }
+.lune-modal-cta { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* Contacto / recibo de pago */
+.lune-contact { padding: clamp(64px, 7vw, 104px) 0; background: var(--bg-soft); }
+.lune-contact-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
+.lune-contact-copy { margin: 24px 0 30px; max-width: 460px; color: var(--ink-muted); font-size: 15px; line-height: 1.8; }
+.lune-contact-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.lune-receipt { background: var(--surface); border: 1px solid var(--line); padding: 26px 28px; box-shadow: var(--shadow); position: relative; }
+.lune-receipt::before { content: ''; position: absolute; left: 0; right: 0; top: 58px; border-top: 1px dashed var(--gold); }
+.lune-receipt-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-bottom: 20px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-deep); flex-wrap: wrap; }
+.lune-receipt-tag { color: var(--ink-muted); letter-spacing: .1em; }
+.lune-receipt .payment-box { border: 0; background: transparent; padding: 22px 0 12px; border-radius: 0; }
+.lune-receipt-foot { border-top: 1px dashed var(--line); padding-top: 14px; font-size: 12px; color: var(--ink-muted); }
+
+/* ============================================================
+   Adaptable a cualquier pantalla (320px → 4K)
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; }
+.container, .panel-main, .nav, .footer-grid { min-width: 0; }
+.nav > *, .nav-actions > *, .panel-head > *, .panel-grid > *, .stats > *, .badges-row > * { min-width: 0; }
+.btn { max-width: 100%; }
+.card, .modal, .auth-card, .next-hero, .extras-box { overflow-wrap: anywhere; }
+
+@media (max-width: 1200px) {
+  .panel-grid { grid-template-columns: 320px 1fr; }
+  .nav-links { gap: 18px; }
+}
+
+@media (max-width: 1024px) {
+  .panel-grid { grid-template-columns: 1fr; }
+  .nav-links { gap: 14px; }
+  .nav-links a { font-size: 12px; }
+  .session-extras { grid-template-columns: 1fr; }
+  .moon-map-title { margin-bottom: 10px; }
+}
+
 @media (max-width: 760px) {
-  .topbar-subtitle { display: none; }
-  .topbar-divider { display: none; }
+  .container, .panel-main { width: calc(100% - 28px); }
+  .topbar .nav { min-height: 66px; gap: 10px; }
+  .brand-mark { width: 36px; height: 36px; font-size: 18px; }
+  .brand-name { font-size: 22px; }
+  .nav-actions { gap: 6px; }
+  .nav-actions .btn-sm { padding: 9px 13px; font-size: 10px; }
+  .theme-toggle { width: 34px; height: 34px; font-size: 15px; }
+  .panel-main { margin: 20px auto 60px; }
+  .panel-head { align-items: flex-start; margin-bottom: 16px; }
+  .panel-head h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+  .stats { gap: 10px; }
+  .stat { padding: 15px; }
+  .stat .value { font-size: 30px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .tab-btn { flex: 0 0 auto; white-space: nowrap; }
+  .my-courses { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .session-item { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  .session-main { flex: 1 1 160px; }
+  .session-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .mod-toggle { padding: 14px 16px; gap: 8px; }
+  .mod-head h4 { font-size: 20px; }
+  .stage-block { padding: 14px 16px; }
+  .moon-map-wrap { padding: 14px 12px; }
+  .modal { max-height: 92vh; border-radius: 14px; }
+  .topbar-subtitle, .topbar-divider { display: none; }
   .role-buttons, .role-buttons.two { grid-template-columns: 1fr; }
   .role-switch-label { text-align: left; }
-  .login-menu { right: 0; width: min(290px, calc(100vw - 32px)); }
+  .login-menu { right: 0; width: min(290px, calc(100vw - 28px)); }
+  .footer-grid { gap: 20px; }
+  .footer-bottom { flex-direction: column; gap: 6px; }
+}
+
+@media (max-width: 420px) {
+  .brand-name span { display: none; }
+  .brand-name { font-size: 19px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat .value { font-size: 26px; }
+  .streak-pill { font-size: 11px; padding: 6px 10px; }
+  .next-hero { padding: 20px 18px; }
+  .help-fab .fab-text { display: none; }
+  .help-fab { padding: 12px; }
+}
+
+@media (min-width: 1600px) {
+  .container { width: min(1280px, calc(100% - 80px)); }
+}
+
+/* Lune 2.0 · modo noche y composición adaptable */
+html[data-theme="night"] .lune-hero {
+  background: radial-gradient(ellipse 620px 520px at 88% 18%, rgba(215,184,139,.12), transparent 70%), var(--bg);
+}
+html[data-theme="night"] .lune-hero-frame img,
+html[data-theme="night"] .lune-benefits-photo img,
+html[data-theme="night"] .lune-instructor-visual img,
+html[data-theme="night"] .lune-course-media img,
+html[data-theme="night"] .lune-modal-hero img { filter: saturate(.8) contrast(.98) brightness(.86); }
+html[data-theme="night"] .lune-float,
+html[data-theme="night"] .lune-benefits-stamp,
+html[data-theme="night"] .lune-instructor-quote,
+html[data-theme="night"] .lune-course-badge,
+html[data-theme="night"] .lune-course-level { background: var(--surface); }
+html[data-theme="night"] .lune-diploma { background: linear-gradient(140deg, #2B231D, #3A2E24); }
+html[data-theme="night"] .lune-diploma-inner { background: transparent; }
+html[data-theme="night"] .lune-method { background: #14100E; }
+html[data-theme="night"] .lune-strip { background: #14100E; }
+html[data-theme="night"] .lune-course-card:hover { box-shadow: 0 18px 44px rgba(0,0,0,.4); }
+
+.lune-benefits-copy { min-width: 0; }
+
+@media (max-width: 1024px) {
+  .lune-hero-grid, .lune-benefits-grid, .lune-instructor-grid,
+  .lune-cert-grid, .lune-method-grid, .lune-contact-grid, .lune-sec-head {
+    grid-template-columns: 1fr;
+  }
+  .lune-hero-copy { max-width: 640px; }
+  .lune-hero-visual { padding-right: 24px; }
+  .lune-hero-side { display: none; }
+  .lune-sec-head { margin-bottom: 30px; }
+  .lune-benefits-photo { max-width: 460px; aspect-ratio: 4 / 3; }
+  .lune-modal-hero { grid-template-columns: 180px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .lune-display { font-size: clamp(3rem, 13.5vw, 4.8rem); }
+  .lune-hero-visual { padding: 0 10px; }
+  .lune-hero-frame { width: min(360px, 100%); }
+  .lune-float { padding: 9px 11px; gap: 9px; border-radius: 12px; }
+  .lune-float-ico { width: 30px; height: 30px; font-size: 14px; }
+  .lune-float b { font-size: 11px; }
+  .lune-float small { font-size: 10px; }
+  .lune-float-top { top: 5%; left: 0; }
+  .lune-float-bottom { bottom: 6%; right: 0; }
+  .lune-hero-points { margin-top: 24px; }
+  .lune-steps { grid-template-columns: 1fr; }
+  .lune-step { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 0; }
+  .lune-step + .lune-step { padding-left: 0; }
+  .lune-step:last-child { border-bottom: 0; }
+  .lune-method-row { grid-template-columns: 42px 1fr; gap: 12px; }
+  .lune-receipt { padding: 20px; }
+  .lune-diploma-inner { padding: 24px 18px; }
+  .lune-modal-hero { grid-template-columns: 1fr; }
+  .lune-modal-hero img { max-height: 200px; }
+}
+@media (max-width: 420px) {
+  .lune-hero-actions .btn, .lune-contact-actions .btn { width: 100%; justify-content: center; }
+  .lune-float small { display: none; }
+  .lune-course-foot { align-items: stretch; }
+  .lune-course-actions { width: 100%; }
+  .lune-course-actions .btn { flex: 1; justify-content: center; padding: 10px 12px; }
+  .lune-diploma-sign { flex-direction: column; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .hero-enter { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  .lune-strip-track { animation: none; }
+  .lune-course-media img, .lune-hero-frame img { transition: none; }
 }

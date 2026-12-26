@@ -19,9 +19,9 @@
         <span class="brand-mark" aria-hidden="true">☾</span>
         <span class="brand-name">Lune <span>Nailss Spa</span></span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" id="studentNav" aria-label="Navegación principal">
         <a href="index.html">Inicio</a>
-        <a href="student.html">Mis clases</a>
+        <a href="student.html" class="active">Mis clases</a>
         <a href="index.html#contacto">Contacto</a>
       </nav>
       <div class="nav-actions">
@@ -29,6 +29,7 @@
         <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
         <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
         <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="studentNav"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -739,6 +740,26 @@
         localStorage.setItem('lune_theme', night ? 'day' : 'night');
         syncThemeIcon();
       });
+
+      var mt = byId('mobileToggle'), nl = byId('studentNav');
+      function closeStudentNav() {
+        nl.classList.remove('open');
+        if (mt) { mt.classList.remove('open'); mt.setAttribute('aria-expanded', 'false'); }
+      }
+      if (mt && nl) {
+        mt.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = nl.classList.toggle('open');
+          mt.classList.toggle('open', open);
+          mt.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        nl.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeStudentNav); });
+        document.addEventListener('click', function (e) {
+          if (nl.classList.contains('open') && !e.target.closest('.topbar')) closeStudentNav();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeStudentNav(); });
+      }
+
       api('getPublicConfig', {}).then(function (cfg) {
         CONFIG = cfg || {};
         var fab = byId('helpFab');
