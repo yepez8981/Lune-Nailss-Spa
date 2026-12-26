@@ -722,14 +722,14 @@
           })
           .then(function (res) {
             byId('registerBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('registerMsg', '', '');
             loadDashboard();
           })
           .catch(function (err) { byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
       });
 
-      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; DB = { student: null, courses: [] }; showAuth(); });
+      byId('logoutBtn').addEventListener('click', function () { sessionStorage.removeItem(TOKEN_KEY); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} token = ''; DB = { student: null, courses: [] }; showAuth(); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
 
       var tt = byId('themeToggle');
