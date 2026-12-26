@@ -45,14 +45,7 @@
         <div class="form-msg" id="loginMsg"></div>
       </form>
       <p class="muted-sm" id="loginRoleHint" style="margin-top:12px;text-align:center"></p>
-      <div class="role-switch">
-        <span class="role-switch-label">Elige tu espacio</span>
-        <div class="role-buttons">
-          <a class="role-btn" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
-          <a class="role-btn" id="roleProfe" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
-          <a class="role-btn" id="roleAdmin" href="admin.html?role=admin"><span class="role-ico">✧</span>Soy admin</a>
-        </div>
-      </div>
+      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres estudiante? <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Ir al panel de estudiante</a></p>
     </div>
   </main>
 
@@ -659,16 +652,8 @@
 
     function init() {
       var qRole = new URLSearchParams(location.search).get('role');
-      var rp = byId('roleProfe'), ra = byId('roleAdmin'), hint = byId('loginRoleHint');
-      if (qRole === 'admin') {
-        if (ra) ra.classList.add('active');
-        if (rp) rp.classList.remove('active');
-        if (hint) hint.textContent = 'Acceso de administradora · entra con tu cuenta';
-      } else {
-        if (rp) rp.classList.add('active');
-        if (ra) ra.classList.remove('active');
-        if (hint && qRole === 'instructor') hint.textContent = 'Acceso de instructora · entra con tu cuenta';
-      }
+      var hint = byId('loginRoleHint');
+      if (hint && qRole === 'admin') hint.textContent = 'Acceso de administración · entra con tu cuenta';
       var tt = byId('themeToggle');
       function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
       syncThemeIcon();

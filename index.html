@@ -28,8 +28,20 @@
       </nav>
       <div class="nav-actions">
         <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
-        <a class="btn btn-ghost btn-sm" href="student.html">Soy alumna</a>
-        <a class="btn btn-outline btn-sm" href="#masterclasses">Ver clases</a>
+        <div class="login-menu-wrap">
+          <button class="btn btn-primary btn-sm" id="loginMenuBtn" aria-haspopup="true" aria-expanded="false">Iniciar sesión <span class="caret">▾</span></button>
+          <div class="login-menu" id="loginMenu" role="menu">
+            <div class="login-menu-head">Elige tu espacio</div>
+            <a class="login-menu-item" href="student.html" role="menuitem">
+              <span class="role-ico">✦</span>
+              <span><b>Soy estudiante</b><small>Mis clases, progreso y certificados</small></span>
+            </a>
+            <a class="login-menu-item" href="admin.html?role=instructor" role="menuitem">
+              <span class="role-ico">☾</span>
+              <span><b>Soy profesora</b><small>Panel de gestión</small></span>
+            </a>
+          </div>
+        </div>
         <button class="mobile-toggle" id="mobileToggle" aria-label="Menú">☰</button>
       </div>
     </div>
@@ -146,14 +158,7 @@
           <a class="btn btn-primary" id="whatsappBtn" href="#">Escribir por WhatsApp</a>
           <a class="btn btn-outline" href="student.html">Panel de alumna</a>
         </div>
-        <div class="role-switch">
-          <span class="role-switch-label">Elige tu espacio</span>
-          <div class="role-buttons">
-            <a class="role-btn active" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
-            <a class="role-btn" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
-            <a class="role-btn" href="admin.html?role=admin"><span class="role-ico">✧</span>Soy admin</a>
-          </div>
-        </div>
+        <p class="muted-sm" style="margin-top:18px">¿Ya tienes cuenta? <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Iniciar sesión</a></p>
       </div>
       <div>
         <h3 style="margin-bottom:12px">Datos de pago</h3>
@@ -170,7 +175,7 @@
           <p style="margin-top:12px" id="footerTagline">Masterclasses de manicure &amp; pedicure</p>
         </div>
         <div>
-          <p><a href="student.html">Panel de estudiante</a> · <a href="admin.html?role=instructor">Panel de instructora</a> · <a href="admin.html?role=admin">Admin</a></p>
+          <p><a href="student.html">Panel de estudiante</a> · <a href="admin.html?role=instructor">Acceso instructora</a></p>
           <p id="footerContact" style="margin-top:8px"></p>
         </div>
       </div>
@@ -337,6 +342,21 @@
       byId('modalBackdrop').addEventListener('click', function (e) { if (e.target === byId('modalBackdrop')) closeModal(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
       byId('mobileToggle').addEventListener('click', function () { byId('navLinks').classList.toggle('open'); });
+      var lmBtn = byId('loginMenuBtn'), lm = byId('loginMenu');
+      function closeLoginMenu() { if (lm) lm.classList.remove('show'); if (lmBtn) lmBtn.setAttribute('aria-expanded', 'false'); }
+      if (lmBtn && lm) {
+        lmBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = lm.classList.toggle('show');
+          lmBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          byId('navLinks').classList.remove('open');
+        });
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('.login-menu-wrap')) closeLoginMenu();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLoginMenu(); });
+        lm.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeLoginMenu); });
+      }
       var tt = byId('themeToggle');
       function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
       syncThemeIcon();
