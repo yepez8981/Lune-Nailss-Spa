@@ -115,7 +115,7 @@
 
   <script>
     var TOKEN_KEY = 'lune_student_token';
-    var token = localStorage.getItem(TOKEN_KEY) || '';
+    var token = sessionStorage.getItem(TOKEN_KEY) || '';
     var DB = { student: null, courses: [] };
     var CONFIG = {};
     var selectedCourseId = '';
@@ -651,7 +651,7 @@
         showDash();
         renderAll();
       } catch (err) {
-        localStorage.removeItem(TOKEN_KEY); token = '';
+        sessionStorage.removeItem(TOKEN_KEY); token = '';
         showAuth();
         setMsg('loginMsg', err.message || 'No se pudo cargar tu panel. Revisa API_URL.', 'error');
       }
@@ -705,7 +705,7 @@
         api('loginStudent', { email: byId('loginEmail').value, password: byId('loginPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             loadDashboard();
           })
           .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
@@ -719,14 +719,14 @@
           })
           .then(function (res) {
             byId('registerBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('registerMsg', '', '');
             loadDashboard();
           })
           .catch(function (err) { byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
       });
 
-      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; DB = { student: null, courses: [] }; showAuth(); });
+      byId('logoutBtn').addEventListener('click', function () { var oldToken = token; token = ''; sessionStorage.removeItem(TOKEN_KEY); api('logoutUser', {}, oldToken).catch(function () {}).finally(function () { DB = { student: null, courses: [] }; showAuth(); }); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
 
       var tt = byId('themeToggle');

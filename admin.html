@@ -219,7 +219,7 @@
           <p class="muted-sm" style="margin:6px 0 18px">Pago manual (Zelle / CashApp / Venmo). Al poner estado <strong>active</strong> la alumna ve las clases; si Drive está en modo privado, se le da permiso por correo automáticamente.</p>
           <form id="enrollForm">
             <div class="field"><label for="enrollCourse">Masterclass *</label><select id="enrollCourse" required></select></div>
-            <div class="field"><label for="enrollEmail">Correo de la alumna *</label><input id="enrollEmail" type="email" required placeholder="alumna@correo.com"><div class="field-hint">Si no existe, se crea la cuenta con contraseña temporal <code>lune123</code>.</div></div>
+            <div class="field"><label for="enrollEmail">Correo de la alumna *</label><input id="enrollEmail" type="email" required placeholder="alumna@correo.com"><div class="field-hint">La alumna debe registrarse primero desde la página de acceso. Después podrás asignarle esta masterclass.</div></div>
             <div class="field"><label for="enrollStudentName">Nombre (solo si es nueva)</label><input id="enrollStudentName" placeholder="Nombre para el certificado"></div>
             <div class="form-grid">
               <div class="field"><label for="enrollStatus">Estado</label><select id="enrollStatus"><option value="active">active (acceso activo)</option><option value="pending">pending (esperando pago)</option><option value="completed">completed (finalizó)</option><option value="cancelled">cancelled (cancelado)</option></select></div>
@@ -284,7 +284,7 @@
             <h3 style="margin:18px 0 12px">Videos y certificados</h3>
             <div class="form-grid">
               <div class="field"><label for="cfgVideoProvider">Proveedor por defecto</label><select id="cfgVideoProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option></select></div>
-              <div class="field"><label for="cfgDriveSharing">Modo de Drive</label><select id="cfgDriveSharing"><option value="link">Enlace (embebible, NO privado)</option><option value="private">Privado por correo (solo alumnas)</option></select><div class="field-hint">Privado abre en pestaña nueva con cuenta Google; no se puede embeber.</div></div>
+              <div class="field"><label for="cfgDriveSharing">Modo de Drive</label><select id="cfgDriveSharing"><option value="private">Privado por correo (solo alumnas)</option></select><div class="field-hint">Privado abre en pestaña nueva con cuenta Google; no se puede embeber.</div></div>
             </div>
             <div class="field"><label for="cfgMinProgress">Progreso mínimo para certificado (%)</label><input id="cfgMinProgress" type="number" min="1" max="100" value="100"></div>
             <button class="btn btn-primary btn-block" type="submit">Guardar configuración</button>
@@ -312,7 +312,7 @@
 
   <script>
     var TOKEN_KEY = 'lune_admin_token';
-    var token = localStorage.getItem(TOKEN_KEY) || '';
+    var token = sessionStorage.getItem(TOKEN_KEY) || '';
     var DB = { courses: [], modules: [], stages: [], sessions: [], users: [], students: [], enrollments: [], certificates: [], session_user: null };
 
     function byId(id) { return document.getElementById(id); }
@@ -633,7 +633,7 @@
       byId('cfgCurrency').value = c.currency || 'USD';
       byId('cfgPayments').value = c.payment_instructions || '';
       byId('cfgVideoProvider').value = c.video_provider_default || 'youtube';
-      byId('cfgDriveSharing').value = c.drive_video_sharing || 'link';
+      byId('cfgDriveSharing').value = 'private';
       byId('cfgMinProgress').value = c.certificate_min_progress || 100;
     }
 
@@ -644,7 +644,7 @@
         showDash();
         renderAll();
       } catch (err) {
-        localStorage.removeItem(TOKEN_KEY); token = '';
+        sessionStorage.removeItem(TOKEN_KEY); token = '';
         showLogin();
         setMsg('loginMsg', err.message || 'No se pudo cargar el panel. Revisa API_URL.', 'error');
       }
@@ -679,12 +679,12 @@
         api('adminLogin', { email: byId('adminEmail').value, password: byId('adminPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('loginMsg', '', ''); loadDashboard();
           })
           .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
       });
-      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; showLogin(); });
+      byId('logoutBtn').addEventListener('click', function () { var oldToken = token; token = ''; sessionStorage.removeItem(TOKEN_KEY); api('logoutUser', {}, oldToken).catch(function () {}).finally(function () { showLogin(); }); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
 
       /* Cursos */
@@ -770,7 +770,9 @@
 
       /* Usuarios */
       byId('userForm').addEventListener('submit', function (e) {
-        e.preventDefault(); setMsg('userMsg', 'Guardando...', '');
+        e.preventDefault();
+        if (!isAdmin()) { setMsg('userMsg', 'Solo la administradora puede crear o modificar cuentas. Para inscribir alumnas, usa la sección Inscripciones.', 'error'); return; }
+        setMsg('userMsg', 'Guardando...', '');
         var p = {
           name: byId('userName').value, email: byId('userEmail').value,
           password: byId('userPassword').value, role: isAdmin() ? byId('userRole').value : 'student',
