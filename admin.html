@@ -312,7 +312,10 @@
 
   <script>
     var TOKEN_KEY = 'lune_admin_token';
-    var token = localStorage.getItem(TOKEN_KEY) || '';
+    // Keep authentication tokens for this browser session only; this is a client-side
+    // mitigation, not a substitute for server-side authorization and XSS prevention.
+    var token = sessionStorage.getItem(TOKEN_KEY) || '';
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
     var DB = { courses: [], modules: [], stages: [], sessions: [], users: [], students: [], enrollments: [], certificates: [], session_user: null };
 
     function byId(id) { return document.getElementById(id); }
@@ -644,7 +647,7 @@
         showDash();
         renderAll();
       } catch (err) {
-        localStorage.removeItem(TOKEN_KEY); token = '';
+        sessionStorage.removeItem(TOKEN_KEY); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} token = '';
         showLogin();
         setMsg('loginMsg', err.message || 'No se pudo cargar el panel. Revisa API_URL.', 'error');
       }
@@ -679,7 +682,7 @@
         api('adminLogin', { email: byId('adminEmail').value, password: byId('adminPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('loginMsg', '', ''); loadDashboard();
           })
           .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });

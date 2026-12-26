@@ -115,7 +115,10 @@
 
   <script>
     var TOKEN_KEY = 'lune_student_token';
-    var token = localStorage.getItem(TOKEN_KEY) || '';
+    // Keep authentication tokens for this browser session only; this is a client-side
+    // mitigation, not a substitute for server-side authorization and XSS prevention.
+    var token = sessionStorage.getItem(TOKEN_KEY) || '';
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
     var DB = { student: null, courses: [] };
     var CONFIG = {};
     var selectedCourseId = '';
@@ -651,7 +654,7 @@
         showDash();
         renderAll();
       } catch (err) {
-        localStorage.removeItem(TOKEN_KEY); token = '';
+        sessionStorage.removeItem(TOKEN_KEY); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} token = '';
         showAuth();
         setMsg('loginMsg', err.message || 'No se pudo cargar tu panel. Revisa API_URL.', 'error');
       }
@@ -705,7 +708,7 @@
         api('loginStudent', { email: byId('loginEmail').value, password: byId('loginPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             loadDashboard();
           })
           .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
@@ -719,14 +722,14 @@
           })
           .then(function (res) {
             byId('registerBtn').disabled = false;
-            token = res.token; localStorage.setItem(TOKEN_KEY, token);
+            token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('registerMsg', '', '');
             loadDashboard();
           })
           .catch(function (err) { byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
       });
 
-      byId('logoutBtn').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); token = ''; DB = { student: null, courses: [] }; showAuth(); });
+      byId('logoutBtn').addEventListener('click', function () { sessionStorage.removeItem(TOKEN_KEY); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} token = ''; DB = { student: null, courses: [] }; showAuth(); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
 
       var tt = byId('themeToggle');
