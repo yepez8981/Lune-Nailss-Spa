@@ -3,311 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de Instructora | Lune Nailss Spa</title>
+  <title>Panel de Gestión | Lune Nailss Spa</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="lune-loader" id="luneLoader" role="status" aria-live="polite"><div class="lune-loader-ring" aria-hidden="true"></div><p id="luneLoaderText">Cargando tu espacio...</p></div>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
+
+  <!-- Modal de revisión de pago / comprobante -->
+  <div class="modal-backdrop" id="payReviewBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payReviewTitle" style="max-width:640px">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow no-line-after">Revisión de pago</p>
+          <h2 id="payReviewTitle" style="margin-top:6px">Comprobante de inscripción</h2>
+        </div>
+        <button class="modal-close" id="payReviewClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="background:var(--surface-alt);margin-bottom:14px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13.5px">
+            <div><span class="muted-sm">Alumna:</span><br><strong id="revStudent">-</strong></div>
+            <div><span class="muted-sm">Masterclass:</span><br><strong id="revCourse">-</strong></div>
+            <div><span class="muted-sm">Método:</span><br><strong id="revMethod">-</strong></div>
+            <div><span class="muted-sm">Estado actual:</span><br><span class="badge" id="revStatus">-</span></div>
+          </div>
+          <div style="margin-top:10px;font-size:13px">
+            <span class="muted-sm">Referencia / datos:</span>
+            <div id="revRef" style="word-break:break-word;margin-top:4px">-</div>
+          </div>
+        </div>
+        <div id="revProofWrap" style="margin-bottom:14px;text-align:center"></div>
+        <div class="field">
+          <label for="revNote">Nota / información adicional solicitada (se envía por correo si pides más info o rechazas)</label>
+          <textarea id="revNote" style="min-height:84px" placeholder="Ej. Sube captura completa donde se vea fecha, hora y titular; o indica motivo del rechazo."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="revApproveBtn">✓ Aprobar y montar curso</button>
+          <button type="button" class="btn btn-outline" id="revAskInfoBtn">✉ Pedir más info / No encontrado</button>
+          <button type="button" class="btn btn-danger" id="revRejectBtn">✕ Rechazar pago</button>
+        </div>
+        <div class="form-msg" id="revMsg"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzIdnOwTJGuXDFN9pNbj9JbZpCBFaPhTyzJlsCM1lPyu6OxzRIfPUR_9CZ6cIXa4cfb/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar">
-    <div class="container nav">
-      <div class="brand-group">
-        <a class="brand" href="admin.html">
-          <span class="brand-mark" aria-hidden="true">☾</span>
-          <span class="brand-name">Lune <span>Nailss Spa</span></span>
-        </a>
-        <span class="topbar-divider" aria-hidden="true"></span>
-        <span class="topbar-subtitle" id="adminContext">Panel de gestión</span>
-      </div>
-      <div class="nav-actions">
-        <span class="badge" id="adminStatus">Acceso privado</span>
-        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
-        <a class="btn btn-ghost btn-sm" href="index.html" title="Ir al sitio público">Sitio público ↗</a>
-      </div>
-    </div>
+  <div class="container nav">
+  <div class="brand-group">
+  <a class="brand" href="admin.html">
+  <span class="brand-mark" aria-hidden="true">☾</span>
+  <span class="brand-name">Lune <span>Nailss Spa</span></span>
+  </a>
+  <span class="topbar-divider" aria-hidden="true"></span>
+  <span class="topbar-subtitle" id="adminContext">Panel de gestión</span>
+  </div>
+  <div class="nav-actions">
+  <span class="badge" id="adminStatus">Acceso privado</span>
+  <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
+  <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
+  <a class="btn btn-ghost btn-sm" href="index.html" title="Ir al sitio público">Sitio público ↗</a>
+  </div>
+  </div>
   </header>
 
   <!-- LOGIN -->
   <main class="auth-shell" id="loginShell">
-    <div class="auth-card">
-      <p class="eyebrow">Administración</p>
-      <h1>Panel de instructora</h1>
-      <p>Entra con tu cuenta de <strong>admin</strong> o <strong>instructor</strong> para gestionar masterclasses, alumnas, pagos y certificados.</p>
-      <form id="loginForm">
-        <div class="field"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="tu-correo@ejemplo.com"></div>
-        <div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar al panel</button>
-        <div class="form-msg" id="loginMsg"></div>
-      </form>
-      <p class="muted-sm" id="loginRoleHint" style="margin-top:12px;text-align:center"></p>
-      <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres estudiante? <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Ir al panel de estudiante</a></p>
-    </div>
+  <div class="auth-card">
+  <p class="eyebrow">Administración</p>
+  <h1 id="loginHeading">Panel de gestión</h1>
+  <p>Entra con tu cuenta de <strong>admin</strong> o <strong>instructor</strong> para gestionar masterclasses, alumnas, pagos y certificados.</p>
+  <form id="loginForm">
+  <div class="field"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="tu-correo@ejemplo.com"></div>
+  <div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+  <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar al panel</button>
+  <div class="form-msg" id="loginMsg"></div>
+  </form>
+  <p class="muted-sm" id="loginRoleHint" style="margin-top:12px;text-align:center"></p>
+  <p class="muted-sm" style="margin-top:18px;text-align:center">¿Eres estudiante <a href="student.html" style="color:var(--gold-deep);text-decoration:underline">Ir al panel de estudiante</a></p>
+  </div>
   </main>
 
   <!-- DASHBOARD -->
   <main class="panel-main" id="dash" style="display:none">
-    <div class="panel-head">
-      <div>
-        <p class="eyebrow">Panel de gestión</p>
-        <h1>Hola, <span id="adminName">instructora</span></h1>
-        <p class="muted-sm" id="roleHint">Gestiona tu academia desde un solo lugar.</p>
-      </div>
-      <div class="nav-actions">
-        <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
-      </div>
+  <div class="panel-head">
+  <div>
+  <p class="eyebrow">Panel de gestión</p>
+  <h1>Hola, <span id="adminName">gestión</span></h1>
+  <p class="muted-sm" id="roleHint">Gestiona tu academia desde un solo lugar.</p>
+  </div>
+  <div class="nav-actions">
+  <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
+  </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" id="adminTabs">
+  <button class="tab-btn active" data-tab="courses">1. Masterclasses</button>
+  <button class="tab-btn" data-tab="content">2. Módulos · Etapas · Sesiones</button>
+  <button class="tab-btn" data-tab="users">3. Usuarios y roles</button>
+  <button class="tab-btn" data-tab="enrollments">4. Inscripciones y pagos</button>
+  <button class="tab-btn" data-tab="certificates">5. Certificados</button>
+  <button class="tab-btn" data-tab="config" id="tabConfigBtn">6. Configuración</button>
+  <button class="tab-btn" data-tab="requests" id="tabRequestsBtn">7. Solicitudes</button>
+  </div>
+
+  <!-- 1. MASTERCLASSES -->
+  <section class="tab-panel active" id="tab-courses">
+  <div class="panel-grid">
+  <div class="card">
+  <h3 id="courseFormTitle">Nueva masterclass</h3>
+  <p class="muted-sm" style="margin:6px 0 18px">Define el curso; luego agrégale módulos, etapas y sesiones.</p>
+  <form id="courseForm">
+  <input type="hidden" id="courseId">
+  <div class="field"><label for="courseTitle">Título *</label><input id="courseTitle" required placeholder="Ej. Manicure Ruso Profesional"></div>
+  <div class="field"><label for="courseSubtitle">Subtítulo</label><input id="courseSubtitle" placeholder="Técnica, precisión y acabado impecable"></div>
+  <div class="field"><label for="courseDesc">Descripción</label><textarea id="courseDesc" placeholder="Qué aprenderá la alumna..."></textarea></div>
+  <div class="form-grid">
+  <div class="field"><label for="courseCategory">Categoría</label><select id="courseCategory"><option>Manicure</option><option>Pedicure</option><option>Nail Art</option><option>Negocio</option><option>Otro</option></select></div>
+  <div class="field"><label for="courseLevel">Nivel</label><input id="courseLevel" placeholder="Principiante a Intermedio"></div>
+  <div class="field"><label for="coursePrice">Precio (USD)</label><input id="coursePrice" type="number" min="0" step="1" value="0"></div>
+  <div class="field"><label for="courseStatus">Estado</label><select id="courseStatus"><option value="draft">Borrador</option><option value="published">Publicada</option><option value="archived">Archivada</option></select></div>
+  </div>
+  <div class="field"><label for="courseCover">URL de portada (Drive u otra)</label><input id="courseCover" placeholder="https://drive.google.com/..."></div>
+  <div class="field" id="instructorField" style="display:none"><label for="courseInstructor">Instructora asignada</label><select id="courseInstructor"></select></div>
+  <button class="btn btn-primary btn-block" type="submit">Guardar masterclass</button>
+  <button class="btn btn-ghost btn-block" type="button" id="resetCourseBtn" style="margin-top:8px">Limpiar formulario</button>
+  <div class="msg" id="courseMsg"></div>
+  </form>
+  </div>
+  <div>
+  <h3 style="margin-bottom:14px">Masterclasses registradas</h3>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Masterclass</th><th>Estado</th><th>Precio</th><th>Módulos</th><th>Sesiones</th><th>Acciones</th></tr></thead>
+  <tbody id="courseTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+  </table></div>
+  </div>
+  </div>
+  </section>
+
+  <!-- 2. CONTENIDO -->
+  <section class="tab-panel" id="tab-content">
+  <div class="card" style="margin-bottom:22px">
+  <div class="form-grid" style="align-items:end">
+  <div class="field" style="margin-bottom:0"><label for="contentCourseSelect">Masterclass a editar</label><select id="contentCourseSelect"></select></div>
+  <div class="field" style="margin-bottom:0"><button class="btn btn-outline" id="syncDriveBtn">Sincronizar permisos de Drive</button><div class="field-hint" id="syncDriveMsg">Solo aplica si Config → Modo de Drive = Privado por correo.</div></div>
+  </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:22px">
+  <!-- MÓDULOS -->
+  <div class="card">
+  <h3>Módulos</h3>
+  <p class="muted-sm" style="margin:6px 0 14px">Agrupa etapas de la masterclass.</p>
+  <form id="moduleForm">
+  <input type="hidden" id="moduleId">
+  <div class="field"><label for="moduleTitle">Título del módulo *</label><input id="moduleTitle" required placeholder="Módulo 1 · Preparación"></div>
+  <div class="field"><label for="moduleDesc">Descripción</label><input id="moduleDesc" placeholder="Bases y herramientas"></div>
+  <div class="field"><label for="moduleOrder">Orden</label><input id="moduleOrder" type="number" min="1" value="1"></div>
+  <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar módulo</button>
+  <div class="msg" id="moduleMsg"></div>
+  </form>
+  <div class="session-list" id="moduleList" style="margin-top:14px"></div>
+  </div>
+
+  <!-- ETAPAS -->
+  <div class="card">
+  <h3>Etapas</h3>
+  <p class="muted-sm" style="margin:6px 0 14px">Dentro de un módulo, define cada etapa del proceso.</p>
+  <form id="stageForm">
+  <input type="hidden" id="stageId">
+  <div class="field"><label for="stageModule">Módulo *</label><select id="stageModule" required></select></div>
+  <div class="field"><label for="stageTitle">Título de la etapa *</label><input id="stageTitle" required placeholder="Etapa 1 · Set-up y materiales"></div>
+  <div class="field"><label for="stageDesc">Descripción</label><input id="stageDesc"></div>
+  <div class="field"><label for="stageOrder">Orden</label><input id="stageOrder" type="number" min="1" value="1"></div>
+  <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar etapa</button>
+  <div class="msg" id="stageMsg"></div>
+  </form>
+  <div class="session-list" id="stageList" style="margin-top:14px"></div>
+  </div>
+
+  <!-- SESIONES -->
+  <div class="card">
+  <h3>Sesiones (proceso de clases)</h3>
+  <p class="muted-sm" style="margin:6px 0 14px">Cada sesión es una clase con su video y material.</p>
+  <form id="sessionForm">
+  <input type="hidden" id="sessionId">
+  <div class="field"><label for="sessionModule">Módulo *</label><select id="sessionModule" required></select></div>
+  <div class="field"><label for="sessionStage">Etapa *</label><select id="sessionStage" required></select></div>
+  <div class="field"><label for="sessionTitle">Título de la sesión *</label><input id="sessionTitle" required placeholder="Bienvenida y herramientas"></div>
+  <div class="field"><label for="sessionDesc">Descripción</label><textarea id="sessionDesc" style="min-height:64px"></textarea></div>
+  <div class="field"><label for="sessionProvider">Proveedor de video</label><select id="sessionProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option><option value="custom">Otro (URL directa)</option></select></div>
+  <div class="field"><label for="sessionVideo">Enlace o ID del video</label><input id="sessionVideo" placeholder="Pega URL de YouTube / Drive o el ID del archivo"><div class="field-hint">YouTube: watchv=... · Drive: /d/ID/view · o solo el ID.</div></div>
+  <div class="dropzone" id="dropzone">
+  <strong>↑ Arrastra un video aquí o haz clic</strong>
+  <span>Sube directo a Drive (archivos ≤ 20 MB). Para clases largas, sube manualmente a Drive o YouTube y pega el enlace.</span>
+  <input type="file" id="videoFile" accept="video/*" style="display:none">
+  </div>
+  <div class="upload-result" id="uploadMsg"></div>
+  <div class="form-grid">
+  <div class="field"><label for="sessionDuration">Duración (min)</label><input id="sessionDuration" type="number" min="0" value="0"></div>
+  <div class="field"><label for="sessionOrder">Orden</label><input id="sessionOrder" type="number" min="1" value="1"></div>
+  </div>
+  <div class="field"><label for="sessionMaterial">URL de material / PDF</label><input id="sessionMaterial" placeholder="https://drive.google.com/..."></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:400"><input type="checkbox" id="sessionPreview" style="width:auto"> Mostrar como vista previa pública</label>
+  <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar sesión</button>
+  <button class="btn btn-ghost btn-sm btn-block" type="button" id="resetSessionBtn" style="margin-top:8px">Limpiar sesión</button>
+  <div class="msg" id="sessionMsg"></div>
+  </form>
+  <div class="session-list" id="sessionList" style="margin-top:14px"></div>
+  </div>
+  </div>
+  </section>
+
+  <!-- 3. USUARIOS -->
+  <section class="tab-panel" id="tab-users">
+  <div class="panel-grid">
+  <div class="card">
+  <h3 id="userFormTitle">Nuevo usuario</h3>
+  <p class="muted-sm" style="margin:6px 0 18px">Roles: <strong>admin</strong> (control total), <strong>instructor</strong> (sus masterclasses) y <strong>student</strong> (alumna).</p>
+  <form id="userForm">
+  <input type="hidden" id="userId">
+  <div class="field"><label for="userName">Nombre *</label><input id="userName" required placeholder="Nombre completo"></div>
+  <div class="field"><label for="userEmail">Correo *</label><input id="userEmail" type="email" required placeholder="nombre@correo.com"></div>
+  <div class="field"><label for="userPassword">Contraseña</label><input id="userPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres (dejar vacía para no cambiar)"></div>
+  <div class="form-grid">
+  <div class="field"><label for="userRole">Rol</label><select id="userRole"><option value="student">student (alumna)</option><option value="instructor">instructor (profesora)</option></select></div>
+  <div class="field"><label for="userStatus">Estado</label><select id="userStatus"><option value="active">Activo</option><option value="blocked">Bloqueado</option></select></div>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit" id="userSubmitBtn">Guardar usuario</button>
+  <button class="btn btn-ghost btn-block" type="button" id="resetUserBtn" style="margin-top:8px">Limpiar</button>
+  <div class="msg" id="userMsg"></div>
+  </form>
+  </div>
+  <div>
+  <h3 style="margin-bottom:14px">Usuarios registrados</h3>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody id="userTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
+  </table></div>
+  </div>
+  </div>
+  </section>
+
+  <!-- 4. INSCRIPCIONES -->
+  <section class="tab-panel" id="tab-enrollments">
+  <div class="panel-grid">
+  <div class="card">
+  <h3>Dar acceso / registrar pago</h3>
+  
+  <form id="enrollForm">
+  <div class="field"><label for="enrollCourse">Masterclass *</label><select id="enrollCourse" required></select></div>
+  <div class="field"><label for="enrollEmail">Correo de la alumna *</label><input id="enrollEmail" type="email" required placeholder="alumna@correo.com"><div class="field-hint">La alumna debe registrarse primero desde la página de acceso. Después podrás asignarle esta masterclass.</div></div>
+  <div class="field"><label for="enrollStudentName">Nombre (solo si es nueva)</label><input id="enrollStudentName" placeholder="Nombre para el certificado"></div>
+  <div class="form-grid">
+  <div class="field"><label for="enrollStatus">Estado</label><select id="enrollStatus"><option value="active">active (acceso activo)</option><option value="pending">pending (esperando pago)</option><option value="completed">completed (finalizó)</option><option value="cancelled">cancelled (cancelado)</option></select></div>
+  <div class="field"><label for="enrollMethod">Método de pago</label><select id="enrollMethod"><option value="zelle">Zelle</option><option value="cashapp">CashApp</option><option value="venmo">Venmo</option><option value="manual">Otro / manual</option></select></div>
+  </div>
+  <div class="field"><label for="enrollRef">Referencia / comprobante</label><input id="enrollRef" placeholder="Últimos dígitos o nota del pago"></div>
+  <button class="btn btn-primary btn-block" type="submit">Guardar acceso</button>
+  <div class="msg" id="enrollMsg"></div>
+  </form>
+  </div>
+  <div>
+  <h3 style="margin-bottom:14px">Inscripciones</h3>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Alumna</th><th>Masterclass</th><th>Pago</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody id="enrollTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+  </table></div>
+  </div>
+  </div>
+  </section>
+
+  <!-- 5. CERTIFICADOS -->
+  <section class="tab-panel" id="tab-certificates">
+  <div class="panel-grid">
+  <div class="card">
+  <h3>Emitir certificado</h3>
+  <p class="muted-sm" style="margin:6px 0 18px">Se genera un código único verificable. Requiere inscripción activa y el progreso mínimo configurado (por defecto 100%).</p>
+  <form id="certForm">
+  <div class="field"><label for="certCourse">Masterclass *</label><select id="certCourse" required></select></div>
+  <div class="field"><label for="certStudent">Alumna inscrita *</label><select id="certStudent" required></select></div>
+  <div class="card" style="background:#FCF8F2;margin-bottom:14px"><div class="progress-row"><span>Requisito de progreso</span><span id="certRequirement">-</span></div><div class="progress"><div class="progress-bar" id="certProgressBar" style="width:0%"></div></div></div>
+  <button class="btn btn-gold btn-block" type="submit">Emitir certificado</button>
+  <div class="msg" id="certMsg"></div>
+  </form>
+  </div>
+  <div>
+  <h3 style="margin-bottom:14px">Certificados emitidos</h3>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Código</th><th>Alumna</th><th>Masterclass</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody id="certTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+  </table></div>
+  </div>
+  </div>
+  </section>
+
+  <!-- 6. CONFIGURACIÓN -->
+  <section class="tab-panel" id="tab-config">
+  <div class="panel-grid">
+  <div class="card">
+  <h3>Marca y pagos</h3>
+  <form id="configForm" style="margin-top:16px">
+  <div class="field"><label for="cfgBrand">Nombre de la marca</label><input id="cfgBrand"></div>
+  <div class="field"><label for="cfgTagline">Frase / tagline</label><input id="cfgTagline"></div>
+  <div class="form-grid">
+  <div class="field"><label for="cfgEmail">Correo de contacto</label><input id="cfgEmail" type="email"></div>
+  <div class="field"><label for="cfgInstagram">Instagram</label><input id="cfgInstagram"></div>
+  </div>
+  <div class="form-grid">
+  <div class="field"><label for="cfgWhatsapp">WhatsApp (con código de país)</label><input id="cfgWhatsapp" placeholder="+1 305 000 0000"></div>
+  <div class="field"><label for="cfgCurrency">Moneda</label><input id="cfgCurrency" value="USD"></div>
+  </div>
+  <div class="field"><label for="cfgPayments">Instrucciones de pago (Zelle / CashApp / Venmo)</label><textarea id="cfgPayments" style="min-height:140px"></textarea></div>
+  <h3 style="margin:18px 0 12px">Videos y certificados</h3>
+  <div class="form-grid">
+  <div class="field"><label for="cfgVideoProvider">Proveedor por defecto</label><select id="cfgVideoProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option></select></div>
+  <div class="field"><label for="cfgDriveSharing">Modo de Drive</label><select id="cfgDriveSharing"><option value="private">Privado por correo (solo alumnas)</option></select><div class="field-hint">Privado abre en pestaña nueva con cuenta Google; no se puede embeber.</div></div>
+  </div>
+  <div class="field"><label for="cfgMinProgress">Progreso mínimo para certificado (%)</label><input id="cfgMinProgress" type="number" min="1" max="100" value="100"></div>
+  <button class="btn btn-primary btn-block" type="submit">Guardar configuración</button>
+  <div class="msg" id="configMsg"></div>
+  </form>
+  </div>
+
+  </div>
+  </section>
+
+  <!-- 7. SOLICITUDES -->
+  <section class="tab-panel" id="tab-requests">
+  <div class="card">
+    <h3>Solicitudes de alumnas (cambios de nombre y eliminación)</h3>
+    <p class="muted-sm" style="margin:6px 0 16px">Solo el administrador puede aprobar o rechazar estas solicitudes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Alumna</th><th>Tipo</th><th>Detalle</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="reqTable"><tr><td colspan="6" class="empty">Sin solicitudes.</td></tr></tbody>
+      </table>
     </div>
-
-    <div class="stats" id="stats"></div>
-
-    <div class="tabs" id="adminTabs">
-      <button class="tab-btn active" data-tab="courses">1. Masterclasses</button>
-      <button class="tab-btn" data-tab="content">2. Módulos · Etapas · Sesiones</button>
-      <button class="tab-btn" data-tab="users">3. Usuarios y roles</button>
-      <button class="tab-btn" data-tab="enrollments">4. Inscripciones y pagos</button>
-      <button class="tab-btn" data-tab="certificates">5. Certificados</button>
-      <button class="tab-btn" data-tab="config" id="tabConfigBtn">6. Configuración</button>
-    </div>
-
-    <!-- 1. MASTERCLASSES -->
-    <section class="tab-panel active" id="tab-courses">
-      <div class="panel-grid">
-        <div class="card">
-          <h3 id="courseFormTitle">Nueva masterclass</h3>
-          <p class="muted-sm" style="margin:6px 0 18px">Define el curso; luego agrégale módulos, etapas y sesiones.</p>
-          <form id="courseForm">
-            <input type="hidden" id="courseId">
-            <div class="field"><label for="courseTitle">Título *</label><input id="courseTitle" required placeholder="Ej. Manicure Ruso Profesional"></div>
-            <div class="field"><label for="courseSubtitle">Subtítulo</label><input id="courseSubtitle" placeholder="Técnica, precisión y acabado impecable"></div>
-            <div class="field"><label for="courseDesc">Descripción</label><textarea id="courseDesc" placeholder="Qué aprenderá la alumna..."></textarea></div>
-            <div class="form-grid">
-              <div class="field"><label for="courseCategory">Categoría</label><select id="courseCategory"><option>Manicure</option><option>Pedicure</option><option>Nail Art</option><option>Negocio</option><option>Otro</option></select></div>
-              <div class="field"><label for="courseLevel">Nivel</label><input id="courseLevel" placeholder="Principiante a Intermedio"></div>
-              <div class="field"><label for="coursePrice">Precio (USD)</label><input id="coursePrice" type="number" min="0" step="1" value="0"></div>
-              <div class="field"><label for="courseStatus">Estado</label><select id="courseStatus"><option value="draft">Borrador</option><option value="published">Publicada</option><option value="archived">Archivada</option></select></div>
-            </div>
-            <div class="field"><label for="courseCover">URL de portada (Drive u otra)</label><input id="courseCover" placeholder="https://drive.google.com/..."></div>
-            <div class="field" id="instructorField" style="display:none"><label for="courseInstructor">Instructora asignada</label><select id="courseInstructor"></select></div>
-            <button class="btn btn-primary btn-block" type="submit">Guardar masterclass</button>
-            <button class="btn btn-ghost btn-block" type="button" id="resetCourseBtn" style="margin-top:8px">Limpiar formulario</button>
-            <div class="msg" id="courseMsg"></div>
-          </form>
-        </div>
-        <div>
-          <h3 style="margin-bottom:14px">Masterclasses registradas</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Masterclass</th><th>Estado</th><th>Precio</th><th>Módulos</th><th>Sesiones</th><th>Acciones</th></tr></thead>
-            <tbody id="courseTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
-          </table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. CONTENIDO -->
-    <section class="tab-panel" id="tab-content">
-      <div class="card" style="margin-bottom:22px">
-        <div class="form-grid" style="align-items:end">
-          <div class="field" style="margin-bottom:0"><label for="contentCourseSelect">Masterclass a editar</label><select id="contentCourseSelect"></select></div>
-          <div class="field" style="margin-bottom:0"><button class="btn btn-outline" id="syncDriveBtn">Sincronizar permisos de Drive</button><div class="field-hint" id="syncDriveMsg">Solo aplica si Config → Modo de Drive = Privado por correo.</div></div>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom:22px">
-        <!-- MÓDULOS -->
-        <div class="card">
-          <h3>Módulos</h3>
-          <p class="muted-sm" style="margin:6px 0 14px">Agrupa etapas de la masterclass.</p>
-          <form id="moduleForm">
-            <input type="hidden" id="moduleId">
-            <div class="field"><label for="moduleTitle">Título del módulo *</label><input id="moduleTitle" required placeholder="Módulo 1 · Preparación"></div>
-            <div class="field"><label for="moduleDesc">Descripción</label><input id="moduleDesc" placeholder="Bases y herramientas"></div>
-            <div class="field"><label for="moduleOrder">Orden</label><input id="moduleOrder" type="number" min="1" value="1"></div>
-            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar módulo</button>
-            <div class="msg" id="moduleMsg"></div>
-          </form>
-          <div class="session-list" id="moduleList" style="margin-top:14px"></div>
-        </div>
-
-        <!-- ETAPAS -->
-        <div class="card">
-          <h3>Etapas</h3>
-          <p class="muted-sm" style="margin:6px 0 14px">Dentro de un módulo, define cada etapa del proceso.</p>
-          <form id="stageForm">
-            <input type="hidden" id="stageId">
-            <div class="field"><label for="stageModule">Módulo *</label><select id="stageModule" required></select></div>
-            <div class="field"><label for="stageTitle">Título de la etapa *</label><input id="stageTitle" required placeholder="Etapa 1 · Set-up y materiales"></div>
-            <div class="field"><label for="stageDesc">Descripción</label><input id="stageDesc"></div>
-            <div class="field"><label for="stageOrder">Orden</label><input id="stageOrder" type="number" min="1" value="1"></div>
-            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar etapa</button>
-            <div class="msg" id="stageMsg"></div>
-          </form>
-          <div class="session-list" id="stageList" style="margin-top:14px"></div>
-        </div>
-
-        <!-- SESIONES -->
-        <div class="card">
-          <h3>Sesiones (proceso de clases)</h3>
-          <p class="muted-sm" style="margin:6px 0 14px">Cada sesión es una clase con su video y material.</p>
-          <form id="sessionForm">
-            <input type="hidden" id="sessionId">
-            <div class="field"><label for="sessionModule">Módulo *</label><select id="sessionModule" required></select></div>
-            <div class="field"><label for="sessionStage">Etapa *</label><select id="sessionStage" required></select></div>
-            <div class="field"><label for="sessionTitle">Título de la sesión *</label><input id="sessionTitle" required placeholder="Bienvenida y herramientas"></div>
-            <div class="field"><label for="sessionDesc">Descripción</label><textarea id="sessionDesc" style="min-height:64px"></textarea></div>
-            <div class="field"><label for="sessionProvider">Proveedor de video</label><select id="sessionProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option><option value="custom">Otro (URL directa)</option></select></div>
-            <div class="field"><label for="sessionVideo">Enlace o ID del video</label><input id="sessionVideo" placeholder="Pega URL de YouTube / Drive o el ID del archivo"><div class="field-hint">YouTube: watch?v=... · Drive: /d/ID/view · o solo el ID.</div></div>
-            <div class="dropzone" id="dropzone">
-              <strong>↑ Arrastra un video aquí o haz clic</strong>
-              <span>Sube directo a Drive (archivos ≤ 20 MB). Para clases largas, sube manualmente a Drive o YouTube y pega el enlace.</span>
-              <input type="file" id="videoFile" accept="video/*" style="display:none">
-            </div>
-            <div class="upload-result" id="uploadMsg"></div>
-            <div class="form-grid">
-              <div class="field"><label for="sessionDuration">Duración (min)</label><input id="sessionDuration" type="number" min="0" value="0"></div>
-              <div class="field"><label for="sessionOrder">Orden</label><input id="sessionOrder" type="number" min="1" value="1"></div>
-            </div>
-            <div class="field"><label for="sessionMaterial">URL de material / PDF</label><input id="sessionMaterial" placeholder="https://drive.google.com/..."></div>
-            <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:400"><input type="checkbox" id="sessionPreview" style="width:auto"> Mostrar como vista previa pública</label>
-            <button class="btn btn-primary btn-sm btn-block" type="submit">Guardar sesión</button>
-            <button class="btn btn-ghost btn-sm btn-block" type="button" id="resetSessionBtn" style="margin-top:8px">Limpiar sesión</button>
-            <div class="msg" id="sessionMsg"></div>
-          </form>
-          <div class="session-list" id="sessionList" style="margin-top:14px"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. USUARIOS -->
-    <section class="tab-panel" id="tab-users">
-      <div class="panel-grid">
-        <div class="card">
-          <h3 id="userFormTitle">Nuevo usuario</h3>
-          <p class="muted-sm" style="margin:6px 0 18px">Roles: <strong>admin</strong> (control total), <strong>instructor</strong> (sus masterclasses) y <strong>student</strong> (alumna).</p>
-          <form id="userForm">
-            <input type="hidden" id="userId">
-            <div class="field"><label for="userName">Nombre *</label><input id="userName" required placeholder="Nombre completo"></div>
-            <div class="field"><label for="userEmail">Correo *</label><input id="userEmail" type="email" required placeholder="nombre@correo.com"></div>
-            <div class="field"><label for="userPassword">Contraseña</label><input id="userPassword" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres (dejar vacía para no cambiar)"></div>
-            <div class="form-grid">
-              <div class="field"><label for="userRole">Rol</label><select id="userRole"><option value="student">student (alumna)</option><option value="instructor">instructor (profesora)</option><option value="admin">admin (profesora dueña)</option></select></div>
-              <div class="field"><label for="userStatus">Estado</label><select id="userStatus"><option value="active">Activo</option><option value="blocked">Bloqueado</option></select></div>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit" id="userSubmitBtn">Guardar usuario</button>
-            <button class="btn btn-ghost btn-block" type="button" id="resetUserBtn" style="margin-top:8px">Limpiar</button>
-            <div class="msg" id="userMsg"></div>
-          </form>
-        </div>
-        <div>
-          <h3 style="margin-bottom:14px">Usuarios registrados</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="userTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
-          </table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. INSCRIPCIONES -->
-    <section class="tab-panel" id="tab-enrollments">
-      <div class="panel-grid">
-        <div class="card">
-          <h3>Dar acceso / registrar pago</h3>
-          <p class="muted-sm" style="margin:6px 0 18px">Pago manual (Zelle / CashApp / Venmo). Al poner estado <strong>active</strong> la alumna ve las clases; si Drive está en modo privado, se le da permiso por correo automáticamente.</p>
-          <form id="enrollForm">
-            <div class="field"><label for="enrollCourse">Masterclass *</label><select id="enrollCourse" required></select></div>
-            <div class="field"><label for="enrollEmail">Correo de la alumna *</label><input id="enrollEmail" type="email" required placeholder="alumna@correo.com"><div class="field-hint">La alumna debe registrarse primero desde la página de acceso. Después podrás asignarle esta masterclass.</div></div>
-            <div class="field"><label for="enrollStudentName">Nombre (solo si es nueva)</label><input id="enrollStudentName" placeholder="Nombre para el certificado"></div>
-            <div class="form-grid">
-              <div class="field"><label for="enrollStatus">Estado</label><select id="enrollStatus"><option value="active">active (acceso activo)</option><option value="pending">pending (esperando pago)</option><option value="completed">completed (finalizó)</option><option value="cancelled">cancelled (cancelado)</option></select></div>
-              <div class="field"><label for="enrollMethod">Método de pago</label><select id="enrollMethod"><option value="zelle">Zelle</option><option value="cashapp">CashApp</option><option value="venmo">Venmo</option><option value="manual">Otro / manual</option></select></div>
-            </div>
-            <div class="field"><label for="enrollRef">Referencia / comprobante</label><input id="enrollRef" placeholder="Últimos dígitos o nota del pago"></div>
-            <button class="btn btn-primary btn-block" type="submit">Guardar acceso</button>
-            <div class="msg" id="enrollMsg"></div>
-          </form>
-        </div>
-        <div>
-          <h3 style="margin-bottom:14px">Inscripciones</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Alumna</th><th>Masterclass</th><th>Pago</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="enrollTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
-          </table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. CERTIFICADOS -->
-    <section class="tab-panel" id="tab-certificates">
-      <div class="panel-grid">
-        <div class="card">
-          <h3>Emitir certificado</h3>
-          <p class="muted-sm" style="margin:6px 0 18px">Se genera un código único verificable. Requiere inscripción activa y el progreso mínimo configurado (por defecto 100%).</p>
-          <form id="certForm">
-            <div class="field"><label for="certCourse">Masterclass *</label><select id="certCourse" required></select></div>
-            <div class="field"><label for="certStudent">Alumna inscrita *</label><select id="certStudent" required></select></div>
-            <div class="card" style="background:#FCF8F2;margin-bottom:14px"><div class="progress-row"><span>Requisito de progreso</span><span id="certRequirement">-</span></div><div class="progress"><div class="progress-bar" id="certProgressBar" style="width:0%"></div></div></div>
-            <button class="btn btn-gold btn-block" type="submit">Emitir certificado</button>
-            <div class="msg" id="certMsg"></div>
-          </form>
-        </div>
-        <div>
-          <h3 style="margin-bottom:14px">Certificados emitidos</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Código</th><th>Alumna</th><th>Masterclass</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="certTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
-          </table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. CONFIGURACIÓN -->
-    <section class="tab-panel" id="tab-config">
-      <div class="panel-grid">
-        <div class="card">
-          <h3>Marca y pagos</h3>
-          <form id="configForm" style="margin-top:16px">
-            <div class="field"><label for="cfgBrand">Nombre de la marca</label><input id="cfgBrand"></div>
-            <div class="field"><label for="cfgTagline">Frase / tagline</label><input id="cfgTagline"></div>
-            <div class="form-grid">
-              <div class="field"><label for="cfgEmail">Correo de contacto</label><input id="cfgEmail" type="email"></div>
-              <div class="field"><label for="cfgInstagram">Instagram</label><input id="cfgInstagram"></div>
-            </div>
-            <div class="form-grid">
-              <div class="field"><label for="cfgWhatsapp">WhatsApp (con código de país)</label><input id="cfgWhatsapp" placeholder="+1 305 000 0000"></div>
-              <div class="field"><label for="cfgCurrency">Moneda</label><input id="cfgCurrency" value="USD"></div>
-            </div>
-            <div class="field"><label for="cfgPayments">Instrucciones de pago (Zelle / CashApp / Venmo)</label><textarea id="cfgPayments" style="min-height:140px"></textarea></div>
-            <h3 style="margin:18px 0 12px">Videos y certificados</h3>
-            <div class="form-grid">
-              <div class="field"><label for="cfgVideoProvider">Proveedor por defecto</label><select id="cfgVideoProvider"><option value="youtube">YouTube (no listado)</option><option value="drive">Google Drive</option></select></div>
-              <div class="field"><label for="cfgDriveSharing">Modo de Drive</label><select id="cfgDriveSharing"><option value="private">Privado por correo (solo alumnas)</option></select><div class="field-hint">Privado abre en pestaña nueva con cuenta Google; no se puede embeber.</div></div>
-            </div>
-            <div class="field"><label for="cfgMinProgress">Progreso mínimo para certificado (%)</label><input id="cfgMinProgress" type="number" min="1" max="100" value="100"></div>
-            <button class="btn btn-primary btn-block" type="submit">Guardar configuración</button>
-            <div class="msg" id="configMsg"></div>
-          </form>
-        </div>
-        <div class="card">
-          <h3>Cambiar mi contraseña</h3>
-          <form id="passwordForm" style="margin-top:16px">
-            <div class="field"><label for="pwdCurrent">Contraseña actual</label><input id="pwdCurrent" type="password" required></div>
-            <div class="field"><label for="pwdNew">Nueva contraseña (mínimo 8)</label><input id="pwdNew" type="password" required minlength="8"></div>
-            <button class="btn btn-outline btn-block" type="submit">Actualizar contraseña</button>
-            <div class="msg" id="pwdMsg"></div>
-          </form>
-          <div class="card" style="background:#FCF8F2;margin-top:22px">
-            <h3 style="font-size:22px;margin-bottom:8px">Credenciales iniciales</h3>
-            <p class="muted-sm">Se crean al ejecutar <code>setupLune()</code> y quedan guardadas en <strong>Ver → Registros</strong> de Apps Script.</p>
-            <p class="muted-sm" style="margin-top:10px">Ejemplo: <code>tu-correo@ejemplo.com</code> / <code>tu-contraseña-segura</code></p>
-            <p class="muted-sm" style="margin-top:10px">Cámbialas en cuanto entres.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+  </div>
+  </section>
   </main>
 
   <script>
@@ -321,6 +362,8 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function showLoader(text) { byId('luneLoaderText').textContent = text; byId('luneLoader').classList.add('show'); }
+    function hideLoader() { byId('luneLoader').classList.remove('show'); }
     function setMsg(id, text, type) { var el = byId(id); el.textContent = text || ''; el.className = (id === 'courseMsg' || id === 'loginMsg' || id === 'configMsg' || id === 'pwdMsg' || id === 'userMsg' || id === 'enrollMsg' || id === 'certMsg') ? 'msg ' + (type || '') : 'form-msg ' + (type || ''); }
     async function api(action, payload, tok) {
       if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1) {
@@ -337,7 +380,7 @@
     }
     function isAdmin() { return DB.session_user && DB.session_user.role === 'admin'; }
     function showLogin() { byId('loginShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; byId('adminStatus').textContent = 'Acceso privado'; byId('adminContext').textContent = 'Panel de gestión'; }
-    function showDash() { byId('loginShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; var role = DB.session_user ? DB.session_user.role : ''; byId('adminStatus').textContent = 'Sesión activa · ' + role; byId('adminContext').textContent = role === 'admin' ? 'Administración' : 'Panel de instructora'; }
+    function showDash() { byId('loginShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; var role = DB.session_user ? DB.session_user.role : ''; var isAdm = role === 'admin'; byId('adminStatus').textContent = 'Sesión activa · ' + role; byId('adminContext').textContent = isAdm ? 'Administración' : 'Panel de instructora'; document.title = (isAdm ? 'Administración' : 'Panel de Instructora') + ' | Lune Nailss Spa'; }
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
       document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
@@ -359,11 +402,14 @@
     function renderAll() {
       byId('adminName').textContent = (DB.session_user && DB.session_user.name) || 'instructora';
       byId('tabConfigBtn').style.display = isAdmin() ? '' : 'none';
+      if (byId('tabRequestsBtn')) {
+        byId('tabRequestsBtn').style.display = isAdmin() ? '' : 'none';
+        var pendingReqs = (DB.account_requests || []).filter(function (r) { return r.status === 'pending'; }).length;
+        byId('tabRequestsBtn').textContent = pendingReqs > 0 ? ('7. Solicitudes (' + pendingReqs + ')') : '7. Solicitudes';
+      }
       byId('instructorField').style.display = isAdmin() ? '' : 'none';
       byId('userRole').disabled = !isAdmin();
-      byId('roleHint').textContent = isAdmin()
-        ? 'Rol: admin · control total de usuarios, cursos, pagos, certificados y configuración.'
-        : 'Rol: instructor · gestionas tus masterclasses, alumnas y certificados.';
+      byId('roleHint').textContent = isAdmin() ? 'Rol: admin: control total de usuarios, cursos, pagos, certificados y configuraci?n.' : 'Rol: instructor: gestionas tus masterclasses, alumnas y certificados.';
       fillSelect(byId('courseInstructor'), (DB.users || []).filter(function (u) { return u.role === 'admin' || u.role === 'instructor'; }), 'id', 'name');
       renderStats();
       renderCourses();
@@ -373,6 +419,7 @@
       renderCertificates();
       renderConfig();
       renderContent();
+      renderRequests();
     }
 
     /* ---------- Stats ---------- */
@@ -475,7 +522,7 @@
       var sesss = sessStage ? sessionsOf(sessStage) : [];
       byId('sessionList').innerHTML = sesss.length ? sesss.map(function (s, i) {
         return '<div class="session-item"><div class="session-main"><div class="session-title">' + (i + 1) + '. ' + esc(s.title) + '</div>' +
-          '<div class="session-sub">' + esc(s.video_provider || '') + (s.duration_min ? ' · ' + s.duration_min + ' min' : '') + (s.is_preview ? ' · vista previa' : '') + '</div></div>' +
+          '<div class="session-sub">' + esc(s.video_provider || '') + (s.duration_min ? ' ' + s.duration_min + ' min' : '') + (s.is_preview ? ' vista previa' : '') + '</div></div>' +
           '<div class="session-actions"><button class="icon-btn" data-edit-session="' + esc(s.id) + '" title="Editar sesión">✎</button>' +
           '<button class="icon-btn" data-del-session="' + esc(s.id) + '" title="Eliminar sesión">✕</button></div></div>';
       }).join('') : '<p class="muted-sm">Selecciona una etapa para ver sus sesiones.</p>';
@@ -555,18 +602,34 @@
     }
 
     /* ---------- 4. Inscripciones ---------- */
+    function extractProofUrl(refText) {
+      var m = String(refText || '').match(/https?:\/\/[^\s|]+/i);
+      return m ? m[0] : '';
+    }
+    function toDrivePreviewUrl(url) {
+      var m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? ('https://drive.google.com/file/d/' + m[1] + '/preview') : url;
+    }
     function renderEnrollments() {
       byId('enrollTable').innerHTML = (DB.enrollments || []).length ? (DB.enrollments || []).map(function (e) {
+        var proofUrl = extractProofUrl(e.payment_ref || '');
+        var isPending = String(e.status || '').toLowerCase() === 'pending';
         return '<tr><td><strong>' + esc(e.student_name || e.student_email) + '</strong><div class="muted-sm">' + esc(e.student_email || '') + '</div></td>' +
           '<td>' + esc(e.course_title || e.course_id) + '</td>' +
-          '<td>' + esc(e.payment_method || '-') + (e.payment_ref ? '<div class="muted-sm">' + esc(e.payment_ref) + '</div>' : '') + '</td>' +
+          '<td>' + esc(e.payment_method || '-') +
+            (e.payment_ref ? '<div class="muted-sm" style="max-width:260px;word-break:break-word">' + esc(e.payment_ref) + '</div>' : '') +
+            (proofUrl ? '<div style="margin-top:4px"><a class="btn btn-ghost btn-sm" href="' + esc(proofUrl) + '" target="_blank" rel="noopener">Ver comprobante ↗</a></div>' : '') +
+          '</td>' +
           '<td>' + Number(e.progress_percent || 0) + '%</td>' +
           '<td>' + badge(e.status) + '</td>' +
-          '<td class="nowrap"><div class="actions">' +
+          '<td class="nowrap"><div class="actions" style="flex-wrap:wrap;max-width:220px">' +
+            (isPending ? '<button class="btn btn-primary btn-sm" data-approve-enroll="' + esc(e.id) + '">Aprobar</button>' : '') +
+            '<button class="btn btn-outline btn-sm" data-review-enroll="' + esc(e.id) + '">Revisar / Info</button>' +
+            (isPending ? '<button class="btn btn-danger btn-sm" data-reject-enroll="' + esc(e.id) + '">Rechazar</button>' : '') +
             '<button class="btn btn-outline btn-sm" data-cert-enroll="' + esc(e.user_id) + '|' + esc(e.course_id) + '">Certificado</button>' +
             '<button class="btn btn-danger btn-sm" data-del-enroll="' + esc(e.id) + '">Eliminar</button>' +
           '</div></td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay inscripciones.</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay inscripciones registradas.</td></tr>';
       byId('enrollTable').querySelectorAll('[data-cert-enroll]').forEach(function (b) {
         b.addEventListener('click', function () {
           var parts = b.getAttribute('data-cert-enroll').split('|');
@@ -583,6 +646,43 @@
           api('adminDeleteEnrollment', { enrollmentId: b.getAttribute('data-del-enroll') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
         });
       });
+      byId('enrollTable').querySelectorAll('[data-approve-enroll]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var eid = b.getAttribute('data-approve-enroll');
+          var e = (DB.enrollments || []).find(function (x) { return String(x.id) === String(eid); });
+          if (!e) return;
+          if (!confirm('¿Aprobar este pago y habilitar el curso en el panel de ' + (e.student_email || 'la alumna') + '?')) return;
+          api('adminSaveEnrollment', {
+            course_id: e.course_id,
+            student_email: e.student_email,
+            student_name: e.student_name || '',
+            status: 'active',
+            payment_method: e.payment_method || 'manual',
+            payment_ref: e.payment_ref || ''
+          }, token).then(loadDashboard).catch(function (err) { alert(err.message || err); });
+        });
+      });
+      byId('enrollTable').querySelectorAll('[data-reject-enroll]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var eid = b.getAttribute('data-reject-enroll');
+          var e = (DB.enrollments || []).find(function (x) { return String(x.id) === String(eid); });
+          if (!e) return;
+          var note = prompt('Motivo del rechazo (opcional):', 'Comprobante no válido o no coincide con el monto.') || '';
+          api('adminSaveEnrollment', {
+            course_id: e.course_id,
+            student_email: e.student_email,
+            student_name: e.student_name || '',
+            status: 'cancelled',
+            payment_method: e.payment_method || 'manual',
+            payment_ref: (e.payment_ref || '') + (note ? ' | Rechazo: ' + note : '')
+          }, token).then(loadDashboard).catch(function (err) { alert(err.message || err); });
+        });
+      });
+      byId('enrollTable').querySelectorAll('[data-review-enroll]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          openPayReviewModal(b.getAttribute('data-review-enroll'));
+        });
+      });
     }
 
     /* ---------- 5. Certificados ---------- */
@@ -590,7 +690,7 @@
       var cid = byId('certCourse').value;
       var enrolls = (DB.enrollments || []).filter(function (e) { return String(e.course_id) === String(cid); });
       fillSelect(byId('certStudent'), enrolls.map(function (e) {
-        return { id: e.user_id, label: (e.student_name || e.student_email) + ' · ' + e.progress_percent + '% (' + e.status + ')' };
+        return { id: e.user_id, label: (e.student_name || e.student_email) + ' ' + e.progress_percent + '% (' + e.status + ')' };
       }), 'id', 'label', 'Selecciona una alumna');
       updateCertRequirement();
     }
@@ -612,7 +712,7 @@
             '<a class="btn btn-outline btn-sm" href="' + esc(urlBase + '?page=certificate&code=' + encodeURIComponent(c.certificate_code)) + '" target="_blank" rel="noopener">Ver / Imprimir</a>' +
             (c.status === 'valid' ? '<button class="btn btn-danger btn-sm" data-revoke-cert="' + esc(c.id) + '">Revocar</button>' : '') +
           '</div></td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">Aún no se han emitido certificados.</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay masterclasses. Crea la primera con el formulario.</td></tr>';
       byId('certTable').querySelectorAll('[data-revoke-cert]').forEach(function (b) {
         b.addEventListener('click', function () {
           if (!confirm('¿Revocar este certificado? Ya no será verificable.')) return;
@@ -620,6 +720,37 @@
         });
       });
       renderCertStudents();
+    }
+
+    /* ---------- 7. Solicitudes ---------- */
+    function renderRequests() {
+      var list = DB.account_requests || [];
+      var tbl = byId('reqTable');
+      if (!tbl) return;
+      tbl.innerHTML = list.length ? list.map(function (r) {
+        var tipo = r.type === 'name_change' ? 'Cambio de nombre' : 'Eliminar cuenta';
+        var det = r.type === 'name_change'
+          ? ('Nuevo: <strong>' + esc(r.requested_value) + '</strong>' + (r.reason ? '<div class="muted-sm">' + esc(r.reason) + '</div>' : ''))
+          : esc(r.reason || 'Sin motivo');
+        var acts = r.status === 'pending'
+          ? '<div class="actions"><button class="btn btn-primary btn-sm" data-resolve-req="' + esc(r.id) + '" data-dec="approved">Aprobar</button>' +
+            '<button class="btn btn-danger btn-sm" data-resolve-req="' + esc(r.id) + '" data-dec="rejected">Rechazar</button></div>'
+          : '<span class="muted-sm">' + esc(r.admin_note || 'Resuelta') + '</span>';
+        return '<tr><td><strong>' + esc(r.student_name) + '</strong><div class="muted-sm">' + esc(r.student_email) + '</div></td>' +
+          '<td>' + esc(tipo) + '</td><td>' + det + '</td>' +
+          '<td class="nowrap">' + esc(String(r.created_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + badge(r.status) + '</td><td class="nowrap">' + acts + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">No hay solicitudes pendientes.</td></tr>';
+
+      tbl.querySelectorAll('[data-resolve-req]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var dec = b.getAttribute('data-dec');
+          var note = prompt('Nota para la alumna (opcional):', '') || '';
+          if (dec === 'approved' && !confirm('¿Confirmar aprobación de esta solicitud?')) return;
+          api('adminResolveAccountRequest', { request_id: b.getAttribute('data-resolve-req'), decision: dec, admin_note: note }, token)
+            .then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
     }
 
     /* ---------- 6. Config ---------- */
@@ -647,13 +778,49 @@
         sessionStorage.removeItem(TOKEN_KEY); token = '';
         showLogin();
         setMsg('loginMsg', err.message || 'No se pudo cargar el panel. Revisa API_URL.', 'error');
+      } finally {
+        hideLoader();
       }
+    }
+
+
+    var _reviewEnroll = null;
+    function openPayReviewModal(enrollId) {
+      var e = (DB.enrollments || []).find(function (x) { return String(x.id) === String(enrollId); });
+      if (!e) return;
+      _reviewEnroll = e;
+      byId('revStudent').textContent = (e.student_name ? e.student_name + ' · ' : '') + (e.student_email || '');
+      byId('revCourse').textContent = e.course_title || e.course_id;
+      byId('revMethod').textContent = e.payment_method || 'manual';
+      byId('revStatus').textContent = e.status || 'pending';
+      byId('revStatus').className = 'badge ' + (e.status || '');
+      byId('revRef').textContent = e.payment_ref || '-';
+      byId('revNote').value = '';
+      setMsg('revMsg', '', '');
+
+      var proofUrl = extractProofUrl(e.payment_ref || '');
+      var wrap = byId('revProofWrap');
+      if (proofUrl) {
+        var previewUrl = toDrivePreviewUrl(proofUrl);
+        wrap.innerHTML = '<iframe src="' + esc(previewUrl) + '" style="width:100%;height:280px;border:1px solid var(--border);border-radius:12px;background:#fff" loading="lazy"></iframe>' +
+          '<div style="margin-top:8px"><a class="btn btn-outline btn-sm" href="' + esc(proofUrl) + '" target="_blank" rel="noopener">Abrir comprobante en pestaña nueva ↗</a></div>';
+      } else {
+        wrap.innerHTML = '<p class="muted-sm">No se adjuntó enlace directo de comprobante.</p>';
+      }
+      byId('payReviewBackdrop').classList.add('show');
+      document.body.classList.add('modal-open');
+    }
+    function closePayReviewModal() {
+      byId('payReviewBackdrop').classList.remove('show');
+      document.body.classList.remove('modal-open');
+      _reviewEnroll = null;
     }
 
     function init() {
       var qRole = new URLSearchParams(location.search).get('role');
       var hint = byId('loginRoleHint');
-      if (hint && qRole === 'admin') hint.textContent = 'Acceso de administración · entra con tu cuenta';
+      if (qRole === 'instructor' && byId('loginHeading')) { byId('loginHeading').textContent = 'Panel de instructora'; document.title = 'Panel de Instructora | Lune Nailss Spa'; }
+      if (hint && qRole === 'admin') hint.textContent = 'Acceso de administración entra con tu cuenta';
       var tt = byId('themeToggle');
       function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
       syncThemeIcon();
@@ -675,14 +842,14 @@
       byId('certStudent').addEventListener('change', updateCertRequirement);
 
       byId('loginForm').addEventListener('submit', function (e) {
-        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', 'Verificando...', '');
+        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', '', ''); showLoader('Entrando a tu espacio...');
         api('adminLogin', { email: byId('adminEmail').value, password: byId('adminPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
             token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             setMsg('loginMsg', '', ''); loadDashboard();
           })
-          .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
+          .catch(function (err) { hideLoader(); byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
       });
       byId('logoutBtn').addEventListener('click', function () { var oldToken = token; token = ''; sessionStorage.removeItem(TOKEN_KEY); api('logoutUser', {}, oldToken).catch(function () {}).finally(function () { showLogin(); }); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
@@ -745,7 +912,7 @@
       });
       byId('resetSessionBtn').addEventListener('click', resetSessionForm);
 
-      /* Drag & drop de video a Drive (≤20 MB) */
+      /* Arrastrar y soltar video a Drive */
       var dz = byId('dropzone'), fileInput = byId('videoFile');
       dz.addEventListener('click', function () { fileInput.click(); });
       ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('dragover'); }); });
@@ -834,14 +1001,50 @@
           .then(function () { setMsg('configMsg', 'Configuración guardada.', 'success'); return loadDashboard(); })
           .catch(function (err) { setMsg('configMsg', err.message || err, 'error'); });
       });
-      byId('passwordForm').addEventListener('submit', function (e) {
-        e.preventDefault(); setMsg('pwdMsg', 'Actualizando...', '');
-        api('adminChangeOwnPassword', { current_password: byId('pwdCurrent').value, new_password: byId('pwdNew').value }, token)
-          .then(function () { byId('passwordForm').reset(); setMsg('pwdMsg', 'Contraseña actualizada.', 'success'); })
-          .catch(function (err) { setMsg('pwdMsg', err.message || err, 'error'); });
+
+
+
+      if (byId('payReviewClose')) byId('payReviewClose').addEventListener('click', closePayReviewModal);
+      if (byId('payReviewBackdrop')) byId('payReviewBackdrop').addEventListener('click', function (e) { if (e.target === byId('payReviewBackdrop')) closePayReviewModal(); });
+      if (byId('revApproveBtn')) byId('revApproveBtn').addEventListener('click', function () {
+        if (!_reviewEnroll) return;
+        var e = _reviewEnroll;
+        var note = (byId('revNote').value || '').trim();
+        setMsg('revMsg', 'Aprobando y habilitando curso...', '');
+        api('adminSaveEnrollment', {
+          course_id: e.course_id, student_email: e.student_email, student_name: e.student_name || '',
+          status: 'active', payment_method: e.payment_method || 'manual',
+          payment_ref: (e.payment_ref || '') + (note ? ' | Nota: ' + note : '')
+        }, token).then(function () {
+          setMsg('revMsg', 'Pago aprobado y curso habilitado.', 'success');
+          setTimeout(function () { closePayReviewModal(); loadDashboard(); }, 500);
+        }).catch(function (err) { setMsg('revMsg', err.message || err, 'error'); });
+      });
+      if (byId('revAskInfoBtn')) byId('revAskInfoBtn').addEventListener('click', function () {
+        if (!_reviewEnroll) return;
+        var note = (byId('revNote').value || '').trim();
+        setMsg('revMsg', 'Enviando correo de información adicional...', '');
+        api('adminSendPaymentFollowup', { enrollment_id: _reviewEnroll.id, admin_note: note }, token).then(function () {
+          setMsg('revMsg', 'Correo enviado pidiendo información adicional.', 'success');
+          setTimeout(function () { closePayReviewModal(); loadDashboard(); }, 600);
+        }).catch(function (err) { setMsg('revMsg', err.message || err, 'error'); });
+      });
+      if (byId('revRejectBtn')) byId('revRejectBtn').addEventListener('click', function () {
+        if (!_reviewEnroll) return;
+        var e = _reviewEnroll;
+        var note = (byId('revNote').value || '').trim();
+        setMsg('revMsg', 'Rechazando pago...', '');
+        api('adminSaveEnrollment', {
+          course_id: e.course_id, student_email: e.student_email, student_name: e.student_name || '',
+          status: 'cancelled', payment_method: e.payment_method || 'manual',
+          payment_ref: (e.payment_ref || '') + (note ? ' | Rechazo: ' + note : '')
+        }, token).then(function () {
+          setMsg('revMsg', 'Pago rechazado.', 'success');
+          setTimeout(function () { closePayReviewModal(); loadDashboard(); }, 500);
+        }).catch(function (err) { setMsg('revMsg', err.message || err, 'error'); });
       });
 
-      if (token) loadDashboard(); else showLogin();
+      if (token) { showLoader('Cargando tu espacio...'); loadDashboard(); } else showLogin();
     }
     init();
   </script>

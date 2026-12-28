@@ -7,111 +7,233 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="lune-loader" id="luneLoader" role="status" aria-live="polite"><div class="lune-loader-ring" aria-hidden="true"></div><p id="luneLoaderText">Cargando tu espacio...</p></div>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzIdnOwTJGuXDFN9pNbj9JbZpCBFaPhTyzJlsCM1lPyu6OxzRIfPUR_9CZ6cIXa4cfb/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar">
-    <div class="container nav">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">☾</span>
-        <span class="brand-name">Lune <span>Nailss Spa</span></span>
-      </a>
-      <nav class="nav-links" id="studentNav" aria-label="Navegación principal">
-        <a href="index.html">Inicio</a>
-        <a href="student.html" class="active">Mis clases</a>
-        <a href="index.html#contacto">Contacto</a>
-      </nav>
-      <div class="nav-actions">
-        <span class="streak-pill" id="streakPill" style="display:none" title="Días seguidos estudiando">✦ Racha: 0 días</span>
-        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
-        <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="studentNav"><span></span><span></span><span></span></button>
-      </div>
-    </div>
+  <div class="container nav">
+  <a class="brand" href="index.html">
+  <span class="brand-mark" aria-hidden="true">☾</span>
+  <span class="brand-name">Lune <span>Nailss Spa</span></span>
+  </a>
+  <nav class="nav-links" id="studentNav" aria-label="Navegación principal">
+  <a href="index.html">Inicio</a>
+  <a href="student.html" class="active">Mis clases</a>
+  <a href="index.html#contacto">Contacto</a>
+  </nav>
+  <div class="nav-actions">
+  <span class="streak-pill" id="streakPill" style="display:none" title="Días seguidos estudiando">✦ Racha: 0 días</span>
+  <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
+  <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none">Salir</button>
+  <a class="btn btn-outline btn-sm" href="index.html">Volver al sitio</a>
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="studentNav"><span></span><span></span><span></span></button>
+  </div>
+  </div>
   </header>
 
   <!-- AUTH -->
   <main class="auth-shell" id="authShell">
-    <div class="auth-card">
-      <p class="eyebrow">Espacio de alumnas</p>
-      <h1 id="authTitle">Iniciar sesión</h1>
-      <p id="authSub">Tu espacio de clases, progreso y certificados.</p>
+  <div class="auth-card">
+  <p class="eyebrow">Espacio de alumnas</p>
+  <h1 id="authTitle">Iniciar sesión</h1>
+  <p id="authSub">Tu espacio de clases, progreso y certificados.</p>
 
-      <form id="loginForm">
-        <div class="field"><label for="loginEmail">Correo</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
-        <div class="field"><label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar</button>
-        <div class="form-msg" id="loginMsg"></div>
-      </form>
+  <form id="loginForm">
+  <div class="field"><label for="loginEmail">Correo</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
+  <div class="field"><label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+  <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar</button>
+  <div class="form-msg" id="loginMsg"></div>
+  <p style="text-align:center;margin-top:10px"><a href="#" id="forgotLink">¿Olvidaste tu contraseña?</a></p>
+  </form>
 
-      <form id="registerForm" style="display:none">
-        <div class="field"><label for="regName">Nombre completo</label><input id="regName" type="text" required placeholder="Nombre y apellido (para tu certificado)"></div>
-        <div class="field"><label for="regEmail">Correo</label><input id="regEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
-        <div class="field"><label for="regPassword">Contraseña</label><input id="regPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
-        <button class="btn btn-primary btn-block" id="registerBtn" type="submit">Crear cuenta</button>
-        <div class="form-msg" id="registerMsg"></div>
-      </form>
+  <form id="registerForm" style="display:none">
+  <div class="field"><label for="regName">Nombre completo</label><input id="regName" type="text" required placeholder="Nombre y apellido (para tu certificado)"></div>
+  <div class="field"><label for="regEmail">Correo</label><input id="regEmail" type="email" required autocomplete="email" placeholder="tu@correo.com"></div>
+  <div class="field"><label for="regPassword">Contraseña</label><input id="regPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5;text-align:left"><input type="checkbox" id="regTerms" required style="width:18px;height:18px;flex:none"><span>Acepto los <a href="terminos.html" target="_blank" rel="noopener">términos</a>, la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y el <a href="acuerdo-educativo.html" target="_blank" rel="noopener">acuerdo educativo</a>.</span></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5;text-align:left"><input type="checkbox" id="regPromos" style="width:18px;height:18px;flex:none"><span>Quiero recibir novedades y promociones (opcional).</span></label>
+  <button class="btn btn-primary btn-block" id="registerBtn" type="submit">Crear cuenta</button>
+  <div class="form-msg" id="registerMsg"></div>
+  </form>
 
-      <div class="auth-switch" id="authSwitch">
-        ¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>
-      </div>
-      <div class="role-switch">
-        <span class="role-switch-label">Elige tu espacio</span>
-        <div class="role-buttons two">
-          <a class="role-btn active" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
-          <a class="role-btn" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
-        </div>
-      </div>
-    </div>
+  <form id="resetForm" style="display:none">
+  <p class="muted-sm" style="margin-bottom:14px">Te enviaremos un código de 6 números a tu correo.</p>
+  <div class="field"><label for="resetEmail">Correo</label><input id="resetEmail" type="email" required autocomplete="email"></div>
+  <div id="resetStep2" style="display:none">
+  <div class="field"><label for="resetCode">Código</label><input id="resetCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+  <div class="field"><label for="resetPass">Nueva contraseña</label><input id="resetPass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+  </div>
+  <button class="btn btn-primary btn-block" id="resetBtn" type="submit">Enviar código</button>
+  <div class="form-msg" id="resetMsg"></div>
+  <p style="text-align:center;margin-top:12px"><a href="#" id="resetBack">Volver a iniciar sesión</a></p>
+  </form>
+
+  <div class="auth-switch" id="authSwitch">
+  ¿Aún no tienes cuenta <a href="#" id="toggleRegister">Regístrate aquí</a>
+  </div>
+  <div class="role-switch">
+  <span class="role-switch-label">Elige tu espacio</span>
+  <div class="role-buttons two">
+  <a class="role-btn active" href="student.html"><span class="role-ico">✦</span>Soy estudiante</a>
+  <a class="role-btn" href="admin.html?role=instructor"><span class="role-ico">☾</span>Soy profesora</a>
+  </div>
+  </div>
+  </div>
   </main>
 
   <!-- DASHBOARD -->
   <main class="panel-main dash" id="dash" style="display:none">
-    <div class="panel-head">
+  <div class="panel-head">
+  <div>
+  <p class="eyebrow">Mi espacio</p>
+  <h1>Hola, <span id="studentName">alumna</span> ☾</h1>
+  <p class="muted-sm" id="greetingSub">Bienvenida de nuevo ✦</p>
+  </div>
+  <div class="nav-actions">
+  <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
+  </div>
+  </div>
+
+  <div class="welcome-guide" id="welcomeGuide" style="display:none"></div>
+  <div id="nextUpCard" style="display:none"></div>
+  <div class="stats" id="stats"></div>
+  <div class="badges-row" id="badgesRow"></div>
+
+  <div class="tabs">
+  <button class="tab-btn active" data-tab="clases">Mis masterclasses</button>
+  <button class="tab-btn" data-tab="certificados">Mis certificados</button>
+  <button class="tab-btn" data-tab="pagos">Mis pagos</button>
+  <button class="tab-btn" data-tab="cuenta">Mi cuenta</button>
+  </div>
+
+  <section class="tab-panel active" id="tab-clases">
+  <div class="panel-grid">
+  <div>
+  <h3 style="margin-bottom:14px">Tus masterclasses</h3>
+  <div class="my-courses" id="courseList"><div class="loading">Cargando...</div></div>
+  </div>
+  <div class="card" id="courseDetail">
+  <div class="loading">Selecciona una masterclass para ver sus módulos y clases.</div>
+  </div>
+  </div>
+  <div class="card" style="margin-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
       <div>
-        <p class="eyebrow">Mi espacio</p>
-        <h1>Hola, <span id="studentName">alumna</span> ☾</h1>
-        <p class="muted-sm" id="greetingSub">Bienvenida de nuevo ✦</p>
+        <p class="eyebrow no-line-after">Catálogo</p>
+        <h3 style="margin-top:4px">Otras masterclasses disponibles</h3>
       </div>
-      <div class="nav-actions">
-        <button class="btn btn-outline btn-sm" id="refreshBtn">Actualizar</button>
-      </div>
+      <span class="muted-sm">Selecciona una clase para ver datos de pago y subir tu comprobante aquí mismo.</span>
     </div>
+    <div class="grid-3" id="catalogGrid"><div class="loading">Cargando catálogo...</div></div>
+  </div>
+  </section>
 
-    <div class="welcome-guide" id="welcomeGuide" style="display:none"></div>
-    <div id="nextUpCard" style="display:none"></div>
-    <div class="stats" id="stats"></div>
-    <div class="badges-row" id="badgesRow"></div>
+  <section class="tab-panel" id="tab-certificados">
+  <div id="certList" class="grid-3"><div class="loading">Cargando...</div></div>
+  </section>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="clases">Mis masterclasses</button>
-      <button class="tab-btn" data-tab="certificados">Mis certificados</button>
+  <section class="tab-panel" id="tab-pagos">
+  <div class="card">
+    <h3>Mis pagos e inscripciones</h3>
+    <p class="muted-sm" style="margin:6px 0 16px">Historial de tus masterclasses, métodos de pago y estado de acceso. Si necesitas actualizar tu comprobante, envíalo aquí.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Masterclass</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody id="paymentsTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+      </table>
     </div>
-
-    <section class="tab-panel active" id="tab-clases">
-      <div class="panel-grid">
-        <div>
-          <h3 style="margin-bottom:14px">Tus masterclasses</h3>
-          <div class="my-courses" id="courseList"><div class="loading">Cargando...</div></div>
-        </div>
-        <div class="card" id="courseDetail">
-          <div class="loading">Selecciona una masterclass para ver sus módulos y clases.</div>
-        </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Enviar o actualizar comprobante de pago</h3>
+    <p class="muted-sm" style="margin:6px 0 14px">Indica el método y la referencia o enlace de tu comprobante para que el equipo lo verifique.</p>
+    <form id="paymentProofForm">
+      <div class="form-grid">
+        <div class="field"><label for="proofCourse">Masterclass *</label><select id="proofCourse" required></select></div>
+        <div class="field"><label for="proofMethod">Método</label><select id="proofMethod"><option value="zelle">Zelle</option><option value="cashapp">CashApp</option><option value="venmo">Venmo</option><option value="manual">Otro / manual</option></select></div>
       </div>
-    </section>
+      <div class="field"><label for="proofRef">Referencia o enlace del comprobante *</label><input id="proofRef" required placeholder="Ej. Últimos 4 dígitos, nombre del titular o enlace de Drive"></div>
+      <button class="btn btn-primary" type="submit">Enviar comprobante</button>
+      <div class="form-msg" id="proofMsg"></div>
+    </form>
+  </div>
+  </section>
 
-    <section class="tab-panel" id="tab-certificados">
-      <div id="certList" class="grid-3"><div class="loading">Cargando...</div></div>
-    </section>
+  <section class="tab-panel" id="tab-cuenta">
+  <div class="panel-grid">
+    <div class="card">
+      <h3>Modificar mi nombre</h3>
+      <p class="muted-sm" style="margin:6px 0 14px">Nombre actual: <strong id="currentAccountName">-</strong>. Todo cambio requiere autorización del admin.</p>
+      <form id="nameReqForm">
+        <div class="field"><label for="reqNewName">Nuevo nombre completo *</label><input id="reqNewName" required placeholder="Nombre y apellido para tu certificado"></div>
+        <div class="field"><label for="reqNameReason">Motivo (opcional)</label><input id="reqNameReason" placeholder="Ej. Corrección ortográfica"></div>
+        <button class="btn btn-primary btn-block" type="submit">Solicitar cambio de nombre</button>
+        <div class="form-msg" id="nameReqMsg"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Eliminar mi cuenta</h3>
+      <p class="muted-sm" style="margin:6px 0 14px">Esta acción cerrará tu acceso a las masterclasses. Solo se ejecuta cuando el administrador autoriza la solicitud.</p>
+      <form id="delReqForm">
+        <div class="field"><label for="reqDelReason">Motivo (opcional)</label><textarea id="reqDelReason" placeholder="Cuéntanos por qué deseas eliminar tu cuenta"></textarea></div>
+        <button class="btn btn-danger btn-block" type="submit">Solicitar eliminación de cuenta</button>
+        <div class="form-msg" id="delReqMsg"></div>
+      </form>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Mis solicitudes</h3>
+    <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Tipo</th><th>Detalle</th><th>Fecha</th><th>Estado</th><th>Nota admin</th></tr></thead>
+        <tbody id="myRequestsTable"><tr><td colspan="5" class="empty">Aún no has enviado solicitudes.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  </section>
   </main>
 
-  <a class="help-fab" id="helpFab" href="index.html#contacto" title="¿Necesitas ayuda? Escríbenos" style="display:none">
-    <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda?</span>
+  <a class="help-fab" id="helpFab" href="index.html#contacto" title="¿Necesitas ayuda Escríbenos" style="display:none">
+  <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda</span>
   </a>
+  <!-- Modal de inscripción / pago dentro del panel -->
+  <div class="modal-backdrop" id="payModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle" style="max-width:560px">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow no-line-after">Inscripción y pago</p>
+          <h2 id="payModalTitle" style="margin-top:6px">Masterclass</h2>
+        </div>
+        <button class="modal-close" id="payModalClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="background:var(--surface-alt);margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Datos de pago</strong>
+            <span class="badge pending" id="payModalPrice">$0 USD</span>
+          </div>
+          <div class="payment-box" id="payModalInstructions" style="white-space:pre-line;font-size:13.5px">Cargando datos de pago...</div>
+        </div>
+        <form id="payModalForm">
+          <input type="hidden" id="payModalCourseId">
+          <div class="form-grid">
+            <div class="field"><label for="payModalMethod">Método de pago</label><select id="payModalMethod"><option value="zelle">Zelle</option><option value="cashapp">CashApp</option><option value="venmo">Venmo</option><option value="manual">Otro / manual</option></select></div>
+            <div class="field"><label for="payModalRef">Referencia o enlace *</label><input id="payModalRef" required placeholder="Últimos 4 dígitos, titular o enlace"></div>
+          </div>
+          <button class="btn btn-gold btn-block" type="submit" id="payModalSubmit">Enviar comprobante</button>
+          <div class="form-msg" id="payModalMsg"></div>
+        </form>
+        <div class="card" id="payModalPendingBanner" style="display:none;margin-top:14px;background:#FCF8F2;border:1px solid var(--gold)">
+          <strong>✦ Está en comprobación</strong>
+          <p class="muted-sm" style="margin-top:6px">En menos de 24 horas tendrás acceso a tu clase. Nuestro equipo está verificando tu pago.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
   <script>
@@ -129,6 +251,8 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function showLoader(text) { byId('luneLoaderText').textContent = text; byId('luneLoader').classList.add('show'); }
+    function hideLoader() { byId('luneLoader').classList.remove('show'); }
     function setMsg(id, text, type) { var el = byId(id); el.textContent = text || ''; el.className = 'form-msg ' + (type || ''); }
     async function api(action, payload, tok) {
       if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1) {
@@ -151,11 +275,11 @@
     }
 
     function motivational(avg) {
-      if (avg >= 100) return '¡Lo lograste! Eres una estrella Lune ✦';
-      if (avg >= 70) return '¡Vas increíble! Ya casi terminas ✨';
-      if (avg >= 35) return 'Vas muy bien, sigue brillando ☾';
-      if (avg > 0) return 'Buen comienzo, paso a paso ✦';
-      return 'Tu viaje empieza hoy ☾';
+      if (avg >= 100) return '¡Lo lograste! Eres una estrella Lune ✨';
+      if (avg >= 70) return '¡Vas increíble! Ya casi terminas 💪';
+      if (avg >= 35) return 'Vas muy bien, sigue brillando 🌟';
+      if (avg > 0) return 'Buen comienzo, poco a poco se llega lejos ';
+      return 'Cada clase te acerca a tu certificación ';
     }
     function firstName(name) { return String(name || 'alumna').trim().split(/\s+/)[0] || 'alumna'; }
     function storageKey(name) { return 'lune_' + name + '_' + ((DB.student && DB.student.id) || 'guest'); }
@@ -180,7 +304,7 @@
       function toDay(s) { var p = s.split('-'); return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
       var today = toDay(new Date().toISOString().slice(0, 10));
       var last = toDay(keys[keys.length - 1]);
-      if (today - last > 1) return 0;
+      if (today - last >  1) return 0;
       var count = 0, cur = last;
       while (days[new Date(cur * 86400000).toISOString().slice(0, 10)]) { count++; cur--; }
       return count;
@@ -248,7 +372,7 @@
       var pill = byId('streakPill');
       if (pill) {
         pill.style.display = streak > 0 ? 'inline-flex' : 'none';
-        pill.textContent = '✦ Racha: ' + streak + (streak === 1 ? ' día' : ' días');
+        pill.textContent = '🔥 Racha: ' + streak + (streak === 1 ? ' día' : ' días');
       }
       byId('stats').innerHTML =
         '<div class="stat"><div class="label">Masterclasses</div><div class="value">' + courses.length + '</div><div class="hint">Con acceso activo</div></div>' +
@@ -273,7 +397,7 @@
       }
       byId('courseList').innerHTML = courses.map(function (c) {
         var p = c.progress.percent || 0;
-        var mood = p >= 100 ? 'Completada ✦' : (p > 0 ? 'En progreso' : 'Lista para empezar');
+        var mood = p >= 100 ? 'Completada ✦' : (p >  0 ? 'En progreso' : 'Lista para empezar');
         return '<div class="my-course' + (String(c.id) === selectedCourseId ? ' selected' : '') + '" data-course="' + esc(c.id) + '">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge ' + esc(c.enrollment_status || '') + '">' + esc(c.enrollment_status || 'activo') + '</span><span class="muted-sm">' + esc(mood) + '</span></div>' +
           '<h3>' + esc(c.title) + '</h3>' +
@@ -282,7 +406,12 @@
           '</div>';
       }).join('');
       byId('courseList').querySelectorAll('[data-course]').forEach(function (el) {
-        el.addEventListener('click', function () { selectedCourseId = el.getAttribute('data-course'); activeSession = null; openModules = {}; renderCourseList(); renderCourseDetail(); });
+        el.addEventListener('click', function () {
+          var cid = el.getAttribute('data-course');
+          var cObj = (DB.courses || []).find(function (x) { return String(x.id) === String(cid); });
+          selectedCourseId = cid; activeSession = null; openModules = {}; renderCourseList(); renderCourseDetail();
+          if (cObj && cObj.enrollment_status === 'pending') openPayModal(cObj);
+        });
       });
     }
 
@@ -306,7 +435,7 @@
         '<button class="session-check' + (done ? ' done' : '') + '" data-toggle="' + esc(s.id) + '" title="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '" aria-label="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '">✓</button>' +
         '<div class="session-main"><div class="session-title">' + esc(s.title) + '</div>' +
           (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
-          '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min · ' : '') + '<span class="session-status">' + (done ? 'Vista ✓' : 'Por ver') + '</span></div>' +
+          '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min ' : '') + '<span class="session-status">' + (done ? 'Vista ✓' : 'Por ver') + '</span></div>' +
         '</div>' +
         '<div class="session-actions">' +
           '<button class="btn ' + (done ? 'btn-outline' : 'btn-gold') + ' btn-sm" data-play="' + esc(s.id) + '">' + (done ? 'Repetir clase' : 'Ver clase') + '</button>' +
@@ -322,7 +451,7 @@
         var mid = String(m.id);
         var stats = moduleStats(m);
         var isOpen = Object.prototype.hasOwnProperty.call(openModules, mid) ? !!openModules[mid] : (mid === currentId);
-        var status = stats.total && stats.completed === stats.total ? 'done' : (mid === currentId || stats.completed > 0 ? 'current' : '');
+        var status = stats.total && stats.completed === stats.total ? 'done' : (mid === currentId || stats.completed >  0 ? 'current' : '');
         var statusLabel = status === 'done' ? 'Completado ✦' : (status === 'current' ? 'En curso' : 'Por empezar');
         var stages = (m.stages || []).filter(function (st) { return (st.sessions || []).length; }).map(function (st) {
           return '<div class="stage-block"><div class="stage-head"><h5>' + esc(st.title) + '</h5><span class="muted-sm">' + (st.sessions || []).length + ' sesiones</span></div>' +
@@ -345,9 +474,9 @@
       return '<div class="moon-map-wrap"><div class="moon-map-title">Tu camino lunar por módulos</div><div class="moon-map">' +
         modules.map(function (m, i) {
           var st = moduleStats(m);
-          var cls = st.percent >= 100 ? 'done' : (st.completed > 0 || String(m.id) === currentId ? 'partial current' : '');
-          var orb = st.percent >= 100 ? '☼' : (st.completed > 0 ? '◐' : '☾');
-          return '<button type="button" class="moon-step ' + cls + '" data-moon="' + esc(m.id) + '" title="' + esc(m.title) + ' · ' + st.percent + '%">' +
+          var cls = st.percent >= 100 ? 'done' : (st.completed >  0 || String(m.id) === currentId ? 'partial current' : '');
+          var orb = st.percent >= 100 ? '☼' : (st.completed >  0 ? '◐' : '☾');
+          return '<button type="button" class="moon-step ' + cls + '" data-moon="' + esc(m.id) + '" title="' + esc(m.title) + ' ' + st.percent + '%">' +
             '<span class="moon-orb">' + orb + '</span>' +
             '<span class="moon-label">' + esc(m.title) + '<br>' + st.percent + '%</span></button>';
         }).join('') + '</div></div>';
@@ -356,7 +485,7 @@
     function flatLessons(course) { return (course && course.lessons) || []; }
     function nextLesson(course, currentId) {
       var list = flatLessons(course); var idx = -1;
-      for (var i=0;i<list.length;i++) if (String(list[i].id) === String(currentId)) { idx = i; break; }
+      for (var i=0;i<list.length;i++) { if (String(list[i].id) === String(currentId)) { idx = i; break; } }
       return (idx >= 0 && idx + 1 < list.length) ? list[idx+1] : null;
     }
 
@@ -419,7 +548,7 @@
       var nxt = nextLesson(course, s.id);
       var isLink = s.player_mode === 'link' || s.provider === 'drive_private';
       var player = isLink
-        ? '<div class="card" style="background:var(--surface-alt);text-align:center;padding:30px">' +
+         ? '<div class="card" style="background:var(--surface-alt);text-align:center;padding:30px">' +
             '<p class="muted">Este video está restringido a tu cuenta de Google.</p>' +
             '<a class="btn btn-primary" id="openDriveVideo" style="margin-top:14px" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Abrir clase en Drive</a>' +
             '<p class="muted-sm" style="margin-top:12px">Cuando termines de verlo, vuelve aquí y pulsa “Marcar como completada”.</p>' +
@@ -455,8 +584,7 @@
           '<p class="muted-sm" style="margin-top:10px">Completa todas las sesiones para recibir tu certificado ✦</p></div>';
       }
       var remaining = Math.max(0, Number(course.progress.total||0) - Number(course.progress.completed||0));
-      var progressMsg = course.progress.percent >= 100
-        ? '¡Masterclass completada! Tu certificado te espera ✦'
+      var progressMsg = course.progress.percent >= 100 ? '¡Masterclass completada! Tu certificado te espera ✦'
         : (remaining === 1 ? 'Te falta solo 1 sesión para completar esta masterclass ✦' : 'Te faltan ' + remaining + ' sesiones. Tú puedes ☾');
       byId('courseDetail').innerHTML =
         '<p class="eyebrow no-line-after">' + esc(course.category || 'Masterclass') + '</p>' +
@@ -577,7 +705,7 @@
           '<p class="eyebrow no-line-after">Certificado de finalización</p>' +
           '<div class="diploma-name">' + esc((DB.student && DB.student.name) || 'Alumna Lune') + '</div>' +
           '<div class="diploma-course">' + esc(c.title) + '</div>' +
-          '<p>Emitido por ' + esc(cert.issued_by_name) + ' · ' + esc(cert.issued_at) + '</p>' +
+          '<p>Emitido por ' + esc(cert.issued_by_name) + ' ' + esc(cert.issued_at) + '</p>' +
           '<p class="code-box" style="margin-bottom:16px">' + esc(cert.code) + '</p>' +
           '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Ver e imprimir certificado</a></div>';
       }).join('');
@@ -637,6 +765,44 @@
       });
     }
 
+    function renderPayments() {
+      var list = DB.payments || [];
+      byId('paymentsTable').innerHTML = list.length ? list.map(function (p) {
+        return '<tr><td><strong>' + esc(p.course_title) + '</strong></td>' +
+          '<td>$' + Number(p.price_usd || 0) + '</td>' +
+          '<td>' + esc(p.payment_method || '-') + '</td>' +
+          '<td>' + esc(p.payment_ref || '-') + '</td>' +
+          '<td class="nowrap">' + esc(String(p.enrolled_at || '').slice(0, 10) || '-') + '</td>' +
+          '<td><span class="badge ' + esc(p.status) + '">' + esc(p.status) + '</span></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no tienes pagos registrados.</td></tr>';
+      var sel = byId('proofCourse');
+      if (sel) {
+        var avail = DB.available_courses || [];
+        var mapById = {};
+        list.forEach(function (p) { mapById[String(p.course_id)] = p.status; });
+        var opts = avail.length ? avail.map(function (c) {
+          var st = mapById[String(c.id)];
+          return '<option value="' + esc(c.id) + '">' + esc(c.title) + (c.price_usd ? ' ($' + c.price_usd + ')' : '') + (st ? ' · ' + st : '') + '</option>';
+        }) : list.map(function (p) {
+          return '<option value="' + esc(p.course_id) + '">' + esc(p.course_title) + ' (' + esc(p.status) + ')</option>';
+        });
+        sel.innerHTML = opts.length ? opts.join('') : '<option value="">No hay masterclasses disponibles</option>';
+      }
+    }
+
+    function renderAccount() {
+      if (byId('currentAccountName')) byId('currentAccountName').textContent = (DB.student && DB.student.name) || '-';
+      var reqs = DB.requests || [];
+      byId('myRequestsTable').innerHTML = reqs.length ? reqs.map(function (r) {
+        var tipo = r.type === 'name_change' ? 'Cambio de nombre' : 'Eliminar cuenta';
+        var det = r.type === 'name_change' ? ('Nuevo: ' + (r.requested_value || '-')) : (r.reason || 'Sin motivo');
+        return '<tr><td>' + esc(tipo) + '</td><td>' + esc(det) + '</td>' +
+          '<td class="nowrap">' + esc(String(r.created_at || '').slice(0, 10)) + '</td>' +
+          '<td><span class="badge ' + esc(r.status) + '">' + esc(r.status) + '</span></td>' +
+          '<td>' + esc(r.admin_note || '-') + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Aún no has enviado solicitudes.</td></tr>';
+    }
+
     function renderAll() {
       renderStats();
       renderWelcomeGuide();
@@ -644,6 +810,9 @@
       renderCourseList();
       renderCourseDetail();
       renderCertificates();
+      renderPayments();
+      renderCatalog();
+      renderAccount();
     }
 
     async function loadDashboard() {
@@ -655,6 +824,8 @@
         sessionStorage.removeItem(TOKEN_KEY); token = '';
         showAuth();
         setMsg('loginMsg', err.message || 'No se pudo cargar tu panel. Revisa API_URL.', 'error');
+      } finally {
+        hideLoader();
       }
     }
 
@@ -685,6 +856,58 @@
       } catch (err) {}
     });
 
+
+    function openPayModal(course) {
+      if (!course) return;
+      byId('payModalCourseId').value = course.id;
+      byId('payModalTitle').textContent = course.title || 'Masterclass';
+      var price = Number(course.price_usd || 0);
+      byId('payModalPrice').textContent = price > 0 ? ('$' + price + ' ' + (CONFIG.currency || 'USD')) : 'Consultar';
+      byId('payModalInstructions').textContent = CONFIG.payment_instructions || 'Zelle / CashApp / Venmo — solicita los datos al equipo.';
+      byId('payModalRef').value = '';
+      setMsg('payModalMsg', '', '');
+      var existing = (DB.payments || []).find(function (p) { return String(p.course_id) === String(course.id); });
+      byId('payModalPendingBanner').style.display = (existing && existing.status === 'pending') ? 'block' : 'none';
+      byId('payModalBackdrop').classList.add('show');
+      document.body.classList.add('modal-open');
+    }
+    function closePayModal() {
+      byId('payModalBackdrop').classList.remove('show');
+      document.body.classList.remove('modal-open');
+    }
+    function renderCatalog() {
+      var grid = byId('catalogGrid');
+      if (!grid) return;
+      var avail = DB.available_courses || [];
+      if (!avail.length) {
+        grid.innerHTML = '<p class="muted-sm">No hay masterclasses adicionales publicadas por ahora.</p>';
+        return;
+      }
+      var enMap = {};
+      (DB.courses || []).forEach(function (c) { enMap[String(c.id)] = c.enrollment_status || 'active'; });
+      grid.innerHTML = avail.map(function (c) {
+        var st = enMap[String(c.id)];
+        var price = Number(c.price_usd || 0);
+        var btnLabel = st === 'active' ? 'Ver en mis clases' : (st === 'pending' ? 'En comprobación · Ver/subir' : 'Inscribirme y pagar');
+        return '<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">' +
+          '<div><span class="badge ' + esc(st || 'active') + '">' + esc(st === 'active' ? 'Activa' : (st === 'pending' ? 'En comprobación' : 'Disponible')) + '</span>' +
+          '<h4 style="margin-top:10px">' + esc(c.title) + '</h4>' +
+          (c.subtitle ? '<p class="muted-sm" style="margin-top:4px">' + esc(c.subtitle) + '</p>' : '') +
+          '<p style="margin-top:10px;font-weight:600">' + (price > 0 ? ('$' + price + ' ' + esc(CONFIG.currency || 'USD')) : 'Consultar') + '</p></div>' +
+          '<button type="button" class="btn ' + (st === 'active' ? 'btn-outline' : 'btn-gold') + ' btn-sm btn-block" data-pay-course="' + esc(c.id) + '">' + esc(btnLabel) + '</button>' +
+        '</div>';
+      }).join('');
+      grid.querySelectorAll('[data-pay-course]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cid = b.getAttribute('data-pay-course');
+          var myC = (DB.courses || []).find(function (x) { return String(x.id) === String(cid) && x.enrollment_status === 'active'; });
+          if (myC) { selectedCourseId = String(myC.id); switchTab('clases'); renderCourseList(); renderCourseDetail(); return; }
+          var av = avail.find(function (x) { return String(x.id) === String(cid); });
+          openPayModal(av);
+        });
+      });
+    }
+
     function init() {
       document.querySelectorAll('.tab-btn').forEach(function (b) {
         b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
@@ -696,25 +919,44 @@
         byId('registerForm').style.display = reg ? 'block' : 'none';
         byId('loginForm').style.display = reg ? 'none' : 'block';
         byId('authTitle').textContent = reg ? 'Crear cuenta de alumna' : 'Iniciar sesión';
-        byId('authSwitch').innerHTML = reg
-          ? '¿Ya tienes cuenta? <a href="#" id="toggleRegister">Inicia sesión aquí</a>'
-          : '¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>';
+        byId('authSwitch').innerHTML = reg ? '¿Ya tienes cuenta <a href="#" id="toggleRegister">Inicia sesión aquí</a>'
+          : '¿Aún no tienes cuenta <a href="#" id="toggleRegister">Regístrate aquí</a>';
+      });
+
+      var sent = false;
+      function showReset(on) {
+        byId('resetForm').style.display = on ? 'block' : 'none';
+        byId('loginForm').style.display = on ? 'none' : 'block';
+        byId('authSwitch').style.display = on ? 'none' : '';
+        byId('authTitle').textContent = on ? 'Recuperar contraseña' : 'Iniciar sesión';
+        sent = false; byId('resetStep2').style.display = 'none'; byId('resetBtn').textContent = 'Enviar código'; setMsg('resetMsg', '', '');
+      }
+      byId('forgotLink').addEventListener('click', function (e) { e.preventDefault(); byId('resetEmail').value = byId('loginEmail').value; showReset(true); });
+      byId('resetBack').addEventListener('click', function (e) { e.preventDefault(); showReset(false); });
+      byId('resetForm').addEventListener('submit', function (e) {
+        e.preventDefault(); byId('resetBtn').disabled = true; setMsg('resetMsg', 'Un momento...', '');
+        var data = { email: byId('resetEmail').value, code: byId('resetCode').value, password: byId('resetPass').value };
+        api(sent ? 'resetPassword' : 'requestPasswordReset', data).then(function () {
+          if (sent) { showReset(false); byId('loginEmail').value = data.email; byId('loginPassword').value = ''; setMsg('loginMsg', 'Contraseña cambiada. Ya puedes entrar.', 'success'); }
+          else { sent = true; byId('resetStep2').style.display = 'block'; byId('resetBtn').textContent = 'Cambiar contraseña'; setMsg('resetMsg', 'Si el correo está registrado, te llegará un código.', 'success'); }
+        }).catch(function (err) { setMsg('resetMsg', err.message, 'error'); })
+          .then(function () { byId('resetBtn').disabled = false; });
       });
 
       byId('loginForm').addEventListener('submit', function (e) {
-        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', 'Verificando...', '');
+        e.preventDefault(); byId('loginBtn').disabled = true; setMsg('loginMsg', '', ''); showLoader('Entrando a tu espacio...');
         api('loginStudent', { email: byId('loginEmail').value, password: byId('loginPassword').value })
           .then(function (res) {
             byId('loginBtn').disabled = false;
             token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
             loadDashboard();
           })
-          .catch(function (err) { byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
+          .catch(function (err) { hideLoader(); byId('loginBtn').disabled = false; setMsg('loginMsg', err.message || 'Credenciales incorrectas.', 'error'); });
       });
 
       byId('registerForm').addEventListener('submit', function (e) {
-        e.preventDefault(); byId('registerBtn').disabled = true; setMsg('registerMsg', 'Creando cuenta...', '');
-        api('registerStudent', { name: byId('regName').value, email: byId('regEmail').value, password: byId('regPassword').value })
+        e.preventDefault(); byId('registerBtn').disabled = true; setMsg('registerMsg', '', ''); showLoader('Creando tu cuenta...');
+        api('registerStudent', { name: byId('regName').value, email: byId('regEmail').value, password: byId('regPassword').value, accept_terms: byId('regTerms').checked, accept_promos: byId('regPromos').checked })
           .then(function () {
             return api('loginStudent', { email: byId('regEmail').value, password: byId('regPassword').value });
           })
@@ -724,11 +966,46 @@
             setMsg('registerMsg', '', '');
             loadDashboard();
           })
-          .catch(function (err) { byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
+          .catch(function (err) { hideLoader(); byId('registerBtn').disabled = false; setMsg('registerMsg', err.message || 'No se pudo crear la cuenta.', 'error'); });
       });
 
       byId('logoutBtn').addEventListener('click', function () { var oldToken = token; token = ''; sessionStorage.removeItem(TOKEN_KEY); api('logoutUser', {}, oldToken).catch(function () {}).finally(function () { DB = { student: null, courses: [] }; showAuth(); }); });
       byId('refreshBtn').addEventListener('click', loadDashboard);
+
+      var ppf = byId('paymentProofForm');
+      if (ppf) ppf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setMsg('proofMsg', 'Enviando comprobante...', '');
+        var selCourse = byId('proofCourse').value;
+        var matchEn = (DB.payments || []).find(function (p) { return String(p.course_id) === String(selCourse); });
+        api('studentSubmitPaymentProof', {
+          course_id: selCourse,
+          enrollment_id: matchEn ? matchEn.id : '',
+          payment_method: byId('proofMethod').value,
+          payment_ref: byId('proofRef').value
+        }, token)
+          .then(function () { ppf.reset(); setMsg('proofMsg', 'Está en comprobación: en menos de 24 horas tendrás acceso a tu clase.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('proofMsg', err.message || err, 'error'); });
+      });
+
+      var nrf = byId('nameReqForm');
+      if (nrf) nrf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setMsg('nameReqMsg', 'Enviando solicitud...', '');
+        api('requestNameChange', { new_name: byId('reqNewName').value, reason: byId('reqNameReason').value }, token)
+          .then(function () { nrf.reset(); setMsg('nameReqMsg', 'Solicitud enviada. Espera la autorización del admin.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('nameReqMsg', err.message || err, 'error'); });
+      });
+
+      var drf = byId('delReqForm');
+      if (drf) drf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!confirm('¿Seguro que deseas solicitar la eliminación de tu cuenta?')) return;
+        setMsg('delReqMsg', 'Enviando solicitud...', '');
+        api('requestAccountDeletion', { reason: byId('reqDelReason').value }, token)
+          .then(function () { drf.reset(); setMsg('delReqMsg', 'Solicitud enviada. Espera la autorización del admin.', 'success'); return loadDashboard(); })
+          .catch(function (err) { setMsg('delReqMsg', err.message || err, 'error'); });
+      });
 
       var tt = byId('themeToggle');
       function syncThemeIcon() { if (tt) tt.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? '☼' : '☾'; }
@@ -770,7 +1047,24 @@
         }
       }).catch(function () {});
 
-      if (token) loadDashboard(); else showAuth();
+      var pmc = byId('payModalClose'), pmb = byId('payModalBackdrop'), pmf = byId('payModalForm');
+      if (pmc) pmc.addEventListener('click', closePayModal);
+      if (pmb) pmb.addEventListener('click', function (e) { if (e.target === pmb) closePayModal(); });
+      if (pmf) pmf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setMsg('payModalMsg', 'Enviando comprobante...', '');
+        api('studentSubmitPaymentProof', {
+          course_id: byId('payModalCourseId').value,
+          payment_method: byId('payModalMethod').value,
+          payment_ref: byId('payModalRef').value
+        }, token).then(function () {
+          byId('payModalPendingBanner').style.display = 'block';
+          setMsg('payModalMsg', 'Está en comprobación: en menos de 24 horas tendrás acceso a tu clase.', 'success');
+          return loadDashboard();
+        }).catch(function (err) { setMsg('payModalMsg', err.message || err, 'error'); });
+      });
+
+      if (token) { showLoader('Cargando tu espacio...'); loadDashboard(); } else showAuth();
     }
     init();
   </script>

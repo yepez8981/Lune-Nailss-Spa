@@ -1,283 +1,425 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lune Nailss Spa | Masterclasses de Manicure &amp; Pedicure</title>
+  <title>Lune Nailss Spa | Masterclasses de Manicure & Pedicure</title>
   <meta name="description" content="Masterclasses profesionales de manicure y pedicure. Módulos, etapas y sesiones paso a paso con certificado de finalización.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
+  <!-- CONFIGURACIÓN: URL -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbyI9WyzFxhUHQHkkYgPHUF5VgETGfsTBH4hhmdOjPaYtyGRI_kyal_J-BiODdNhI5BC/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzIdnOwTJGuXDFN9pNbj9JbZpCBFaPhTyzJlsCM1lPyu6OxzRIfPUR_9CZ6cIXa4cfb/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
   <header class="topbar" id="topbar">
-    <div class="container nav">
-      <a class="brand" href="#inicio" aria-label="Lune Nailss Spa · Inicio">
-        <span class="brand-mark" aria-hidden="true">☾</span>
-        <span class="brand-name">Lune <span>Nailss Spa</span></span>
-      </a>
+  <div class="container nav">
+  <a class="brand" href="#inicio" aria-label="Lune Nailss Spa · Inicio">
+  <span class="brand-mark" aria-hidden="true">☾</span>
+  <span class="brand-name">Lune <span>Nailss Spa</span></span>
+  </a>
 
-      <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
-        <a href="#masterclasses" class="active">Masterclasses</a>
-        <a href="#beneficios">Beneficios</a>
-        <a href="#metodo">Método</a>
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#certificados">Certificados</a>
-        <a href="#contacto">Contacto</a>
-      </nav>
+  <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+  <a href="#masterclasses" class="active">Masterclasses</a>
+  <a href="#beneficios">Beneficios</a>
+  <a href="#metodo">Método</a>
+  <a href="#como-funciona">Cómo funciona</a>
+  <a href="#certificados">Certificados</a>
+  <a href="#contacto">Contacto</a>
+  
+  </nav>
 
-      <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
-        <div class="login-menu-wrap">
-          <button class="btn btn-primary btn-sm" id="loginMenuBtn" aria-haspopup="true" aria-expanded="false">Iniciar sesión <span class="caret">▾</span></button>
-          <div class="login-menu" id="loginMenu" role="menu">
-            <div class="login-menu-head">Elige tu espacio</div>
-            <a class="login-menu-item" href="student.html" role="menuitem">
-              <span class="role-ico">✦</span>
-              <span><b>Soy estudiante</b><small>Mis clases, progreso y certificados</small></span>
-            </a>
-            <a class="login-menu-item" href="admin.html?role=instructor" role="menuitem">
-              <span class="role-ico">☾</span>
-              <span><b>Soy profesora</b><small>Panel de gestión</small></span>
-            </a>
-            <div class="login-menu-foot">Acceso con tu cuenta registrada</div>
-          </div>
-        </div>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-      </div>
-    </div>
+  <div class="nav-actions">
+  <button class="theme-toggle" id="themeToggle" title="Modo noche / día" aria-label="Cambiar modo noche">☾</button>
+  <div class="login-menu-wrap">
+  <button class="btn btn-primary btn-sm" id="loginMenuBtn" aria-haspopup="true" aria-expanded="false">Iniciar sesión <span class="caret">▾</span></button>
+  <div class="login-menu" id="loginMenu" role="menu">
+  <div class="login-menu-head">Elige tu espacio</div>
+  <a class="login-menu-item" href="student.html" role="menuitem">
+  <span class="role-ico">✦</span>
+  <span><b>Soy estudiante</b><small>Mis clases, progreso y certificados</small></span>
+  </a>
+  <a class="login-menu-item" href="admin.html?role=instructor" role="menuitem">
+  <span class="role-ico">☾</span>
+  <span><b>Soy profesora</b><small>Panel de gestión</small></span>
+  </a>
+  <div class="login-menu-foot">Acceso con tu cuenta registrada</div>
+  </div>
+  </div>
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div>
+  </div>
   </header>
 
   <!-- HERO EDITORIAL -->
   <section class="lune-hero" id="inicio">
-    <div class="container lune-hero-grid">
-      <div class="lune-hero-copy">
-        <p class="lune-kicker hero-enter" style="--d:.05s">Academia digital · Manicure &amp; Pedicure</p>
-        <h1 class="lune-display hero-enter" style="--d:.14s">Manos que<br><em>se notan</em><span class="lune-dot">.</span></h1>
-        <p class="lune-lead hero-enter" style="--d:.24s">Formación profesional paso a paso, de la preparación al acabado. Aprende a tu ritmo, guarda tus notas de cada clase y obtén un certificado que acredita tu técnica.</p>
-        <div class="lune-hero-actions hero-enter" style="--d:.33s">
-          <a class="btn btn-primary" href="#masterclasses">Explorar masterclasses <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="#como-funciona">Cómo funciona</a>
-        </div>
-        <ul class="lune-hero-points hero-enter" style="--d:.42s">
-          <li><span aria-hidden="true">✦</span> 100% online, a tu ritmo</li>
-          <li><span aria-hidden="true">✦</span> Módulos, etapas y sesiones</li>
-          <li><span aria-hidden="true">✦</span> Certificado de finalización</li>
-        </ul>
-      </div>
+  <div class="container lune-hero-grid">
+  <div class="lune-hero-copy">
+  <p class="lune-kicker hero-enter" style="--d:.05s">Academia digital · Manicure &amp; Pedicure</p>
+  <h1 class="lune-display hero-enter" style="--d:.14s">Manos que<br><em>se notan</em><span class="lune-dot">.</span></h1>
+  <p class="lune-lead hero-enter" style="--d:.24s">Formación profesional paso a paso, de la preparación al acabado. Aprende a tu ritmo, guarda tus notas de cada clase y obtén un certificado que acredita tu técnica.</p>
+  <div class="lune-hero-actions hero-enter" style="--d:.33s">
+  <a class="btn btn-primary" href="#masterclasses">Explorar masterclasses <span aria-hidden="true">→</span></a>
+  <a class="btn btn-outline" href="#como-funciona">Cómo funciona</a>
+  </div>
+  <ul class="lune-hero-points hero-enter" style="--d:.42s">
+  <li><span aria-hidden="true">✦</span> 100% online, a tu ritmo</li>
+  <li><span aria-hidden="true">✦</span> Módulos, etapas y sesiones</li>
+  <li><span aria-hidden="true">✦</span> Certificado de finalización</li>
+  </ul>
+  </div>
 
-      <div class="lune-hero-visual hero-enter" style="--d:.2s">
-        <div class="lune-hero-frame">
-          <img src="assets/hero-manicure.jpg" alt="Manicure nude y champagne de acabado profesional" fetchpriority="high" decoding="async">
-          <div class="lune-hero-caption">
-            <span class="lune-caption-mark" aria-hidden="true">☾</span>
-            <span>Técnica · Estética · Certificación</span>
-          </div>
-        </div>
-        <div class="lune-float lune-float-top" aria-label="Formación online">
-          <span class="lune-float-ico" aria-hidden="true">◷</span>
-          <span><b>Formación online</b><small>Clases grabadas paso a paso</small></span>
-        </div>
-        <div class="lune-float lune-float-bottom" aria-label="Certificación">
-          <span class="lune-float-ico" aria-hidden="true">✦</span>
-          <span><b>Certificación</b><small>Código único verificable</small></span>
-        </div>
-        <div class="lune-hero-side" aria-hidden="true">LUNE NAILSS SPA</div>
-      </div>
-    </div>
+  <div class="lune-hero-visual hero-enter" style="--d:.2s">
+  <div class="lune-hero-frame">
+  <img src="assets/hero-manicure.jpg" alt="Manicure nude y champagne de acabado profesional" fetchpriority="high" decoding="async">
+  <div class="lune-hero-caption">
+  <span class="lune-caption-mark" aria-hidden="true">☾</span>
+  <span>Técnica · Estética · Certificación</span>
+  </div>
+  </div>
+  <div class="lune-float lune-float-top" aria-label="Formación online">
+  <span class="lune-float-ico" aria-hidden="true">◷</span>
+  <span><b>Formación online</b><small>Clases grabadas paso a paso</small></span>
+  </div>
+  <div class="lune-float lune-float-bottom" aria-label="Certificación">
+  <span class="lune-float-ico" aria-hidden="true">✦</span>
+  <span><b>Certificación</b><small>Código único verificable</small></span>
+  </div>
+  <div class="lune-hero-side" aria-hidden="true">LUNE NAILSS SPA</div>
+  </div>
+  </div>
   </section>
 
   <!-- BANDA DE TÉCNICAS -->
   <div class="lune-strip" aria-hidden="true">
-    <div class="lune-strip-track">
-      <span>MANICURE CLÁSICA</span><i>✦</i><span>PEDICURE SPA</span><i>✦</i><span>ESMALTADO</span><i>✦</i><span>NAIL ART</span><i>✦</i><span>CERTIFICACIÓN</span><i>✦</i>
-      <span>MANICURE CLÁSICA</span><i>✦</i><span>PEDICURE SPA</span><i>✦</i><span>ESMALTADO</span><i>✦</i><span>NAIL ART</span><i>✦</i><span>CERTIFICACIÓN</span><i>✦</i>
-    </div>
+  <div class="lune-strip-track">
+  <span>MANICURE CLÁSICA</span><i>✦</i><span>PEDICURE SPA</span><i>✦</i><span>ESMALTADO</span><i>✦</i><span>NAIL ART</span><i>✦</i><span>CERTIFICACIÓN</span><i>✦</i>
+  <span>MANICURE CLÁSICA</span><i>✦</i><span>PEDICURE SPA</span><i>✦</i><span>ESMALTADO</span><i>✦</i><span>NAIL ART</span><i>✦</i><span>CERTIFICACIÓN</span><i>✦</i>
+  </div>
   </div>
 
   <!-- MASTERCLASSES -->
   <section class="lune-section" id="masterclasses">
-    <div class="container">
-      <div class="lune-sec-head reveal">
-        <div>
-          <p class="lune-kicker">01 — El programa</p>
-          <h2 class="lune-h2">Masterclasses</h2>
-        </div>
-        <p class="lune-sec-note">Cada masterclass se organiza en módulos, etapas y sesiones. Explora el programa y confirm tu inscripción antes de comenzar.</p>
-      </div>
-      <div class="lune-cards" id="coursesGrid">
-        <div class="loading">Cargando masterclasses...</div>
-      </div>
-    </div>
+  <div class="container">
+  <div class="lune-sec-head reveal">
+  <div>
+  <p class="lune-kicker">01 — El programa</p>
+  <h2 class="lune-h2">Masterclasses</h2>
+  </div>
+  <p class="lune-sec-note">Cada masterclass se organiza en módulos, etapas y sesiones. Explora el programa y confirma tu inscripción antes de comenzar.</p>
+  </div>
+  <div class="lune-cards" id="coursesGrid">
+  <div class="loading">Cargando masterclasses...</div>
+  </div>
+  </div>
   </section>
 
   <!-- BENEFICIOS -->
   <section class="lune-benefits" id="beneficios">
-    <div class="container lune-benefits-grid">
-      <div class="lune-benefits-photo reveal">
-        <img src="assets/atelier.jpg" alt="Estación de trabajo de manicure con herramientas y acabados nude" loading="lazy" decoding="async">
-        <div class="lune-benefits-stamp"><span>☾</span><small>Estudio Lune</small></div>
-      </div>
-      <div class="lune-benefits-copy">
-        <p class="lune-kicker reveal">02 — Por qué Lune</p>
-        <h2 class="lune-h2 reveal">Diseñada para aprender de verdad</h2>
-        <p class="lune-sec-note reveal" style="margin:16px 0 28px">Una experiencia pensada para ordenar tu práctica, no para acumular videos sueltos.</p>
-        <div class="lune-benefit-list">
-          <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">☾</span><div><h3>Ruta lunar por módulos</h3><p>Avanzas de etapa en etapa y ves de un vistazo cuánto has recorrido.</p></div></div>
-          <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">◷</span><div><h3>A tu propio ritmo</h3><p>Repite cada sesión las veces que necesites, desde cualquier dispositivo.</p></div></div>
-          <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">✦</span><div><h3>Notas y checklist por clase</h3><p>Guarda tus apuntes y materiales en tu navegador mientras practicas.</p></div></div>
-          <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">✧</span><div><h3>Certificación verificable</h3><p>Al completar la masterclass recibes un certificado con código único.</p></div></div>
-        </div>
-      </div>
-    </div>
+  <div class="container lune-benefits-grid">
+  <div class="lune-benefits-photo reveal">
+  <img src="assets/atelier.jpg" alt="Estación de trabajo de manicure con herramientas y acabados nude" loading="lazy" decoding="async">
+  <div class="lune-benefits-stamp"><span>☾</span><small>Estudio Lune</small></div>
+  </div>
+  <div class="lune-benefits-copy">
+  <p class="lune-kicker reveal">02 — Por qué Lune</p>
+  <h2 class="lune-h2 reveal">Diseñada para aprender de verdad</h2>
+  <p class="lune-sec-note reveal" style="margin:16px 0 28px">Una experiencia pensada para ordenar tu práctica, no para acumular videos sueltos.</p>
+  <div class="lune-benefit-list">
+  <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">☾</span><div><h3>Ruta lunar por módulos</h3><p>Avanzas de etapa en etapa y ves de un vistazo cuánto has recorrido.</p></div></div>
+  <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">◷</span><div><h3>A tu propio ritmo</h3><p>Repite cada sesión las veces que necesites, desde cualquier dispositivo.</p></div></div>
+  <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">✦</span><div><h3>Notas y checklist por clase</h3><p>Guarda tus apuntes y materiales en tu navegador mientras practicas.</p></div></div>
+  <div class="lune-benefit reveal"><span class="lune-benefit-ico" aria-hidden="true">✧</span><div><h3>Certificación verificable</h3><p>Al completar la masterclass recibes un certificado con código único.</p></div></div>
+  </div>
+  </div>
+  </div>
   </section>
 
   <!-- MÉTODO -->
   <section class="lune-method" id="metodo">
-    <div class="container lune-method-grid">
-      <div class="lune-method-intro reveal">
-        <p class="lune-kicker light">03 — El método Lune</p>
-        <h2 class="lune-display light">Paso a paso,<br><em>sin atajos</em></h2>
-        <p class="lune-method-lead">No se trata de ver videos rápidos. Se trata de dominar cada gesto con calma, repetirlo cuando haga falta y sentir la diferencia en tus manos.</p>
-      </div>
-      <div class="lune-method-list">
-        <div class="lune-method-row reveal"><span class="lune-m-num">01</span><div><h3>Preparación</h3><p>Mesa, herramientas, higiene y cuidado previo: la base de un resultado limpio.</p></div></div>
-        <div class="lune-method-row reveal"><span class="lune-m-num">02</span><div><h3>Técnica</h3><p>Sesiones concretas por etapa, con notas y checklist para practicar sin improvisar.</p></div></div>
-        <div class="lune-method-row reveal"><span class="lune-m-num">03</span><div><h3>Acabado</h3><p>Detalles, duración y presentación profesional, hasta tu certificado de finalización.</p></div></div>
-      </div>
-    </div>
+  <div class="container lune-method-grid">
+  <div class="lune-method-intro reveal">
+  <p class="lune-kicker light">03 — El método Lune</p>
+  <h2 class="lune-display light">Paso a paso,<br><em>sin atajos</em></h2>
+  <p class="lune-method-lead">No se trata de ver videos rápidos. Se trata de dominar cada gesto con calma, repetirlo cuando haga falta y sentir la diferencia en tus manos.</p>
+  </div>
+  <div class="lune-method-list">
+  <div class="lune-method-row reveal"><span class="lune-m-num">01</span><div><h3>Preparación</h3><p>Mesa, herramientas, higiene y cuidado previo: la base de un resultado limpio.</p></div></div>
+  <div class="lune-method-row reveal"><span class="lune-m-num">02</span><div><h3>Técnica</h3><p>Sesiones concretas por etapa, con notas y checklist para practicar sin improvisar.</p></div></div>
+  <div class="lune-method-row reveal"><span class="lune-m-num">03</span><div><h3>Acabado</h3><p>Detalles, duración y presentación profesional, hasta tu certificado de finalización.</p></div></div>
+  </div>
+  </div>
   </section>
 
   <!-- PRESENTACIÓN DE LA ACADEMIA / INSTRUCTORA -->
   <section class="lune-instructor" id="instructora">
-    <div class="container lune-instructor-grid">
-      <div class="lune-instructor-copy reveal">
-        <p class="lune-kicker">04 — Quien te acompaña</p>
-        <h2 class="lune-h2">Formación impartida por <em id="instructorBrand">Lune Nailss Spa</em></h2>
-        <p>En <span id="instructorBrandInline">Lune Nailss Spa</span> enseñamos el oficio con el mismo cuidado que dedicamos a cada servicio: procesos claros, estándares de higiene y acabados que se sostienen en el tiempo.</p>
-        <p>Cada masterclass está estructurada por nuestro equipo docente para que puedas seguirla con orden, practicar a tu ritmo y consultar tus apuntes cuando vuelvas a la mesa de trabajo.</p>
-        <a class="lune-text-link" id="instructorWa" href="#contacto">Conversar sobre tu formación <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="lune-instructor-visual reveal">
-        <img src="assets/manicure-clasica.jpg" alt="Cuidado profesional de cutículas y acabado de manicure clásica" loading="lazy" decoding="async">
-        <div class="lune-instructor-quote"><span aria-hidden="true">“</span>La elegancia se construye en los detalles que no se ven a simple vista.<span aria-hidden="true">”</span></div>
-      </div>
-    </div>
+  <div class="container lune-instructor-grid">
+  <div class="lune-instructor-copy reveal">
+  <p class="lune-kicker">04 — Quien te acompaña</p>
+  <h2 class="lune-h2">Formación impartida por <em id="instructorBrand">Lune Nailss Spa</em></h2>
+  <p>En <span id="instructorBrandInline">Lune Nailss Spa</span> enseñamos el oficio con el mismo cuidado que dedicamos a cada servicio: procesos claros, estándares de higiene y acabados que se sostienen en el tiempo.</p>
+  <p>Cada masterclass está estructurada por nuestro equipo docente para que puedas seguirla con orden, practicar a tu ritmo y consultar tus apuntes cuando vuelvas a la mesa de trabajo.</p>
+  <a class="lune-text-link" id="instructorWa" href="#contacto">Conversar sobre tu formación <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="lune-instructor-visual reveal">
+  <img src="assets/manicure-clasica.jpg" alt="Cuidado profesional de cutículas y acabado de manicure clásica" loading="lazy" decoding="async">
+  <div class="lune-instructor-quote"><span aria-hidden="true">“</span>La elegancia se construye en los detalles que no se ven a simple vista.<span aria-hidden="true">”</span></div>
+  </div>
+  </div>
   </section>
 
   <!-- CÓMO FUNCIONA -->
   <section class="lune-section lune-how" id="como-funciona">
-    <div class="container">
-      <div class="lune-sec-head reveal">
-        <div>
-          <p class="lune-kicker">05 — Inscripción</p>
-          <h2 class="lune-h2">Tres pasos, sin complicaciones</h2>
-        </div>
-        <p class="lune-sec-note">Los pagos se confirman de forma manual. En cuanto recibimos tu comprobante, activamos tu acceso al panel de alumna.</p>
-      </div>
-      <div class="lune-steps">
-        <div class="lune-step reveal"><span>01</span><h3>Elige tu masterclass</h3><p>Abre el programa y revisa módulos, etapas y sesiones incluidas.</p></div>
-        <div class="lune-step reveal"><span>02</span><h3>Envía tu comprobante</h3><p>Paga por Zelle, CashApp o Venmo y escríbenos por WhatsApp.</p></div>
-        <div class="lune-step reveal"><span>03</span><h3>Entra a tus clases</h3><p>Activamos tu inscripción y avanzas sesión a sesión hasta tu certificado.</p></div>
-      </div>
-    </div>
+  <div class="container">
+  <div class="lune-sec-head reveal">
+  <div>
+  <p class="lune-kicker">05 — Inscripción</p>
+  <h2 class="lune-h2">Tres pasos, sin complicaciones</h2>
+  </div>
+  <p class="lune-sec-note"></p>
+  </div>
+  <div class="lune-steps">
+  <div class="lune-step reveal"><span>01</span><h3>Elige tu masterclass</h3><p>Abre el programa y revisa módulos, etapas y sesiones incluidas.</p></div>
+  <div class="lune-step reveal"><span>02</span><h3>Envía tu comprobante</h3><p>Paga por Zelle, CashApp o Venmo y escríbenos por WhatsApp.</p></div>
+  <div class="lune-step reveal"><span>03</span><h3>Entra a tus clases</h3><p>Activamos tu inscripción y avanzas sesión a sesión hasta tu certificado.</p></div>
+  </div>
+  </div>
   </section>
 
   <!-- CERTIFICADOS -->
   <section class="lune-cert-section" id="certificados">
-    <div class="container lune-cert-grid">
-      <div class="lune-cert-copy reveal">
-        <p class="lune-kicker">06 — Tu logro</p>
-        <h2 class="lune-h2">Un certificado que<span> respalda tu práctica</span></h2>
-        <p>Al completar tu masterclass con el progreso requerido, recibes un certificado a nombre de la alumna con código único de verificación, fecha de emisión y firma de la instructora.</p>
-        <div class="lune-cert-actions">
-          <a class="btn btn-outline" href="student.html">Ver mis certificados <span aria-hidden="true">→</span></a>
-          <span class="muted-sm">Disponible en tu panel de alumna</span>
-        </div>
-      </div>
-      <div class="lune-diploma reveal" aria-label="Ejemplo de diseño de certificado Lune Nailss Spa">
-        <div class="lune-diploma-inner">
-          <span class="lune-diploma-corner tl" aria-hidden="true">✦</span>
-          <span class="lune-diploma-corner tr" aria-hidden="true">✦</span>
-          <span class="lune-diploma-corner bl" aria-hidden="true">✦</span>
-          <span class="lune-diploma-corner br" aria-hidden="true">✦</span>
-          <div class="lune-diploma-seal" aria-hidden="true">☾</div>
-          <p class="lune-diploma-kicker">Certificado de finalización</p>
-          <p class="lune-diploma-brand" id="diplomaBrand">Lune Nailss Spa</p>
-          <div class="lune-diploma-line" aria-hidden="true"></div>
-          <p class="lune-diploma-label">Se otorga a</p>
-          <p class="lune-diploma-name">Tu nombre</p>
-          <p class="lune-diploma-label">Por completar la masterclass</p>
-          <p class="lune-diploma-course">Nombre de la masterclass</p>
-          <div class="lune-diploma-sign">
-            <span><i></i>Instructora · <b id="diplomaBrandSign">Lune Nailss Spa</b></span>
-            <span><i></i>Fecha de emisión</span>
-          </div>
-          <p class="lune-diploma-code">Código de verificación: LUNE-XXXX-XXXXX</p>
-        </div>
-      </div>
-    </div>
+  <div class="container lune-cert-grid">
+  <div class="lune-cert-copy reveal">
+  <p class="lune-kicker">06 — Tu logro</p>
+  <h2 class="lune-h2">Un certificado que<span> respalda tu práctica</span></h2>
+  <p>Al completar tu masterclass con el progreso requerido, recibes un certificado a nombre de la alumna con código único de verificación, fecha de emisión y firma de la instructora.</p>
+  <div class="lune-cert-actions">
+  <a class="btn btn-outline" href="student.html">Ver mis certificados <span aria-hidden="true">→</span></a>
+  <button class="btn btn-ghost lune-verify-trigger" id="openVerifyBtn" type="button">
+  <span class="lune-verify-trigger-ico" aria-hidden="true">✦</span> Verificar certificado
+  </button>
+  </div>
+  <p class="muted-sm lune-cert-note">¿Eres clienta y quieres confirmar una certificación Puedes validar el código en segundos.</p>
+  </div>
+  <div class="lune-diploma reveal" aria-label="Ejemplo de diseño de certificado Lune Nailss Spa">
+  <div class="lune-diploma-inner">
+  <span class="lune-diploma-corner tl" aria-hidden="true">✦</span>
+  <span class="lune-diploma-corner tr" aria-hidden="true">✦</span>
+  <span class="lune-diploma-corner bl" aria-hidden="true">✦</span>
+  <span class="lune-diploma-corner br" aria-hidden="true">✦</span>
+  <div class="lune-diploma-seal" aria-hidden="true">☾</div>
+  <p class="lune-diploma-kicker">Certificado de finalización</p>
+  <p class="lune-diploma-brand" id="diplomaBrand">Lune Nailss Spa</p>
+  <div class="lune-diploma-line" aria-hidden="true"></div>
+  <p class="lune-diploma-label">Se otorga a</p>
+  <p class="lune-diploma-name">Tu nombre</p>
+  <p class="lune-diploma-label">Por completar la masterclass</p>
+  <p class="lune-diploma-course">Nombre de la masterclass</p>
+  <div class="lune-diploma-sign">
+  <span><i></i>Instructora · <b id="diplomaBrandSign">Lune Nailss Spa</b></span>
+  <span><i></i>Fecha de emisión</span>
+  </div>
+  <p class="lune-diploma-code">Código de verificación: LUNE-XXXX-XXXXX</p>
+  </div>
+  </div>
+  </div>
   </section>
 
   <!-- CONTACTO / PAGO -->
   <section class="lune-contact" id="contacto">
-    <div class="container lune-contact-grid">
-      <div class="reveal">
-        <p class="lune-kicker">Empieza hoy</p>
-        <h2 class="lune-display">Tu siguiente<br><em>masterclass</em></h2>
-        <p class="lune-contact-copy">¿Lista para elevar tu técnica? Escríbenos con el nombre de la masterclass y te confirmamos los datos de pago y el acceso.</p>
-        <div class="lune-contact-actions">
-          <a class="btn btn-primary" id="whatsappBtn" href="#">Escribir por WhatsApp <span aria-hidden="true">→</span></a>
-          <a class="lune-text-link" href="student.html">¿Ya tienes cuenta? Inicia sesión</a>
-        </div>
-      </div>
-      <div class="lune-receipt reveal">
-        <div class="lune-receipt-head">
-          <span>Datos de pago</span>
-          <span class="lune-receipt-tag">Manual · EE. UU.</span>
-        </div>
-        <div class="payment-box" id="paymentBox">Cargando instrucciones de pago...</div>
-        <p class="lune-receipt-foot">Envía tu comprobante por WhatsApp o Instagram. Activamos tu acceso al confirmar el pago.</p>
-      </div>
-    </div>
+  <div class="container lune-contact-grid">
+  <div class="reveal">
+  <p class="lune-kicker">Empieza hoy</p>
+  <h2 class="lune-display">Tu siguiente<br><em>masterclass</em></h2>
+  <p class="lune-contact-copy">¿Lista para elevar tu técnica Escríbenos con el nombre de la masterclass y te confirmamos los datos de pago y el acceso.</p>
+  <div class="lune-contact-actions">
+  <a class="btn btn-primary" id="whatsappBtn" href="#">Escribir por WhatsApp <span aria-hidden="true">→</span></a>
+  <a class="lune-text-link" href="student.html">¿Ya tienes cuenta Inicia sesión</a>
+  </div>
+  </div>
+  <div class="lune-receipt reveal">
+  <div class="lune-receipt-head">
+  <span>Datos de pago</span>
+  <span class="lune-receipt-tag">Manual · EE. UU.</span>
+  </div>
+  <div class="payment-box" id="paymentBox">Cargando instrucciones de pago...</div>
+  <div class="lune-receipt-actions">
+  <button type="button" class="lune-copy-btn" id="copyPaymentBtn"><span aria-hidden="true"></span> Copiar datos de pago</button>
+  <span class="lune-copy-feedback" id="copyPaymentFeedback" aria-live="polite"></span>
+  </div>
+  <p class="lune-receipt-foot"></p>
+  </div>
+  </div>
   </section>
 
   <footer class="footer">
-    <div class="container footer-grid">
-      <div>
-        <a class="brand" href="#inicio"><span class="brand-mark">☾</span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
-        <p style="margin-top:12px" id="footerTagline">Masterclasses de manicure &amp; pedicure</p>
-      </div>
-      <div>
-        <p><a href="student.html">Panel de estudiante</a> · <a href="admin.html?role=instructor">Acceso instructora</a></p>
-        <p id="footerContact" style="margin-top:8px"></p>
-      </div>
-    </div>
-    <div class="container footer-bottom"><span>© <span id="year"></span> Lune Nailss Spa</span><span>Manicure · Pedicure · Formación</span></div>
+  <div class="container footer-grid">
+  <div>
+  <a class="brand" href="#inicio"><span class="brand-mark"></span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
+  <p style="margin-top:12px" id="footerTagline">Masterclasses de manicure &amp; pedicure</p>
+  <p id="footerContact" style="margin-top:10px"></p>
+  </div>
+  <div class="footer-links-col">
+  <p class="footer-col-title">Plataforma</p>
+  <p><a href="student.html">Panel de estudiante</a></p>
+  <p><a href="admin.html?role=instructor">Acceso instructora</a></p>
+  <p><a href="index.html?verify=1#certificados">Verificar certificado</a></p>
+  </div>
+  <div class="footer-links-col">
+  <p class="footer-col-title">Información legal</p>
+  <p><a href="terminos.html">Términos y condiciones</a></p>
+  <p><a href="privacidad.html">Política de privacidad</a></p>
+  <p><a href="reembolsos.html">Reembolsos y devoluciones</a></p>
+  <p><a href="legal.html">Ver todos los documentos</a></p>
+  </div>
+  </div>
+  <div class="container footer-bottom">
+  <span> © <span id="year"></span> Lune Nailss Spa. Todos los derechos reservados.</span>
+  </div>
   </footer>
 
-  <a class="help-fab" id="helpFab" href="#contacto" title="¿Necesitas ayuda? Escríbenos">
-    <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda?</span>
+  <a class="help-fab" id="helpFab" href="#contacto" title="Necesitas ayuda Escríbenos" aria-label="Escribir por WhatsApp">
+  <span class="fab-icon" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-4.2-1L3 20l1.3-4.9a8.3 8.3 0 0 1-1.1-4.1A8.4 8.4 0 0 1 11.7 3 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.2 0 .4 0 .6.5l.8 1.8c.1.2.1.4 0 .6l-.3.5c-.2.2-.3.4-.1.7.3.5.8 1 1.4 1.5.7.5 1.3.7 1.8.8.2 0 .4 0 .6-.2l.7-.8c.2-.2.4-.2.6-.1l1.8.8c.4.2.5.4.5.6v.5c-.1.5-.6 1-1.1 1.2-.5.2-1.1.3-2.2 0-1.3-.4-2.7-1.2-3.8-2.4-1.2-1.2-1.9-2.6-2.1-3.7-.2-1 0-1.7.1-2.1Z"/></svg>
+  </span>
+  <span class="fab-text">Necesitas ayuda</span>
   </a>
+
+  <!-- Modal de compra y comprobante en la página principal -->
+  <div class="modal-backdrop" id="homePayBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="homePayTitle" style="max-width:580px">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow no-line-after">Comprar masterclass</p>
+          <h2 id="homePayTitle" style="margin-top:6px">Masterclass</h2>
+        </div>
+        <button class="modal-close" id="homePayClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="background:var(--surface-alt);margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Información de pago</strong>
+            <span class="badge pending" id="homePayPrice">$0 USD</span>
+          </div>
+          <div class="payment-box" id="homePayInstructions" style="white-space:pre-line;font-size:13.5px">Cargando datos de pago...</div>
+        </div>
+        <div id="homePaySessionBanner" class="card" style="display:none;background:#FCF8F2;border:1px solid var(--gold);margin-bottom:14px;padding:12px 14px">
+          <span class="muted-sm">✓ Sesión verificada: <strong id="homePaySessionLabel"></strong></span>
+        </div>
+        <div id="homePayStep1" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold btn-block" id="homeAlreadyPaidBtn">Ya pagué · Subir comprobante</button>
+        </div>
+        <form id="homePayForm" style="display:none;margin-top:14px">
+          <input type="hidden" id="homePayCourseId">
+          <div class="field"><label for="homePayCourseName">Masterclass</label><input id="homePayCourseName" type="text" readonly></div>
+          <div class="form-grid">
+            <div class="field"><label for="homePayName">Nombre completo *</label><input id="homePayName" type="text" required placeholder="Tu nombre completo"></div>
+            <div class="field"><label for="homePayEmail">Correo de tu cuenta *</label><input id="homePayEmail" type="email" required placeholder="tu@correo.com"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="homePayMethod">Método de pago *</label>
+              <select id="homePayMethod">
+                <option value="zelle">Zelle</option>
+                <option value="cashapp">CashApp</option>
+                <option value="venmo">Venmo</option>
+                <option value="manual">Otro / Manual</option>
+              </select>
+            </div>
+            <div class="field" id="homePayCustomMethodWrap" style="display:none">
+              <label for="homePayCustomMethod">¿Cuál método de pago? *</label>
+              <input id="homePayCustomMethod" type="text" placeholder="Ej. Transferencia, Yape, PayPal, Efectivo">
+            </div>
+          </div>
+          <div class="field">
+            <label for="homePayRef">Referencia / últimos 4 dígitos *</label>
+            <input id="homePayRef" required maxlength="80" placeholder="Ej. Últimos 4 dígitos: 4821 o titular">
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="homePayFile">Comprobante de pago (imagen o PDF)</label>
+              <input id="homePayFile" type="file" accept="image/*,application/pdf">
+              <div class="field-hint">Máx. ~8 MB para envío directo.</div>
+            </div>
+            <div class="field">
+              <label for="homePayUrl">O enlace del comprobante</label>
+              <input id="homePayUrl" type="url" placeholder="https://drive.google.com/...">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="homePaySubmit">Enviar comprobante</button>
+          <div class="form-msg" id="homePayMsg"></div>
+        </form>
+        <div class="card" id="homePayDoneBanner" style="display:none;margin-top:14px;background:#FCF8F2;border:1px solid var(--gold)">
+          <strong>✦ Comprobante enviado</strong>
+          <p class="muted-sm" style="margin-top:6px">Quedó en revisión. Cuando el administrador apruebe tu pago, podrás ver tus clases en tu panel de alumna.</p>
+          <a class="btn btn-outline btn-sm" style="margin-top:10px" href="student.html">Ir a mi panel de alumna →</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal de detalle de masterclass -->
   <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-head">
-        <div>
-          <p class="eyebrow no-line-after" id="modalCategory">Masterclass</p>
-          <h2 id="modalTitle" style="margin-top:8px">Masterclass</h2>
-        </div>
-        <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-    </div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-head">
+  <div>
+  <p class="eyebrow no-line-after" id="modalCategory">Masterclass</p>
+  <h2 id="modalTitle" style="margin-top:8px">Masterclass</h2>
+  </div>
+  <button class="modal-close" id="modalClose" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+  </div>
+  </div>
+
+  <!-- Modal de verificación de certificado -->
+  <div class="modal-backdrop" id="verifyBackdrop">
+  <div class="modal verify-modal" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
+  <div class="modal-head verify-modal-head">
+  <div class="verify-modal-head-copy">
+  <p class="eyebrow no-line-after">Autenticidad</p>
+  <h2 id="verifyModalTitle" style="margin-top:8px">Verificar certificado</h2>
+  <p class="muted-sm" style="margin-top:10px;max-width:520px">Ingresa el código del certificado para confirmar que la alumna completó su formación en Lune Nailss Spa.</p>
+  </div>
+  <button class="modal-close" id="verifyClose" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div class="modal-body verify-modal-body">
+  <div class="verify-modal-layout">
+  <div class="verify-modal-formside">
+  <label class="verify-field-label" for="verifyCode">Código de verificación</label>
+  <form class="lune-verify-form" id="verifyForm">
+  <input id="verifyCode" type="text" placeholder="LUNE-2026-ABC123" autocomplete="off" spellcheck="false">
+  <button class="btn btn-primary" type="submit" id="verifyBtn">Verificar</button>
+  </form>
+  <p class="verify-modal-hint"><span aria-hidden="true">✦</span> Lo encuentras al final del certificado o en el panel de la alumna.</p>
+  <div class="lune-verify-result" id="verifyResult" aria-live="polite">
+  <div class="lune-verify-card sample">
+  <p class="lune-verify-status">Ejemplo de consulta</p>
+  <p class="lune-verify-name">Nombre de la alumna</p>
+  <p class="lune-verify-course">Masterclass cursada</p>
+  <p class="lune-verify-meta">Al ingresar un código válido verás aquí la confirmación de la certificación.</p>
+  </div>
+  </div>
+  <div class="lune-verify-actions" id="verifyActions">
+  <button type="button" class="lune-copy-btn" id="copyVerifyCodeBtn"><span aria-hidden="true"></span> Copiar código</button>
+  <button type="button" class="lune-copy-btn" id="copyVerifyLinkBtn"><span aria-hidden="true"></span> Copiar enlace</button>
+  <span class="lune-copy-feedback" id="verifyCopyFeedback" aria-live="polite"></span>
+  </div>
+  </div>
+  <aside class="verify-modal-aside" aria-hidden="true">
+  <div class="verify-aside-seal">☾</div>
+  <p class="verify-aside-title">Certificación Lune</p>
+  <p class="verify-aside-text">Cada certificado incluye un código único para validar su autenticidad.</p>
+  <div class="verify-aside-line"></div>
+  <p class="verify-aside-small">Formación profesional · Manicure &amp; Pedicure</p>
+  </aside>
+  </div>
+  </div>
+  </div>
   </div>
 
   <script>
@@ -304,8 +446,50 @@
       var phone = String(CONFIG.whatsapp || '').replace(/[^\d]/g, '');
       return phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text) : '#contacto';
     }
+    async function copyText(text) {
+      var value = String(text || '');
+      if (!value) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+    function flashCopyFeedback(el, msg, ok) {
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'lune-copy-feedback' + (ok ? ' ok' : '');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(function () { el.textContent = ''; el.className = 'lune-copy-feedback'; }, 2200);
+    }
+    function buildVerifyLink(code) {
+      var clean = String(code || '').trim();
+      var base = (location.origin && location.origin !== 'null')
+        ? (location.origin + location.pathname)
+        : location.href.split('#')[0].split('?')[0];
+      return base + (clean ? '?code=' + encodeURIComponent(clean) : 'verify=1') + '#certificados';
+    }
     var CONFIG = {};
     var COURSES = [];
+    var _verifyReturnFocus = null;
+    var _courseReturnFocus = null;
     var COVER_FALLBACKS = {
       manicure: 'assets/manicure-clasica.jpg',
       pedicure: 'assets/pedicure-spa.jpg',
@@ -357,13 +541,23 @@
       var brand = CONFIG.brand_name || 'Lune Nailss Spa';
       byId('paymentBox').textContent = CONFIG.payment_instructions || 'Pago manual: Zelle / CashApp / Venmo.';
       byId('footerTagline').textContent = CONFIG.tagline || 'Masterclasses de manicure & pedicure';
-      byId('footerContact').textContent = [CONFIG.contact_email, CONFIG.instagram].filter(Boolean).join(' · ');
+      byId('footerContact').textContent = [CONFIG.contact_email, CONFIG.instagram].filter(Boolean).join(' ');
       var brandEls = [byId('instructorBrand'), byId('instructorBrandInline'), byId('diplomaBrand'), byId('diplomaBrandSign')];
       brandEls.forEach(function (el) { if (el) el.textContent = brand; });
-      byId('whatsappBtn').href = waLink('Hola Lune Nailss Spa, quiero inscribirme en una masterclass.');
-      byId('instructorWa').href = waLink('Hola Lune Nailss Spa, tengo una duda sobre la formación.');
-      byId('helpFab').href = waLink('Hola Lune Nailss Spa, tengo una duda sobre las masterclasses.');
-      byId('helpFab').title = CONFIG.whatsapp ? 'Escríbenos por WhatsApp' : '¿Necesitas ayuda?';
+      var waMsg = 'Hola Lune Nailss Spa, quisiera información sobre una masterclass. Me ayudas, por favor';
+      var waHref = waLink(waMsg);
+      var waBtn = byId('whatsappBtn');
+      waBtn.href = waHref;
+      if (waHref.indexOf('wa.me') !== -1) { waBtn.target = '_blank'; waBtn.rel = 'noopener'; } else { waBtn.removeAttribute('target'); waBtn.removeAttribute('rel'); }
+      var iwa = byId('instructorWa');
+      var iwaHref = waLink('Hola Lune Nailss Spa, tengo una duda sobre la formación.');
+      iwa.href = iwaHref;
+      if (iwaHref.indexOf('wa.me') !== -1) { iwa.target = '_blank'; iwa.rel = 'noopener'; }
+      var fab = byId('helpFab');
+      fab.href = waHref;
+      fab.title = CONFIG.whatsapp ? 'Escríbenos por WhatsApp' : 'Necesitas ayuda';
+      fab.setAttribute('aria-label', CONFIG.whatsapp ? 'Escribir por WhatsApp' : 'Necesitas ayuda');
+      if (waHref.indexOf('wa.me') !== -1) { fab.target = '_blank'; fab.rel = 'noopener'; } else { fab.removeAttribute('target'); fab.removeAttribute('rel'); }
     }
 
     function renderCourses(courses) {
@@ -395,15 +589,15 @@
               (hasContent ? 'Programa disponible' : 'Programa en preparación') + '</div>' +
             '<h3>' + esc(c.title) + '</h3>' +
             (c.subtitle ? '<p class="lune-course-sub">' + esc(c.subtitle) + '</p>' : '') +
-            (c.description ? '<p class="lune-course-desc">' + esc((c.description || '').slice(0, 155)) + ((c.description || '').length > 155 ? '…' : '') + '</p>' : '') +
+            (c.description ? '<p class="lune-course-desc">' + esc((c.description || '').slice(0, 155)) + ((c.description || '').length > 155 ? '...' : '') + '</p>' : '') +
             (meta.length ? '<div class="lune-course-meta">' + meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
             '<div class="lune-course-foot">' +
-              '<div class="lune-course-price">' + (price > 0
-                ? '$' + price + '<small>' + esc(CONFIG.currency || 'USD') + '</small>'
+              '<div class="lune-course-price">' + (price > 0 ?
+                '$' + price + '<small>' + esc(CONFIG.currency || 'USD') + '</small>'
                 : '<span class="lune-price-note">Consultar</span>') + '</div>' +
               '<div class="lune-course-actions">' +
                 '<button class="btn btn-outline btn-sm" data-course="' + esc(c.id) + '">Ver programa</button>' +
-                '<a class="btn btn-gold btn-sm" href="' + esc(waHref) + '"' + (waHref !== '#contacto' ? ' target="_blank" rel="noopener"' : '') + '>Inscribirme</a>' +
+                '<button type="button" class="btn btn-gold btn-sm" data-buy="' + esc(c.id) + '">Inscribirme</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -431,7 +625,7 @@
             return '<div class="session-item"><div class="session-main">' +
               '<div class="session-title">' + esc(s.title) + '</div>' +
               (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
-              (extra.length ? '<div class="session-sub">' + esc(extra.join(' · ')) + '</div>' : '') +
+              (extra.length ? '<div class="session-sub">' + esc(extra.join(' ')) + '</div>' : '') +
               '</div>' + (s.is_preview && s.video_url ? '<a class="btn btn-outline btn-sm" href="' + esc(s.open_url || s.video_url) + '" target="_blank" rel="noopener">Ver clase</a>' : '<span class="badge">Inscripción</span>') +
               '</div>';
           }).join('');
@@ -445,6 +639,7 @@
     }
 
     async function openCourse(courseId) {
+      _courseReturnFocus = document.activeElement;
       byId('modalBackdrop').classList.add('show');
       document.body.classList.add('modal-open');
       byId('modalBody').innerHTML = '<div class="loading">Cargando programa...</div>';
@@ -480,7 +675,7 @@
               (price > 0 ? '$' + price + '<small>' + esc(CONFIG.currency || 'USD') + '</small>' : '<span class="lune-price-note">Consultar</span>') +
             '</div></div>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-              '<a class="btn btn-gold" href="' + esc(waHref) + '"' + (waHref !== '#contacto' ? ' target="_blank" rel="noopener"' : '') + '>Inscribirme por WhatsApp</a>' +
+              '<button type="button" class="btn btn-gold" data-buy="' + esc(c.id) + '">Inscribirme aquí</button>' +
               '<a class="btn btn-outline" href="student.html">Ya soy estudiante</a>' +
             '</div>' +
           '</div>' +
@@ -493,11 +688,133 @@
     }
     function closeModal() {
       byId('modalBackdrop').classList.remove('show');
-      document.body.classList.remove('modal-open');
+      if (!byId('verifyBackdrop').classList.contains('show')) document.body.classList.remove('modal-open');
+      if (_courseReturnFocus && typeof _courseReturnFocus.focus === 'function') {
+        try { _courseReturnFocus.focus(); } catch (e) {}
+      }
+      _courseReturnFocus = null;
+    }
+
+    function openVerifyModal(prefill) {
+      closeModal();
+      var lm = byId('loginMenu'); if (lm) lm.classList.remove('show');
+      var lmb = byId('loginMenuBtn'); if (lmb) lmb.setAttribute('aria-expanded', 'false');
+      var nl = byId('navLinks'); if (nl) nl.classList.remove('open');
+      var mt = byId('mobileToggle'); if (mt) { mt.classList.remove('open'); mt.setAttribute('aria-expanded', 'false'); }
+      _verifyReturnFocus = document.activeElement;
+      byId('verifyBackdrop').classList.add('show');
+      document.body.classList.add('modal-open');
+      if (prefill) {
+        byId('verifyCode').value = prefill;
+        var fb = byId('verifyCopyFeedback'); if (fb) { fb.textContent = ''; fb.className = 'lune-copy-feedback'; }
+      }
+      setTimeout(function () { var el = byId('verifyCode'); if (el) el.focus(); }, 120);
+    }
+    function closeVerifyModal() {
+      byId('verifyBackdrop').classList.remove('show');
+      if (!byId('modalBackdrop').classList.contains('show')) document.body.classList.remove('modal-open');
+      if (_verifyReturnFocus && typeof _verifyReturnFocus.focus === 'function') {
+        try { _verifyReturnFocus.focus(); } catch (e) {}
+      }
+      _verifyReturnFocus = null;
+    }
+
+    async function runVerify() {
+      var codeEl = byId('verifyCode');
+      var out = byId('verifyResult');
+      var btn = byId('verifyBtn');
+      var feedback = byId('verifyCopyFeedback');
+      var code = (codeEl && codeEl.value ? codeEl.value : '').trim();
+      if (feedback) { feedback.textContent = ''; feedback.className = 'lune-copy-feedback'; }
+      if (!code) {
+        out.innerHTML = '<div class="lune-verify-card invalid"><p class="lune-verify-status">Falta el código</p><p class="lune-verify-substatus">Ingresa el código del certificado para poder verificarlo.</p></div>';
+        if (codeEl) codeEl.focus();
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+      out.innerHTML = '<p class="lune-verify-msg">Consultando certificado...</p>';
+      try {
+        var cert = await api('getCertificateByCode', { code: code });
+        if (!cert) {
+          out.innerHTML = '<div class="lune-verify-card invalid"><div class="lune-verify-card-top"><span class="lune-verify-seal" aria-hidden="true"></span><div><p class="lune-verify-status">No encontrado</p><p class="lune-verify-substatus">No encontramos un certificado con ese código. Revisa que está completo y sin espacios extra.</p></div></div><p class="lune-verify-meta">Código consultado: <span>' + esc(code) + '</span></p></div>';
+        } else {
+          var valid = String(cert.status || '').toLowerCase() === 'valid';
+          var issued = cert.issued_at ? String(cert.issued_at).slice(0, 10) : '';
+          out.innerHTML =
+            '<div class="lune-verify-card ' + (valid ? 'valid' : 'invalid') + '">' +
+              '<div class="lune-verify-card-top">' +
+                '<span class="lune-verify-seal" aria-hidden="true">' + (valid ? '✓' : '✕') + '</span>' +
+                '<div>' +
+                  '<p class="lune-verify-status">' + (valid ? 'Certificado auténtico' : 'Certificado no vigente') + '</p>' +
+                  '<p class="lune-verify-substatus">' + (valid ? 'Esta alumna sí cursó y completó su formación en Lune Nailss Spa.' : 'Este código existe, pero el certificado no está vigente.') + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<p class="lune-verify-name">' + esc(cert.student_name || 'Alumna') + '</p>' +
+              '<p class="lune-verify-course">' + esc(cert.course_title || 'Masterclass') + '</p>' +
+              '<div class="lune-verify-meta-grid">' +
+                '<div><span class="k">Código</span><span class="v">' + esc(cert.code || code) + '</span></div>' +
+                (issued ? '<div><span class="k">Emisión</span><span class="v">' + esc(issued) + '</span></div>' : '') +
+                '<div><span class="k">Emitido por</span><span class="v">' + esc(cert.issued_by_name || CONFIG.brand_name || 'Lune Nailss Spa') + '</span></div>' +
+              '</div>' +
+            '</div>';
+        }
+        try {
+          var u = new URL(location.href);
+          u.searchParams.set('code', code);
+          u.hash = 'certificados';
+          history.replaceState(null, '', u.toString());
+        } catch (e) {}
+      } catch (err) {
+        out.innerHTML = '<div class="lune-verify-card invalid"><div class="lune-verify-card-top"><span class="lune-verify-seal" aria-hidden="true"></span><div><p class="lune-verify-status">No se pudo verificar</p><p class="lune-verify-substatus">' + esc(err.message || 'Revisa la conexión e inténtalo de nuevo.') + '</p></div></div></div>';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Verificar'; }
+      }
     }
 
     async function init() {
       byId('year').textContent = new Date().getFullYear();
+
+      // Verificación de certificado (se enlaza primero para que siempre funcione)
+      var verifyForm = byId('verifyForm');
+      if (verifyForm) {
+        verifyForm.addEventListener('submit', function (e) { e.preventDefault(); runVerify(); });
+      }
+      var openVerifyBtn = byId('openVerifyBtn');
+      if (openVerifyBtn) openVerifyBtn.addEventListener('click', function (e) { e.preventDefault(); openVerifyModal(''); });
+      var verifyClose = byId('verifyClose');
+      if (verifyClose) verifyClose.addEventListener('click', closeVerifyModal);
+      var verifyBackdrop = byId('verifyBackdrop');
+      if (verifyBackdrop) verifyBackdrop.addEventListener('click', function (e) { if (e.target === verifyBackdrop) closeVerifyModal(); });
+
+      var copyPaymentBtn = byId('copyPaymentBtn');
+      if (copyPaymentBtn) {
+        copyPaymentBtn.addEventListener('click', async function () {
+          var box = byId('paymentBox');
+          var txt = box ? (box.innerText || box.textContent || '').trim() : '';
+          var ok = await copyText(txt);
+          flashCopyFeedback(byId('copyPaymentFeedback'), ok ? 'Datos de pago copiados.' : 'No se pudo copiar. Selecciona el texto manualmente.', ok);
+        });
+      }
+      var copyVerifyCodeBtn = byId('copyVerifyCodeBtn');
+      if (copyVerifyCodeBtn) {
+        copyVerifyCodeBtn.addEventListener('click', async function () {
+          var code = (byId('verifyCode').value || '').trim();
+          var fb = byId('verifyCopyFeedback');
+          if (!code) { flashCopyFeedback(fb, 'Ingresa un código primero.', false); byId('verifyCode').focus(); return; }
+          var ok = await copyText(code);
+          flashCopyFeedback(fb, ok ? 'Código copiado.' : 'No se pudo copiar el código.', ok);
+        });
+      }
+      var copyVerifyLinkBtn = byId('copyVerifyLinkBtn');
+      if (copyVerifyLinkBtn) {
+        copyVerifyLinkBtn.addEventListener('click', async function () {
+          var code = (byId('verifyCode').value || '').trim();
+          var link = buildVerifyLink(code);
+          var ok = await copyText(link);
+          flashCopyFeedback(byId('verifyCopyFeedback'), ok ? (code ? 'Enlace con código copiado.' : 'Enlace de verificación copiado.') : 'No se pudo copiar el enlace.', ok);
+        });
+      }
+
       setupReveal();
       setupActiveNav();
 
@@ -535,7 +852,7 @@
         if (mt && nl.classList.contains('open') && !e.target.closest('.topbar')) closeMobileNav();
       });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeLoginMenu(); closeMobileNav(); closeModal(); }
+        if (e.key === 'Escape') { closeLoginMenu(); closeMobileNav(); closeModal(); closeVerifyModal(); }
       });
 
       byId('modalClose').addEventListener('click', closeModal);
@@ -552,6 +869,7 @@
         syncThemeIcon();
       });
 
+
       try {
         var cfg = await api('getPublicConfig', {});
         applyConfig(cfg);
@@ -560,8 +878,190 @@
       } catch (err) {
         byId('coursesGrid').innerHTML = '<div class="loading"><span class="form-msg error">' + esc(err.message || err) + '</span></div>';
       }
+
+      // Deep links: curso= abre masterclass, code= / verify=1 / #verificar abre verificación
+      try {
+        var params = new URLSearchParams(location.search);
+        var qCourse = params.get('curso');
+        var qCode = (params.get('code') || params.get('código') || '').trim();
+        var wantsVerify = params.get('verify') === '1' || params.get('verificar') === '1' || location.hash === '#verificar';
+        if (qCourse) {
+          openCourse(qCourse);
+        } else if (qCode) {
+          var certSection = byId('certificados');
+          if (certSection) certSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          openVerifyModal(qCode);
+          runVerify();
+        } else if (wantsVerify) {
+          var certSection2 = byId('certificados');
+          if (certSection2) certSection2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          openVerifyModal('');
+        }
+      } catch (e) {}
     }
+
+      var _homePayCourse = null;
+      var _homePayProofData = { base64: '', name: '', mime: '' };
+
+      function readSessionFromToken() {
+        var stTok = sessionStorage.getItem('lune_student_token') || '';
+        if (!stTok) return null;
+        try {
+          var parts = stTok.split('.');
+          if (parts.length !== 2) return null;
+          var jsonStr = decodeURIComponent(escape(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/'))));
+          var parsed = JSON.parse(jsonStr);
+          var u = (parsed && parsed.p) ? parsed.p : parsed;
+          if (u && (u.email || u.name)) return { token: stTok, name: u.name || '', email: u.email || '' };
+        } catch (e) {}
+        return null;
+      }
+
+      function syncCustomMethodField() {
+        var sel = byId('homePayMethod');
+        var wrap = byId('homePayCustomMethodWrap');
+        var inp = byId('homePayCustomMethod');
+        if (!sel || !wrap || !inp) return;
+        var isManual = sel.value === 'manual';
+        wrap.style.display = isManual ? 'block' : 'none';
+        inp.required = isManual;
+        if (!isManual) inp.value = '';
+      }
+
+      function openHomePayModal(course) {
+        if (!course) return;
+        _homePayCourse = course;
+        _homePayProofData = { base64: '', name: '', mime: '' };
+        byId('homePayTitle').textContent = course.title || 'Masterclass';
+        var price = Number(course.price_usd || 0);
+        byId('homePayPrice').textContent = price > 0 ? ('$' + price + ' ' + (CONFIG.currency || 'USD')) : 'Consultar';
+        byId('homePayInstructions').textContent = CONFIG.payment_instructions || 'Zelle / CashApp / Venmo — solicita los datos al equipo.';
+        byId('homePayCourseId').value = course.id;
+        byId('homePayCourseName').value = course.title || '';
+
+        var sess = readSessionFromToken();
+        var banner = byId('homePaySessionBanner');
+        var nameInp = byId('homePayName');
+        var emailInp = byId('homePayEmail');
+        if (sess && sess.email) {
+          if (banner) {
+            banner.style.display = 'block';
+            byId('homePaySessionLabel').textContent = (sess.name ? sess.name + ' · ' : '') + sess.email;
+          }
+          if (sess.name) { nameInp.value = sess.name; nameInp.readOnly = true; }
+          emailInp.value = sess.email;
+          emailInp.readOnly = true;
+        } else {
+          if (banner) banner.style.display = 'none';
+          nameInp.value = ''; nameInp.readOnly = false;
+          emailInp.value = ''; emailInp.readOnly = false;
+        }
+
+        byId('homePayMethod').value = 'zelle';
+        syncCustomMethodField();
+        byId('homePayRef').value = '';
+        byId('homePayUrl').value = '';
+        if (byId('homePayFile')) byId('homePayFile').value = '';
+        byId('homePayStep1').style.display = 'flex';
+        byId('homePayForm').style.display = 'none';
+        byId('homePayDoneBanner').style.display = 'none';
+        byId('homePayMsg').textContent = '';
+        closeModal();
+        byId('homePayBackdrop').classList.add('show');
+        document.body.classList.add('modal-open');
+      }
+      function closeHomePayModal() {
+        byId('homePayBackdrop').classList.remove('show');
+        if (!byId('modalBackdrop').classList.contains('show') && !byId('verifyBackdrop').classList.contains('show')) {
+          document.body.classList.remove('modal-open');
+        }
+      }
+      if (byId('homePayClose')) byId('homePayClose').addEventListener('click', closeHomePayModal);
+      if (byId('homePayBackdrop')) byId('homePayBackdrop').addEventListener('click', function (e) { if (e.target === byId('homePayBackdrop')) closeHomePayModal(); });
+      if (byId('homePayMethod')) byId('homePayMethod').addEventListener('change', syncCustomMethodField);
+      if (byId('homePayFile')) {
+        byId('homePayFile').addEventListener('change', function () {
+          var f = byId('homePayFile').files && byId('homePayFile').files[0];
+          _homePayProofData = { base64: '', name: '', mime: '' };
+          if (!f) return;
+          if (f.size > 8 * 1024 * 1024) {
+            setMsg('homePayMsg', 'El archivo supera 8 MB. Sube un enlace en su lugar.', 'error');
+            byId('homePayFile').value = '';
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            _homePayProofData = { base64: String(reader.result || ''), name: f.name, mime: f.type || 'application/octet-stream' };
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+      if (byId('homeAlreadyPaidBtn')) byId('homeAlreadyPaidBtn').addEventListener('click', function () {
+        byId('homePayStep1').style.display = 'none';
+        byId('homePayForm').style.display = 'block';
+        byId('homePayRef').focus();
+      });
+      if (byId('homePayForm')) byId('homePayForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var method = byId('homePayMethod').value;
+        var customMethod = (byId('homePayCustomMethod').value || '').trim();
+        var ref = (byId('homePayRef').value || '').trim();
+        var proofUrl = (byId('homePayUrl').value || '').trim();
+        if (method === 'manual' && !customMethod) {
+          byId('homePayMsg').textContent = 'Especifica cuál método de pago utilizaste.';
+          byId('homePayMsg').className = 'form-msg error';
+          return;
+        }
+        if (!ref) {
+          byId('homePayMsg').textContent = 'Ingresa la referencia o últimos 4 dígitos.';
+          byId('homePayMsg').className = 'form-msg error';
+          return;
+        }
+        if (!proofUrl && !_homePayProofData.base64) {
+          byId('homePayMsg').textContent = 'Adjunta el comprobante de pago o pega su enlace.';
+          byId('homePayMsg').className = 'form-msg error';
+          return;
+        }
+        var msg = byId('homePayMsg');
+        var submitBtn = byId('homePaySubmit');
+        if (submitBtn) submitBtn.disabled = true;
+        msg.textContent = 'Enviando comprobante...'; msg.className = 'form-msg';
+        var sess = readSessionFromToken();
+        api('publicSubmitPaymentProof', {
+          course_id: byId('homePayCourseId').value,
+          course_title: byId('homePayCourseName').value,
+          student_name: (byId('homePayName').value || '').trim(),
+          student_email: (byId('homePayEmail').value || '').trim(),
+          payment_method: method,
+          custom_payment_method: customMethod,
+          payment_ref: ref,
+          proof_url: proofUrl,
+          proof_file_name: _homePayProofData.name,
+          proof_mime: _homePayProofData.mime,
+          proof_base64: _homePayProofData.base64
+        }, sess ? sess.token : null).then(function () {
+          msg.textContent = 'Comprobante enviado. Quedó en revisión.'; msg.className = 'form-msg success';
+          byId('homePayDoneBanner').style.display = 'block';
+        }).catch(function (err) {
+          msg.textContent = err.message || err; msg.className = 'form-msg error';
+        }).finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+      });
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-buy]');
+        if (!btn) return;
+        e.preventDefault();
+        var cid = btn.getAttribute('data-buy');
+        var c = (COURSES || []).find(function (x) { return String(x.id) === String(cid); });
+        if (!c && byId('modalTitle')) {
+          c = { id: cid, title: byId('modalTitle').textContent, price_usd: 0 };
+        }
+        openHomePayModal(c);
+      });
+
     init();
   </script>
 </body>
 </html>
+

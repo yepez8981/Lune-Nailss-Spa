@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunicaciones comerciales | Lune Nailss Spa</title>
+<meta name="description" content="Autorización opcional e independiente de los demás acuerdos.">
+<link rel="stylesheet" href="styles.css?v=2">
+<script>try{if(localStorage.getItem('lune_theme')==='night')document.documentElement.setAttribute('data-theme','night')}catch(e){}</script>
+<style>
+    .legal-hero{padding:clamp(42px,6vw,78px) 0 28px;background:radial-gradient(ellipse 620px 420px at 88% 10%, rgba(233,223,201,.45), transparent 70%), var(--bg);border-bottom:1px solid var(--line)}
+    .legal-hero .lune-kicker{margin-bottom:14px}
+    .legal-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.4rem,5.8vw,4.4rem);line-height:.98;font-weight:400;color:var(--ink);max-width:900px}
+    .legal-hero h1 em{font-style:italic;color:var(--gold-deep)}
+    .legal-hero p{max-width:760px;margin-top:18px;color:var(--ink-muted);font-size:15px;line-height:1.85}
+    .legal-meta{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:24px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted)}
+    .legal-meta span{display:inline-flex;align-items:center;gap:8px}
+    .legal-meta i{color:var(--gold-deep);font-style:normal}
+    .legal-wrap{padding:34px 0 72px}
+    .legal-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,38px);box-shadow:0 10px 28px rgba(63,53,48,.04)}
+    .legal-card h2{font-size:15px;font-weight:600;color:var(--ink);margin:28px 0 10px;letter-spacing:.01em}
+    .legal-card h2:first-child{margin-top:0}
+    .legal-card p,.legal-card li{font-size:14px;line-height:1.9;color:var(--ink-muted)}
+    .legal-card p{margin:0 0 12px}
+    .legal-card ul{margin:8px 0 16px 18px;padding:0}
+    .legal-card li{margin:6px 0}
+    .legal-card strong{color:var(--ink);font-weight:500}
+    .legal-note{background:linear-gradient(180deg,#FFFCF8,#F7F0E7);border:1px solid #DDD0C0;border-radius:16px;padding:18px 20px;margin:18px 0;color:var(--ink-muted);font-size:13px;line-height:1.8}
+    .legal-note strong{color:var(--gold-deep)}
+    .legal-contact-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+    .legal-contact-item{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .legal-contact-item .k{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:6px}
+    .legal-contact-item .v{font-size:14px;color:var(--ink);line-height:1.7;word-break:break-word}
+    .legal-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+    .legal-pager-link{display:block;padding:18px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:all var(--transition);text-decoration:none}
+    .legal-pager-link:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 24px rgba(63,53,48,.06)}
+    .legal-pager-link .k{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:6px}
+    .legal-pager-link .v{display:block;font-size:14px;color:var(--ink);line-height:1.5}
+    .legal-pager-link.next{text-align:right}
+    .legal-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .legal-index-item{display:block;padding:22px 20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-decoration:none;transition:all var(--transition);box-shadow:0 8px 22px rgba(63,53,48,.04)}
+    .legal-index-item:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 14px 30px rgba(63,53,48,.08)}
+    .legal-index-num{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:10px}
+    .legal-index-item h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:1.08;color:var(--ink);margin:0 0 8px;font-weight:400}
+    .legal-index-item p{margin:0;font-size:13px;line-height:1.75;color:var(--ink-muted)}
+    .legal-footer-note{padding:24px 0 10px;color:var(--ink-muted);font-size:13px;line-height:1.8;text-align:center}
+    @media (max-width: 900px){.legal-index-grid,.legal-contact-card,.legal-pager{grid-template-columns:1fr}.legal-pager-link.next{text-align:left}}
+    @media print{.topbar,.help-fab,.theme-toggle,.mobile-toggle,.legal-pager{display:none!important}.legal-card{box-shadow:none}}
+    html[data-theme="night"] .legal-note{background:linear-gradient(180deg,#2A221D,#241D19);border-color:var(--line)}
+  </style>
+</head>
+<body>
+<header class="topbar"><div class="container nav">
+<a class="brand" href="index.html#inicio"><span class="brand-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a8.5 8.5 0 1 0 6 6 7 7 0 1 1-6-6Z" /><path d="M17.5 3.5h.01M20 6.5h.01M19 10h.01" stroke-width="1.8" /></svg></span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
+<nav class="nav-links" id="navLinks" aria-label="Navegación principal"><a href="index.html#masterclasses">Masterclasses</a><a href="index.html#certificados">Certificados</a><a href="index.html#contacto">Contacto</a><a href="legal.html" class="active">Legal</a></nav>
+<div class="nav-actions"><button class="theme-toggle" id="themeToggle" aria-label="Cambiar modo noche">☾</button><a class="btn btn-primary btn-sm" href="index.html#inicio">Volver al inicio</a><button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</div></header>
+<section class="legal-hero"><div class="container">
+<p class="lune-kicker">Documento 12</p><h1>Comunicaciones comerciales</h1><p>Autorización opcional e independiente de los demás acuerdos.</p>
+<div class="legal-meta"><span>Versión 2.0</span><span>Actualizado el 27 de diciembre de 2026</span></div>
+</div></section>
+<main class="container legal-wrap">
+<article class="legal-card">
+<p>Esta autorización es independiente de la aceptación de los Términos y Condiciones y del Acuerdo Digital de Prestación de Servicios Educativos.</p>
+<h2>Finalidad</h2>
+<p>Si el usuario lo autoriza, Lune Nailss Spa podrá enviarle información relacionada con:</p>
+<ul>
+<li>Nuevos cursos.</li>
+<li>Masterclasses.</li>
+<li>Promociones.</li>
+<li>Descuentos.</li>
+<li>Novedades.</li>
+<li>Eventos y actividades.</li>
+<li>Servicios educativos.</li>
+</ul>
+<h2>Consentimiento voluntario</h2>
+<p>El usuario podrá aceptar o rechazar esta autorización sin que ello afecte su posibilidad de adquirir un curso o utilizar un servicio que no requiera dichas comunicaciones.</p>
+<p>La autorización no deberá aparecer marcada previamente.</p>
+<h2>Retiro del consentimiento</h2>
+<p>El usuario podrá solicitar que se suspendan las comunicaciones comerciales mediante los mecanismos de cancelación disponibles o escribiendo a los canales de contacto de Lune Nailss Spa.</p>
+</article>
+<div class="legal-pager"><a class="legal-pager-link" href="solicitudes.html"><span class="k">Anterior</span><span class="v">Consultas, reclamaciones y privacidad</span></a><span></span></div>
+</main>
+<footer class="footer"><div class="container footer-grid">
+<div><a class="brand" href="index.html#inicio"><span class="brand-name">Lune <span>Nailss Spa</span></span></a><p style="margin-top:12px">Masterclasses de manicure &amp; pedicure</p></div>
+<div class="footer-links-col"><p class="footer-col-title">Plataforma</p><p><a href="student.html">Panel de estudiante</a></p><p><a href="admin.html?role=instructor">Acceso instructora</a></p></div>
+<div class="footer-links-col"><p class="footer-col-title">Información legal</p><p><a href="terminos.html">Términos y condiciones</a></p><p><a href="privacidad.html">Política de privacidad</a></p><p><a href="reembolsos.html">Pagos y reembolsos</a></p><p><a href="legal.html">Ver todos los documentos</a></p></div>
+</div>
+<div class="container footer-bottom"><span>© <span id="year">2026</span> Lune Nailss Spa</span></div></footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+var tt=document.getElementById('themeToggle'),r=document.documentElement;
+tt.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='night';if(n)r.removeAttribute('data-theme');else r.setAttribute('data-theme','night');try{localStorage.setItem('lune_theme',n?'day':'night')}catch(e){}});
+var mt=document.getElementById('mobileToggle'),nl=document.getElementById('navLinks');
+mt.addEventListener('click',function(){var o=nl.classList.toggle('open');mt.classList.toggle('open',o);mt.setAttribute('aria-expanded',o)});
+</script>
+</body>
+</html>
