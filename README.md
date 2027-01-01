@@ -6,10 +6,10 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
 
 | Archivo | Dónde va | Qué hace |
 | --- | --- | --- |
-| `apps-script/Code.gs` | Dentro de **tu Google Sheet ya existente** → Extensiones → Apps Script | Base de datos, usuarios, roles, masterclasses, pagos, certificados, subida de video a Drive y API JSON |
+| `apps-script/Code.gs` | Dentro de **tu Google Sheet ya existente** → Extensiones → Apps Script | Base de datos, usuarios, roles, masterclasses, pagos, certificados, solicitudes de cuenta, agenda en vivo, comunidad y API JSON |
 | `apps-script/index.html` | GitHub / hosting externo | Sitio público: masterclasses publicadas, programa y pago manual |
-| `apps-script/student.html` | GitHub / hosting externo | Panel de alumna: ruta lunar por módulos, clases por módulo/etapa/sesión en acordeón, notas y checklist por clase, racha/logros, progreso y certificados |
-| `apps-script/admin.html` | GitHub / hosting externo | Panel de admin / instructora: cursos, contenido, usuarios, pagos, certificados, config |
+| `apps-script/student.html` | GitHub / hosting externo | Panel de alumna: ruta lunar por módulos, clases por módulo/etapa/sesión en acordeón, notas y checklist por clase, comunidad, racha/logros, progreso y certificados |
+| `apps-script/admin.html` | GitHub / hosting externo | Panel de admin / instructora: cursos, contenido, usuarios, pagos, certificados, clases en vivo, avisos y comunidad, config |
 | `apps-script/styles.css` | GitHub / hosting externo (junto a los HTML) | Diseño premium luna / nude / dorado |
 | `database-structure.md` | Documentación | Tablas y columnas del Sheet |
 
@@ -18,9 +18,38 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
 ### Experiencia de la alumna
 - **Ruta lunar:** cada módulo se ilumina (☾ → ◐ → ☼) según su avance; al pulsar una luna se abre ese módulo.
 - **Acordeón:** se abre solo el módulo en curso, para no abrumar con todo el programa a la vez.
-- **Notas y checklist por clase:** se guardan automáticamente en el navegador (`localStorage`) de ese dispositivo; no ocupan espacio en el Sheet.
+- **Notas y checklist por clase:** se sincronizan con la cuenta en el Sheet y conservan una copia local para trabajar sin conexión.
 - **Racha, logros y confeti:** calculados a partir de las fechas de `Progress`; celebran al completar una masterclass.
 - **Modo noche suave:** el botón ☾/☼ de la barra superior comparte preferencia entre `index.html`, `student.html` y `admin.html`.
+
+### Clases en vivo y avisos
+- En **Panel → 8. En vivo y avisos**, administración e instructoras pueden publicar avisos y sesiones; las instructoras solo pueden asociar sesiones a masterclasses que gestionan.
+- La portada muestra publicaciones y detalles de la sesión, pero no recibe el enlace de reunión.
+- El panel de alumna recibe el enlace solo si su cuenta tiene inscripción `active` o `completed` para esa masterclass. Las sesiones generales requieren una inscripción activa o completada.
+- Los enlaces de Google Drive se rechazan para este módulo.
+
+### Comunidad de masterclass
+- Cada curso tiene una conversación grupal visible para sus alumnas con inscripción activa o completada, la instructora asignada y administración.
+- La profesora puede responder desde **Panel → 9. Comunidad** o el acceso flotante; la alumna entra desde su pestaña **Comunidad** o desde el botón flotante disponible en todo el panel.
+- El chat muestra los 80 mensajes recientes y consulta novedades cada 10 segundos mientras la sesión está activa. Los mensajes admiten texto de hasta 2,000 caracteres.
+- El acceso flotante muestra mensajes sin leer; cada persona puede activar las notificaciones del navegador desde el chat.
+- Administración e instructoras pueden retirar mensajes; la conversación conserva el registro de moderación y muestra el mensaje como retirado.
+
+### Prácticas y notas sincronizadas
+- Las notas y el checklist se sincronizan por alumna y sesión con el Sheet. Se mantiene una copia local para poder seguir trabajando si se pierde la conexión, y las notas locales existentes se pasan al backend al abrir cada clase.
+- La alumna puede enviar una foto comprimida y una nota corta sobre su práctica. El archivo se guarda en Drive privado, sin enlace público.
+- En **Panel → 10. Prácticas**, administración e instructoras revisan el trabajo, dejan retroalimentación y aprueban o piden correcciones. La alumna ve el estado y el comentario desde su clase.
+- La instructora puede marcar detalles sobre la foto y dejar una corrección breve en cada punto; la alumna ve las marcas junto a su entrega.
+
+### Operación profesional
+- Cohortes por masterclass con chats separados por grupo.
+- Rúbricas de técnica, pasaporte de habilidades y revisión con puntaje por criterio.
+- Portafolio público opcional: solo prácticas aprobadas y con consentimiento explícito; se puede retirar cada trabajo.
+- Centro de notificaciones, avisos por correo y registro de actividad administrativa.
+- El archivado conserva progreso, notas, pagos y evaluaciones; los accesos se cancelan sin borrar historial.
+- La instructora puede señalar una sesión como reto final; aprobar esa práctica será requisito del certificado.
+- La alumna compara sus primeras prácticas aprobadas con las recientes y recibe prioridad para corregir entregas o completar el reto final.
+- La academia se puede instalar en teléfonos y computadoras como aplicación web; conserva el panel básico cuando hay problemas de conexión.
 
 ## Instalación (sin crear otro Excel)
 
@@ -28,9 +57,9 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
 2. **Extensiones → Apps Script**, borra todo y pega `apps-script/Code.gs`. Guarda.
 3. Selecciona la función `setupLune()` y pulsa **Ejecutar**. Autoriza permisos.
    - Usa **ese mismo Sheet** (`SpreadsheetApp.getActiveSpreadsheet()`); **no crea otro archivo**.
-   - Crea/actualiza las 9 pestañas sin borrar datos existentes.
+   - Crea/actualiza las 20 pestañas sin borrar datos existentes.
    - Migra automáticamente datos de una versión anterior (`Students`, `Lessons`, `Enrollments`).
-   - Crea las carpetas en Drive `Lune Nailss Spa / Videos / Materiales / Imagenes`.
+   - Crea las carpetas en Drive `Lune Nailss Spa / Videos / Materiales / Imagenes / Entregas`; las entregas de prácticas quedan privadas.
    - Privatiza los videos de Drive ya registrados y sincroniza a las alumnas activas.
    - Crea la cuenta `admin` a partir de las **Propiedades del script** (no hay contraseñas escritas en el código).
 4. Antes de ejecutar `setupLune()`, abre **Configuración del proyecto → Propiedades del script** y agrega:
@@ -46,7 +75,7 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
    ```js
    var API_URL = 'https://script.google.com/macros/s/TU_ID/exec';
    ```
-7. Sube los 4 archivos externos (`index.html`, `student.html`, `admin.html`, `styles.css`) a GitHub Pages / Netlify / Vercel / tu hosting.
+7. Sube los HTML, `styles.css`, `app.webmanifest`, `service-worker.js`, `pwa-register.js` y la carpeta `icons/` a GitHub Pages / Netlify / Vercel / tu hosting. Mantén todos juntos en la misma carpeta para habilitar la instalación en dispositivos.
 
 ### Cuentas y seguridad
 

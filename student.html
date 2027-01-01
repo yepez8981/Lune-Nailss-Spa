@@ -1,16 +1,21 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF7F3">
   <title>Panel de Alumna | Lune Nailss Spa</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
+  <script src="pwa-register.js" defer></script>
 </head>
 <body>
 <div class="lune-loader" id="luneLoader" role="status" aria-live="polite"><div class="lune-loader-ring" aria-hidden="true"></div><p id="luneLoaderText">Cargando tu espacio...</p></div>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbzIdnOwTJGuXDFN9pNbj9JbZpCBFaPhTyzJlsCM1lPyu6OxzRIfPUR_9CZ6cIXa4cfb/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbxaPXgvkRYZRgBuIsf6VQ_w2iWooggS0T2OiLXo5ccFzZY4Jv8blsW6sPfcJDhttkc/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
@@ -73,7 +78,7 @@
   </form>
 
   <div class="auth-switch" id="authSwitch">
-  ¿Aún no tienes cuenta <a href="#" id="toggleRegister">Regístrate aquí</a>
+  ¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>
   </div>
   <div class="role-switch">
   <span class="role-switch-label">Elige tu espacio</span>
@@ -105,10 +110,40 @@
 
   <div class="tabs">
   <button class="tab-btn active" data-tab="clases">Mis masterclasses</button>
+  <button class="tab-btn" data-tab="envivo">Masterclasses en vivo</button>
+  <button class="tab-btn" data-tab="comunidad">Comunidad</button>
   <button class="tab-btn" data-tab="certificados">Mis certificados</button>
+  <button class="tab-btn" data-tab="pasaporte">Pasaporte de habilidades</button>
+  <button class="tab-btn" data-tab="portafolio">Portafolio</button>
+  <button class="tab-btn" data-tab="notificaciones">Avisos</button>
   <button class="tab-btn" data-tab="pagos">Mis pagos</button>
   <button class="tab-btn" data-tab="cuenta">Mi cuenta</button>
   </div>
+
+  <section class="tab-panel" id="tab-envivo">
+  <div class="card">
+    <h3>Masterclasses en vivo</h3>
+    <p class="muted-sm" style="margin:6px 0 18px">El enlace de acceso se habilita aquí solo si tu sesión está activa y tienes una inscripción pagada y activa en la masterclass correspondiente.</p>
+    <div id="liveSessionsBox"><div class="loading">Cargando sesiones en vivo...</div></div>
+  </div>
+  </section>
+
+  <section class="tab-panel" id="tab-comunidad">
+  <div class="card chat-card">
+    <div class="chat-heading">
+      <div><p class="eyebrow no-line-after">Aprende acompañada</p><h3 style="margin-top:5px">Comunidad de la masterclass</h3></div>
+      <div class="field chat-course-field"><label for="studentChatCourse">Masterclass</label><select id="studentChatCourse"></select></div>
+      <div class="field chat-course-field"><label for="studentChatCohort">Grupo</label><select id="studentChatCohort"><option value="">Conversación general</option></select></div>
+    </div>
+    <p class="muted-sm" style="margin:8px 0 16px">Comparte dudas y avances con tus compañeras y la profesora. Mantén tus mensajes relacionados con la clase y el aprendizaje.</p>
+    <div class="chat-messages" id="studentChatMessages" role="log" aria-live="polite" aria-label="Conversación de la masterclass"><div class="loading">Selecciona una masterclass para abrir la conversación.</div></div>
+    <form id="studentChatForm" class="chat-compose">
+      <div class="field"><label for="studentChatBody">Tu mensaje</label><textarea id="studentChatBody" rows="2" maxlength="2000" required placeholder="Escribe tu pregunta o comparte tu avance…"></textarea><div class="field-hint">Hasta 2,000 caracteres. El chat se actualiza automáticamente.</div></div>
+      <button class="btn btn-primary" type="submit" id="studentChatSend">Enviar mensaje</button>
+    </form>
+    <div class="form-msg" id="studentChatMsg" aria-live="polite"></div>
+  </div>
+  </section>
 
   <section class="tab-panel active" id="tab-clases">
   <div class="panel-grid">
@@ -135,6 +170,12 @@
   <section class="tab-panel" id="tab-certificados">
   <div id="certList" class="grid-3"><div class="loading">Cargando...</div></div>
   </section>
+
+  <section class="tab-panel" id="tab-pasaporte"><div class="card"><div class="eyebrow">Competencias demostradas</div><h3>Pasaporte de habilidades</h3><p class="muted-sm" style="margin:6px 0 16px">Avance basado en rúbricas aplicadas a tus prácticas aprobadas.</p><div class="skill-passport-grid" id="skillPassportGrid"></div></div></section>
+
+  <section class="tab-panel" id="tab-portafolio"><div class="card"><div class="eyebrow">Tu trabajo profesional</div><h3>Portafolio de prácticas</h3><p class="muted-sm" style="margin:6px 0 12px">Solo las prácticas aprobadas se pueden publicar. Cada publicación requiere tu consentimiento y se puede retirar cuando quieras.</p><div class="portfolio-share" id="portfolioShare"></div><section class="evolution-panel" id="practiceEvolution"></section><div class="portfolio-practice-list" id="portfolioPracticeList"></div></div></section>
+
+  <section class="tab-panel" id="tab-notificaciones"><div class="card"><div class="chat-heading"><div><div class="eyebrow">Actividad de tu formación</div><h3>Avisos y actualizaciones</h3></div><button type="button" class="btn btn-outline btn-sm" id="markStudentNotificationsRead">Marcar como leídos</button></div><div class="notification-list" id="studentNotifications"></div></div></section>
 
   <section class="tab-panel" id="tab-pagos">
   <div class="card">
@@ -196,8 +237,21 @@
   </section>
   </main>
 
-  <a class="help-fab" id="helpFab" href="index.html#contacto" title="¿Necesitas ayuda Escríbenos" style="display:none">
-  <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda</span>
+  <div class="chat-float" id="studentChatFloat" style="display:none">
+    <button class="chat-float-launch" id="studentChatLaunch" type="button" aria-expanded="false" aria-controls="studentChatPopup">
+      <span aria-hidden="true">☾</span><span>Comunidad</span><span class="chat-unread" id="studentChatUnread" aria-label="Mensajes nuevos" style="display:none">0</span>
+    </button>
+    <section class="chat-float-popup" id="studentChatPopup" aria-label="Chat de la masterclass" style="display:none">
+      <header class="chat-float-head"><div><p class="eyebrow no-line-after">Lune · Comunidad</p><strong>Chat de masterclass</strong></div><button type="button" class="chat-float-close" id="studentChatClose" aria-label="Cerrar chat">×</button></header>
+      <div class="chat-float-tools"><label class="sr-only" for="studentChatFloatCourse">Masterclass</label><select id="studentChatFloatCourse"></select><label class="sr-only" for="studentChatFloatCohort">Grupo</label><select id="studentChatFloatCohort"><option value="">General</option></select><button type="button" class="chat-notify-btn" id="studentChatNotify">Activar avisos</button></div>
+      <div class="chat-messages chat-float-messages" id="studentChatFloatMessages" role="log" aria-live="polite" aria-label="Mensajes nuevos de la masterclass"></div>
+      <form id="studentChatFloatForm" class="chat-compose chat-float-compose"><label class="sr-only" for="studentChatFloatBody">Tu mensaje</label><textarea id="studentChatFloatBody" rows="2" maxlength="2000" required placeholder="Escribe tu mensaje…"></textarea><button class="btn btn-primary" type="submit" id="studentChatFloatSend" aria-label="Enviar mensaje">Enviar</button></form>
+      <div class="form-msg" id="studentChatFloatMsg" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <a class="help-fab" id="helpFab" href="index.html#contacto" title="¿Necesitas ayuda? Escríbenos" style="display:none">
+  <span class="fab-icon">✦</span><span class="fab-text">¿Necesitas ayuda?</span>
   </a>
   <!-- Modal de inscripción / pago dentro del panel -->
   <div class="modal-backdrop" id="payModalBackdrop">
@@ -244,6 +298,16 @@
     var selectedCourseId = '';
     var activeSession = null;
     var openModules = {};
+    var studentChatTimer = null;
+    var studentChatRequest = 0;
+    var studentChatFloatingOpen = false;
+    var studentChatStateLoaded = false;
+    var studentChatStateUserId = '';
+    var studentChatKnownIds = {};
+    var studentChatUnreadCount = 0;
+    var studentChatNotificationsEnabled = false;
+    var sessionNoteTimers = {};
+    var sessionNoteSaveQueues = {};
 
     function byId(id) { return document.getElementById(id); }
     function esc(str) {
@@ -267,11 +331,12 @@
       if (data && data.ok === false) throw new Error(data.error || 'Error en la API');
       return data;
     }
-    function showAuth() { byId('authShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; if (byId('helpFab')) byId('helpFab').style.display = 'none'; }
-    function showDash() { byId('authShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; if (byId('helpFab')) byId('helpFab').style.display = 'inline-flex'; }
+    function showAuth() { studentChatFloatingOpen = false; byId('studentChatPopup').style.display = 'none'; byId('studentChatLaunch').setAttribute('aria-expanded', 'false'); byId('authShell').style.display = 'grid'; byId('dash').style.display = 'none'; byId('logoutBtn').style.display = 'none'; byId('studentChatFloat').style.display = 'none'; if (byId('helpFab')) byId('helpFab').style.display = 'none'; }
+    function showDash() { byId('authShell').style.display = 'none'; byId('dash').style.display = 'block'; byId('logoutBtn').style.display = 'inline-flex'; byId('studentChatFloat').style.display = 'block'; if (byId('helpFab')) byId('helpFab').style.display = 'inline-flex'; }
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
       document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
+      if (tab === 'comunidad' && token) loadStudentChat(true);
     }
 
     function motivational(avg) {
@@ -433,7 +498,7 @@
       var done = !!s.completed;
       return '<div class="session-item' + (activeSession && String(activeSession.id) === String(s.id) ? ' active' : '') + '">' +
         '<button class="session-check' + (done ? ' done' : '') + '" data-toggle="' + esc(s.id) + '" title="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '" aria-label="' + (done ? 'Marcar como no vista' : 'Marcar como completada') + '">✓</button>' +
-        '<div class="session-main"><div class="session-title">' + esc(s.title) + '</div>' +
+        '<div class="session-main"><div class="session-title">' + esc(s.title) + (s.is_final_challenge ? ' <span class="final-challenge-badge">Reto final</span>' : '') + '</div>' +
           (s.description ? '<div class="session-sub">' + esc(s.description) + '</div>' : '') +
           '<div class="session-sub">' + (s.duration_min ? s.duration_min + ' min ' : '') + '<span class="session-status">' + (done ? 'Vista ✓' : 'Por ver') + '</span></div>' +
         '</div>' +
@@ -490,17 +555,33 @@
     }
 
     function renderSessionExtras(s) {
-      var note = localGet('note_' + s.id, '');
-      var items = localGet('checklist_' + s.id, null);
+      var serverNote = (DB.student_notes || []).find(function (r) { return String(r.session_id) === String(s.id); });
+      var dirtyLocal = !!localGet('note_dirty_' + s.id, false);
+      var note = serverNote && !dirtyLocal ? String(serverNote.notes || '') : localGet('note_' + s.id, serverNote ? String(serverNote.notes || '') : '');
+      var items = null;
+      if (serverNote && !dirtyLocal) { try { items = JSON.parse(String(serverNote.checklist_json || '[]')); } catch (e) { items = []; } }
+      else items = localGet('checklist_' + s.id, null);
       if (!Array.isArray(items)) items = [
         { text: 'Preparar mi espacio de trabajo', done: false },
         { text: 'Tener herramientas y esmaltes listos', done: false },
         { text: 'Ver la clase con calma', done: false }
       ];
+      var latestPractice = (DB.practice_submissions || []).filter(function (r) { return String(r.session_id) === String(s.id); })
+        .sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0];
+      var practiceLabel = latestPractice ? ({ submitted: 'En revisión', needs_revision: 'Necesita ajustes', approved: 'Aprobada' }[String(latestPractice.status)] || 'Enviada') : 'Aún no enviaste tu práctica';
+      var practiceLocked = latestPractice && ['submitted', 'approved'].indexOf(String(latestPractice.status)) !== -1;
+      var annotationHtml = '', annotationMarkers = '';
+      if (latestPractice && latestPractice.annotation_json) {
+        var practiceAnnotations = []; try { practiceAnnotations = JSON.parse(String(latestPractice.annotation_json)); } catch (e) {}
+        if (Array.isArray(practiceAnnotations) && practiceAnnotations.length) {
+          annotationMarkers = practiceAnnotations.map(function (a, i) { return '<span class="student-practice-pin" style="left:' + Number(a.x) + '%;top:' + Number(a.y) + '%">' + (i + 1) + '</span>'; }).join('');
+          annotationHtml = '<div class="student-practice-annotations"><strong>Marcas de tu instructora</strong>' + practiceAnnotations.map(function (a, i) { return '<div><span>' + (i + 1) + '</span><p>' + esc(a.text || '') + '</p></div>'; }).join('') + '</div>';
+        }
+      }
       return '<div class="session-extras" id="sessionExtras">' +
         '<div class="extras-box"><h4>✎ Mis notas de esta clase</h4>' +
-          '<textarea id="sessionNote" placeholder="Anota técnicas, productos o dudas para repasar...">' + esc(note) + '</textarea>' +
-          '<div class="notes-saved" id="notesSaved">Se guarda sola en este dispositivo ✦</div></div>' +
+          '<textarea id="sessionNote" maxlength="10000" placeholder="Anota técnicas, productos o dudas para repasar...">' + esc(note) + '</textarea>' +
+          '<div class="notes-saved" id="notesSaved">' + (serverNote ? '✓ Sincronizada con tu cuenta' : 'Se guardará en tu cuenta y en este dispositivo') + '</div></div>' +
         '<div class="extras-box"><h4>✦ Checklist de materiales</h4>' +
           '<ul class="checklist">' + items.map(function (it, i) {
             return '<li class="checklist-item' + (it.done ? ' checked' : '') + '">' +
@@ -509,36 +590,187 @@
           }).join('') + '</ul>' +
           (s.material_url ? '<p class="muted-sm" style="margin-bottom:10px"><a href="' + esc(s.material_url) + '" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:underline">Abrir material de la clase ↗</a></p>' : '') +
           '<div class="checklist-add"><input id="checklistNew" type="text" placeholder="Agregar utensilio..." maxlength="80">' +
-          '<button type="button" id="checklistAddBtn">+ Agregar</button></div></div></div>';
+          '<button type="button" id="checklistAddBtn">+ Agregar</button></div></div>' +
+        '<div class="extras-box practice-box"><div class="practice-heading"><div><h4>✦ Entrega de práctica</h4><span class="badge ' + esc(latestPractice ? latestPractice.status : 'pending') + '">' + esc(practiceLabel) + '</span></div>' +
+          (latestPractice ? '<span class="muted-sm">' + esc(latestPractice.submitted_at || '') + '</span>' : '') + '</div>' +
+          (latestPractice ? '<div class="student-practice-photo-wrap"><img class="practice-preview" id="practicePhotoPreview" alt="Foto de tu práctica enviada" style="display:none"><div class="student-practice-markers">' + annotationMarkers + '</div></div>' + annotationHtml : '') +
+          (latestPractice && latestPractice.feedback ? '<div class="practice-feedback"><strong>Comentario de la profesora</strong><p>' + esc(latestPractice.feedback) + '</p></div>' : '') +
+          (practiceLocked ? '<p class="muted-sm" style="margin-top:12px">' + (latestPractice.status === 'approved' ? 'Tu trabajo quedó aprobado. ¡Muy bien hecho!' : 'Tu profesora revisará esta entrega. Te avisaremos cuando deje comentarios.') + '</p>' :
+            '<form id="practiceForm" class="practice-form"><div class="field"><label for="practiceNote">Cuéntale a tu profesora sobre esta práctica (opcional)</label><textarea id="practiceNote" rows="2" maxlength="1500" placeholder="Qué técnica practicaste, qué te resultó difícil…">' + esc(latestPractice ? latestPractice.note || '' : '') + '</textarea></div>' +
+            '<div class="field"><label for="practicePhoto">Foto de tu trabajo *</label><input id="practicePhoto" type="file" accept="image/jpeg,image/png,image/webp" required><div class="field-hint">La foto se comprime antes de subirla y solo la verán tú y el equipo de tu masterclass.</div></div>' +
+            '<button class="btn btn-outline btn-sm" id="practiceSubmitBtn" type="submit">' + (latestPractice ? 'Enviar corrección' : 'Enviar práctica') + '</button><div class="form-msg" id="practiceMsg"></div></form>') +
+        '</div></div>';
     }
     function bindSessionExtras(s) {
       var note = byId('sessionNote');
       if (note) note.addEventListener('input', function () {
         localSet('note_' + s.id, note.value);
+        localSet('note_dirty_' + s.id, true);
         var saved = byId('notesSaved');
-        if (saved) { saved.textContent = '✓ Nota guardada'; setTimeout(function () { if (byId('notesSaved')) byId('notesSaved').textContent = 'Se guarda sola en este dispositivo ✦'; }, 1600); }
+        if (saved) saved.textContent = 'Guardando en tu cuenta…';
+        clearTimeout(sessionNoteTimers[String(s.id)]);
+        var items = getSessionChecklist(s);
+        sessionNoteTimers[String(s.id)] = setTimeout(function () { saveSessionNotes(s, note.value, items); }, 700);
       });
+      var initialNote = note ? note.value : '';
+      var serverRecord = (DB.student_notes || []).find(function (r) { return String(r.session_id) === String(s.id); });
+      var dirtyLocal = !!localGet('note_dirty_' + s.id, false);
+      var initialItems = null;
+      if (serverRecord && !dirtyLocal) { try { initialItems = JSON.parse(String(serverRecord.checklist_json || '[]')); } catch (e) { initialItems = []; } }
+      if (!Array.isArray(initialItems)) initialItems = getSessionChecklist(s);
+      var serverNote = !!serverRecord;
+      localSet('checklist_' + s.id, initialItems);
+      if (!serverNote || dirtyLocal) saveSessionNotes(s, initialNote, initialItems);
       var box = byId('sessionExtras');
       if (box) box.querySelectorAll('[data-check]').forEach(function (cb) {
         cb.addEventListener('change', function () {
-          var items = localGet('checklist_' + s.id, []) || [];
+          clearTimeout(sessionNoteTimers[String(s.id)]);
+          var items = getSessionChecklist(s);
           var idx = Number(cb.getAttribute('data-check'));
-          if (items[idx]) { items[idx].done = cb.checked; localSet('checklist_' + s.id, items); }
+          if (items[idx]) { items[idx].done = cb.checked; localSet('checklist_' + s.id, items); localSet('note_dirty_' + s.id, true); saveSessionNotes(s, note ? note.value : '', items); }
           cb.closest('.checklist-item').classList.toggle('checked', cb.checked);
         });
       });
       var addBtn = byId('checklistAddBtn');
       if (addBtn) addBtn.addEventListener('click', function () {
+        clearTimeout(sessionNoteTimers[String(s.id)]);
         var inp = byId('checklistNew');
         var text = inp ? String(inp.value || '').trim() : '';
         if (!text) return;
-        var items = localGet('checklist_' + s.id, null);
+        var items = getSessionChecklist(s);
         if (!Array.isArray(items)) items = [{ text: 'Preparar mi espacio de trabajo', done: false }, { text: 'Tener herramientas y esmaltes listos', done: false }, { text: 'Ver la clase con calma', done: false }];
         items.push({ text: text, done: false });
         localSet('checklist_' + s.id, items);
+        localSet('note_dirty_' + s.id, true);
+        saveSessionNotes(s, note ? note.value : '', items);
         var wrap = byId('sessionExtras');
         if (wrap) { wrap.innerHTML = renderSessionExtras(s); bindSessionExtras(s); var ni = byId('checklistNew'); if (ni) ni.focus(); }
       });
+      var practiceForm = byId('practiceForm');
+      if (practiceForm) practiceForm.addEventListener('submit', function (e) { submitPracticeFromClass(e, s); });
+      if (latestPracticePhotoId(s)) loadPracticePhotoInto(byId('practicePhotoPreview'), latestPracticePhotoId(s));
+    }
+
+    function getSessionChecklist(s) {
+      var localItems = localGet('checklist_' + s.id, null);
+      if (Array.isArray(localItems)) return localItems;
+      var serverNote = (DB.student_notes || []).find(function (r) { return String(r.session_id) === String(s.id); });
+      var items = null;
+      if (serverNote) { try { items = JSON.parse(String(serverNote.checklist_json || '[]')); } catch (e) { items = []; } }
+      else items = localGet('checklist_' + s.id, null);
+      return Array.isArray(items) ? items : [
+        { text: 'Preparar mi espacio de trabajo', done: false },
+        { text: 'Tener herramientas y esmaltes listos', done: false },
+        { text: 'Ver la clase con calma', done: false }
+      ];
+    }
+
+    async function saveSessionNotes(s, notes, checklist) {
+      var saved = byId('notesSaved');
+      notes = String(notes || '').slice(0, 10000);
+      checklist = Array.isArray(checklist) ? checklist.slice(0, 80) : [];
+      localSet('note_' + s.id, notes);
+      localSet('checklist_' + s.id, checklist);
+      localSet('note_dirty_' + s.id, true);
+      var revision = JSON.stringify({ notes: notes, checklist: checklist });
+      var pending = sessionNoteSaveQueues[String(s.id)] || Promise.resolve();
+      var save = pending.catch(function () {}).then(function () {
+        return api('saveStudentNotes', {
+          course_id: s.course_id,
+          session_id: s.id,
+          notes: notes,
+          checklist: checklist
+        }, token);
+      });
+      sessionNoteSaveQueues[String(s.id)] = save.catch(function () {});
+      try {
+        var result = await save;
+        DB.student_notes = DB.student_notes || [];
+        var idx = DB.student_notes.findIndex(function (r) { return String(r.session_id) === String(s.id); });
+        if (idx === -1) DB.student_notes.push(result.note);
+        else DB.student_notes[idx] = result.note;
+        var currentRevision = JSON.stringify({ notes: localGet('note_' + s.id, ''), checklist: localGet('checklist_' + s.id, []) });
+        if (currentRevision === revision) localSet('note_dirty_' + s.id, false);
+        if (saved) saved.textContent = currentRevision === revision ? '✓ Sincronizada con tu cuenta' : 'Hay cambios nuevos por sincronizar…';
+      } catch (err) {
+        if (saved) saved.textContent = 'Guardada en este dispositivo; sincronización pendiente';
+      }
+    }
+
+    function latestPracticePhotoId(s) {
+      var row = (DB.practice_submissions || []).filter(function (r) { return String(r.session_id) === String(s.id); })
+        .sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0];
+      return row ? String(row.photo_file_id || '') : '';
+    }
+
+    async function loadPracticePhotoInto(image, submissionId) {
+      if (!image || !submissionId) return;
+      try {
+        var row = (DB.practice_submissions || []).find(function (r) { return String(r.photo_file_id) === String(submissionId); });
+        if (!row) return;
+        var result = await api('getPracticePhoto', { submission_id: row.id }, token);
+        image.src = result.data_url;
+        image.style.display = 'block';
+      } catch (e) { image.style.display = 'none'; }
+    }
+
+    function compressPracticePhoto(file) {
+      return new Promise(function (resolve, reject) {
+        if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type || '')) { reject(new Error('Selecciona una foto JPG, PNG o WebP.')); return; }
+        if (file.size > 15 * 1024 * 1024) { reject(new Error('La foto original debe pesar menos de 15 MB.')); return; }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          var ctx = canvas.getContext('2d');
+          if (!ctx) { URL.revokeObjectURL(url); reject(new Error('No se pudo preparar la foto.')); return; }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (blob) {
+            if (!blob) { reject(new Error('No se pudo comprimir la foto.')); return; }
+            if (blob.size > 2600000) { reject(new Error('La foto comprimida supera el límite de 2.6 MB. Elige otra imagen.')); return; }
+            var reader = new FileReader();
+            reader.onload = function () { resolve({ mime: 'image/jpeg', base64: String(reader.result || '').split(',')[1] || '' }); };
+            reader.onerror = function () { reject(new Error('No se pudo leer la foto comprimida.')); };
+            reader.readAsDataURL(blob);
+          }, 'image/jpeg', 0.78);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('No se pudo abrir la foto seleccionada.')); };
+        img.src = url;
+      });
+    }
+
+    async function submitPracticeFromClass(e, s) {
+      e.preventDefault();
+      var fileInput = byId('practicePhoto');
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) { setMsg('practiceMsg', 'Selecciona una foto de tu práctica.', 'error'); return; }
+      var button = byId('practiceSubmitBtn');
+      button.disabled = true;
+      setMsg('practiceMsg', 'Comprimiendo y enviando tu práctica…', '');
+      try {
+        var photo = await compressPracticePhoto(file);
+        await api('submitPractice', {
+          course_id: s.course_id,
+          session_id: s.id,
+          note: byId('practiceNote').value,
+          photo_mime: photo.mime,
+          photo_base64: photo.base64
+        }, token);
+        await loadDashboard();
+        selectedCourseId = String(s.course_id);
+        var course = (DB.courses || []).find(function (c) { return String(c.id) === String(s.course_id); });
+        activeSession = course && (course.lessons || []).find(function (lesson) { return String(lesson.id) === String(s.id); }) || s;
+        switchTab('clases');
+        renderCourseList();
+        renderCourseDetail();
+      } catch (err) {
+        setMsg('practiceMsg', err.message || 'No se pudo enviar tu práctica.', 'error');
+        button.disabled = false;
+      }
     }
 
     function renderPlayer() {
@@ -569,6 +801,10 @@
     function renderCourseDetail() {
       var course = (DB.courses || []).find(function (c) { return String(c.id) === String(selectedCourseId); });
       if (!course) return;
+      var finalSession = (course.lessons || []).find(function (s) { return s.is_final_challenge === true || String(s.is_final_challenge).toLowerCase() === 'true'; });
+      var finalPractice = finalSession ? (DB.practice_submissions || []).filter(function (p) { return String(p.session_id) === String(finalSession.id); }).sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0] : null;
+      var finalPassed = !!(finalPractice && String(finalPractice.status) === 'approved');
+      var finalChallengeHtml = finalSession ? '<div class="final-challenge-status ' + (finalPassed ? 'passed' : '') + '"><span aria-hidden="true">' + (finalPassed ? '✓' : '✦') + '</span><div><strong>Reto final de graduación</strong><p>' + (finalPassed ? 'Aprobado. Ya cumpliste este requisito para tu certificado.' : 'Completa la práctica de «' + esc(finalSession.title) + '» y espera la aprobación de tu instructora.') + '</p></div></div>' : '';
       var certHtml = '';
       if (course.certificate) {
         certHtml = '<div class="diploma-preview" style="margin-top:20px">' +
@@ -583,9 +819,11 @@
           '<div class="progress"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
           '<p class="muted-sm" style="margin-top:10px">Completa todas las sesiones para recibir tu certificado ✦</p></div>';
       }
+      certHtml += finalChallengeHtml;
       var remaining = Math.max(0, Number(course.progress.total||0) - Number(course.progress.completed||0));
-      var progressMsg = course.progress.percent >= 100 ? '¡Masterclass completada! Tu certificado te espera ✦'
-        : (remaining === 1 ? 'Te falta solo 1 sesión para completar esta masterclass ✦' : 'Te faltan ' + remaining + ' sesiones. Tú puedes ☾');
+      var progressMsg = course.progress.percent >= 100 && finalSession && !finalPassed ? 'Completaste las clases. Falta aprobar tu reto final para recibir el certificado.'
+        : (course.progress.percent >= 100 ? '¡Masterclass completada! Tu certificado te espera ✦'
+        : (remaining === 1 ? 'Te falta solo 1 sesión para completar esta masterclass ✦' : 'Te faltan ' + remaining + ' sesiones. Tú puedes ☾'));
       byId('courseDetail').innerHTML =
         '<p class="eyebrow no-line-after">' + esc(course.category || 'Masterclass') + '</p>' +
         '<h2 style="margin:8px 0 10px">' + esc(course.title) + '</h2>' +
@@ -714,21 +952,34 @@
     function renderNextUp() {
       var card = byId('nextUpCard');
       var courses = DB.courses || [];
-      var pick = null, pickCourse = null, pickModule = '';
+      var pick = null, pickCourse = null, pickModule = '', pickAction = 'class';
+      function chooseSession(course, session, action) {
+        if (!session) return false;
+        pick = session; pickCourse = course; pickAction = action || 'class'; pickModule = '';
+        (course.modules || []).some(function (m) { return (m.stages || []).some(function (st) { return (st.sessions || []).some(function (s) { return String(s.id) === String(session.id); }) && (pickModule = m.title, true); }); });
+        return true;
+      }
       for (var i=0;i<courses.length;i++) {
-        var c = courses[i]; var list = (c.lessons||[]);
+        var c = courses[i], list = (c.lessons || []);
+        var correction = (DB.practice_submissions || []).filter(function (p) { return String(p.course_id) === String(c.id) && String(p.status) === 'needs_revision'; }).sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0];
+        if (correction) {
+          var correctionSession = list.find(function (s) { return String(s.id) === String(correction.session_id); });
+          if (chooseSession(c, correctionSession, 'revision')) break;
+        }
         for (var j=0;j<list.length;j++) {
           if (!list[j].completed) {
-            pick = list[j]; pickCourse = c;
-            (c.modules || []).some(function (m) {
-              return (m.stages || []).some(function (st) {
-                return (st.sessions || []).some(function (s) { return String(s.id) === String(pick.id); }) && (pickModule = m.title, true);
-              });
-            });
+            chooseSession(c, list[j], list[j].is_final_challenge ? 'final' : 'class');
             break;
           }
         }
         if (pick) break;
+      }
+      if (!pick) {
+        for (var f=0; f<courses.length; f++) {
+          var finalSession = (courses[f].lessons || []).find(function (s) { return s.is_final_challenge === true || String(s.is_final_challenge).toLowerCase() === 'true'; });
+          var passed = finalSession && (DB.practice_submissions || []).some(function (p) { return String(p.session_id) === String(finalSession.id) && String(p.status) === 'approved'; });
+          if (finalSession && !passed) { chooseSession(courses[f], finalSession, 'final'); break; }
+        }
       }
       if (!pick || !pickCourse) {
         if (!courses.length) { card.style.display='none'; return; }
@@ -743,12 +994,12 @@
       card.style.display='block';
       card.className = 'next-hero';
       card.innerHTML = '<div class="next-hero-inner"><div class="next-hero-copy">' +
-        '<p class="eyebrow no-line-after">Continúa donde te quedaste ☾</p>' +
+        '<p class="eyebrow no-line-after">' + (pickAction === 'revision' ? 'Siguiente paso · corregir práctica' : (pickAction === 'final' ? 'Siguiente paso · reto de graduación' : 'Continúa donde te quedaste ☾')) + '</p>' +
         '<h2>' + esc(pick.title) + '</h2>' +
         '<div class="next-course">' + esc(pickCourse.title) + '</div>' +
         (pickModule ? '<div class="next-module">Módulo: ' + esc(pickModule) + '</div>' : '') +
         '</div><div class="next-hero-actions">' +
-        '<button class="btn btn-gold" id="continueBtn">Continuar clase →</button>' +
+        '<button class="btn btn-gold" id="continueBtn">' + (pickAction === 'revision' ? 'Reenviar corrección →' : (pickAction === 'final' ? 'Abrir reto final →' : 'Continuar clase →')) + '</button>' +
         '<span class="muted-sm">Tu progreso: ' + pickCourse.progress.percent + '%</span></div></div>';
       var cb = byId('continueBtn'); if (cb) cb.addEventListener('click', function(){
         selectedCourseId = String(pickCourse.id);
@@ -803,6 +1054,299 @@
       }).join('') : '<tr><td colspan="5" class="empty">Aún no has enviado solicitudes.</td></tr>';
     }
 
+    function renderSkillPassport() {
+      var skills = DB.skill_passport || [];
+      byId('skillPassportGrid').innerHTML = skills.length ? skills.map(function (s) { return '<article class="skill-passport-card"><div class="skill-passport-head"><h4>' + esc(s.name) + '</h4><span class="badge">' + esc(s.level) + '</span></div><div class="progress"><div class="progress-bar" style="width:' + Math.max(0, Math.min(100, Number(s.percent || 0))) + '%"></div></div><div class="progress-row"><span>' + Number(s.evidence_count || 0) + ' evaluaciones</span><strong>' + Number(s.percent || 0) + '%</strong></div></article>'; }).join('') : '<div class="empty">Tus competencias aparecerán aquí cuando tu instructora evalúe tus prácticas aprobadas.</div>';
+    }
+
+    function renderPortfolio() {
+      var approved = (DB.practice_submissions || []).filter(function (p) { return String(p.status) === 'approved'; });
+      var chronological = approved.slice().sort(function (a, b) { return String(a.submitted_at || '').localeCompare(String(b.submitted_at || '')); });
+      byId('portfolioShare').innerHTML = DB.portfolio_url ? '<p class="muted-sm">Tu enlace de portafolio está activo.</p><div class="portfolio-url"><a href="' + esc(DB.portfolio_url) + '" target="_blank" rel="noopener">Abrir portafolio público ↗</a><button type="button" class="btn btn-ghost btn-sm" id="copyPortfolioLink">Copiar enlace</button></div>' : '<p class="muted-sm">El enlace se crea al publicar tu primer trabajo.</p>';
+      var evolution = byId('practiceEvolution');
+      if (chronological.length > 1 && String(chronological[0].id) !== String(chronological[chronological.length - 1].id)) {
+        var first = chronological[0], recent = chronological[chronological.length - 1];
+        evolution.innerHTML = '<div class="evolution-heading"><div><p class="eyebrow no-line-after">Tu progreso en imágenes</p><h4>De tus primeros pasos a hoy</h4></div><span class="muted-sm">Comparación privada para ti</span></div><div class="evolution-comparison"><figure><img id="evolutionFirstPhoto" alt="Tu primera práctica aprobada" loading="lazy"><figcaption><strong>Primer trabajo aprobado</strong><span>' + esc(first.course_title || '') + ' · ' + esc(first.session_title || '') + '</span></figcaption></figure><span class="evolution-arrow" aria-hidden="true">→</span><figure><img id="evolutionRecentPhoto" alt="Tu práctica aprobada más reciente" loading="lazy"><figcaption><strong>Trabajo más reciente</strong><span>' + esc(recent.course_title || '') + ' · ' + esc(recent.session_title || '') + '</span></figcaption></figure></div>';
+        [[first, 'evolutionFirstPhoto'], [recent, 'evolutionRecentPhoto']].forEach(function (pair) { api('getPracticePhoto', { submission_id: pair[0].id }, token).then(function (res) { var img = byId(pair[1]); if (img && res.data_url) img.src = res.data_url; }).catch(function () {}); });
+      } else {
+        evolution.innerHTML = '<div class="evolution-empty"><span aria-hidden="true">✧</span><p>Tu comparación de progreso aparecerá cuando tengas dos prácticas aprobadas.</p></div>';
+      }
+      byId('portfolioPracticeList').innerHTML = approved.length ? approved.map(function (p) { var isVisible = p.portfolio_visible === true || String(p.portfolio_visible).toLowerCase() === 'true'; return '<article class="portfolio-practice"><img id="portfolioPhoto-' + esc(p.id) + '" alt="Vista de tu práctica" loading="lazy"><div><span class="muted-sm">' + esc(p.course_title || '') + ' · ' + esc(p.session_title || '') + '</span><h4>' + esc(p.portfolio_title || p.session_title || 'Trabajo aprobado') + '</h4><p class="muted-sm">' + esc(p.portfolio_description || p.feedback || '') + '</p><button type="button" class="btn ' + (isVisible ? 'btn-outline' : 'btn-primary') + ' btn-sm" data-portfolio-toggle="' + esc(p.id) + '" data-visible="' + (isVisible ? 'true' : 'false') + '">' + (isVisible ? 'Retirar del portafolio' : 'Publicar con mi consentimiento') + '</button></div></article>'; }).join('') : '<div class="empty">Cuando aprueben una práctica, podrás elegir si la agregas a tu portafolio.</div>';
+      approved.forEach(function (p) { api('getPracticePhoto', { submission_id: p.id }, token).then(function (res) { var img = byId('portfolioPhoto-' + p.id); if (img && res.data_url) img.src = res.data_url; }).catch(function () {}); });
+      byId('portfolioPracticeList').querySelectorAll('[data-portfolio-toggle]').forEach(function (button) { button.addEventListener('click', function () { var visible = button.getAttribute('data-visible') === 'true'; if (!visible && !confirm('¿Autorizas publicar tu nombre y esta práctica en tu portafolio? Cualquier persona con el enlace podrá verla. Puedes retirarla cuando quieras.')) return; var p = approved.find(function (x) { return String(x.id) === button.getAttribute('data-portfolio-toggle'); }); api('studentSetPortfolioVisibility', { submission_id: button.getAttribute('data-portfolio-toggle'), visible: !visible, consent: !visible, title: p && (p.portfolio_title || p.session_title), description: p && (p.portfolio_description || p.feedback || '') }, token).then(loadDashboard).catch(function (err) { alert(err.message || err); }); }); });
+      var copy = byId('copyPortfolioLink'); if (copy) copy.onclick = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(DB.portfolio_url).then(function () { copy.textContent = 'Enlace copiado'; }).catch(function () { prompt('Copia tu enlace:', DB.portfolio_url); }); else prompt('Copia tu enlace:', DB.portfolio_url); };
+    }
+
+    function renderNotifications() {
+      var list = DB.notifications || [];
+      byId('studentNotifications').innerHTML = list.length ? list.map(function (n) { var unread = n.is_read !== true && String(n.is_read).toLowerCase() !== 'true'; return '<article class="notification-item ' + (unread ? 'unread' : '') + '"><div><strong>' + esc(n.title) + '</strong><p>' + esc(n.body) + '</p><time>' + esc(n.created_at || '') + '</time></div>' + (n.target_url ? '<a class="btn btn-ghost btn-sm" href="' + esc(n.target_url) + '">Abrir</a>' : '') + '</article>'; }).join('') : '<div class="empty">Todavía no tienes avisos.</div>';
+    }
+
+    function formatLiveDate(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      var d = new Date(s.replace(' ', 'T'));
+      if (isNaN(d.getTime())) return s;
+      try {
+        var txt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+        return txt.charAt(0).toUpperCase() + txt.slice(1);
+      } catch (e) { return s; }
+    }
+    function safeLiveUrl(url) {
+      var u = String(url || '').trim();
+      return (/^https?:\/\//i.test(u) && !/drive\.google\.com/i.test(u)) ? u : '';
+    }
+    function renderLiveSessions(data) {
+      var box = byId('liveSessionsBox');
+      if (!box) return;
+      var list = (data && data.live_sessions) || [];
+      if (!list.length) {
+        var msg = (data && data.has_enrollment === false)
+          ? 'Tu acceso a las masterclasses en vivo se habilita cuando tengas una masterclass pagada y activa.'
+          : 'Aún no hay sesiones en vivo habilitadas para tu cuenta.';
+        box.innerHTML = '<div class="lune-live-empty">' + esc(msg) + '</div>';
+        return;
+      }
+      box.innerHTML = '<div class="stack">' + list.map(function (a) {
+        var url = safeLiveUrl(a.meeting_url);
+        var date = formatLiveDate(a.event_at);
+        return '<article class="lune-student-live">' +
+          '<div class="lune-student-live-head">' +
+            '<span class="lune-live-badge"><i aria-hidden="true"></i> En vivo</span>' +
+            (date ? '<time>' + esc(date) + '</time>' : '') +
+          '</div>' +
+          '<h4>' + esc(a.title) + '</h4>' +
+          (a.course_title ? '<p class="muted-sm">Masterclass: ' + esc(a.course_title) + '</p>' : '') +
+          (a.summary ? '<p style="margin-top:8px">' + esc(a.summary) + '</p>' : '') +
+          (a.body && a.body !== a.summary ? '<p class="muted-sm" style="margin-top:8px;white-space:pre-line">' + esc(a.body) + '</p>' : '') +
+          (url
+            ? '<div style="margin-top:16px"><a class="btn btn-gold" href="' + esc(url) + '" target="_blank" rel="noopener">Entrar a la sesión en vivo <span aria-hidden="true">→</span></a></div>'
+            : '<p class="muted-sm" style="margin-top:14px">El enlace de acceso aún no ha sido publicado por la instructora.</p>') +
+        '</article>';
+      }).join('') + '</div>';
+    }
+    async function loadLiveSessions() {
+      if (!token) return;
+      try {
+        var data = await api('getStudentLiveSessions', {}, token);
+        renderLiveSessions(data);
+      } catch (err) {
+        renderLiveSessions({ live_sessions: [], has_enrollment: null });
+      }
+    }
+
+    function renderStudentChatCourses() {
+      var courses = DB.courses || [];
+      var selects = [byId('studentChatCourse'), byId('studentChatFloatCourse')];
+      selects.forEach(function (sel) {
+        if (!sel) return;
+        var current = String(sel.value || selectedCourseId || (selects[0] && selects[0].value) || '');
+        sel.innerHTML = courses.length ? courses.map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + esc(c.title || 'Masterclass') + '</option>';
+        }).join('') : '<option value="">Aún no tienes masterclasses activas</option>';
+        if (courses.some(function (c) { return String(c.id) === current; })) sel.value = current;
+        else if (courses.length) sel.value = String(courses[0].id);
+        else sel.value = '';
+      });
+      if (selects[0] && selects[1]) selects[1].value = selects[0].value;
+      renderStudentChatCohorts(selects[0] ? selects[0].value : '');
+      initializeStudentChatState();
+    }
+
+    function renderStudentChatCohorts(courseId, selected) {
+      var cohorts = (DB.cohorts || []).filter(function (c) { return String(c.course_id) === String(courseId); });
+      [byId('studentChatCohort'), byId('studentChatFloatCohort')].forEach(function (sel) {
+        if (!sel) return;
+        var current = selected !== undefined ? selected : sel.value;
+        sel.innerHTML = '<option value="">Conversación general</option>' + cohorts.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
+        sel.value = cohorts.some(function (c) { return String(c.id) === String(current); }) ? current : '';
+      });
+      if (byId('studentChatCohort') && byId('studentChatFloatCohort')) byId('studentChatFloatCohort').value = byId('studentChatCohort').value;
+    }
+
+    function renderStudentChatBox(box, data, keepPosition) {
+      if (!box) return;
+      var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+      var messages = (data && data.messages) || [];
+      if (!messages.length) {
+        box.innerHTML = '<div class="chat-empty">Todavía no hay mensajes. Puedes iniciar la conversación con tu profesora y tus compañeras.</div>';
+        return;
+      }
+      box.innerHTML = messages.map(function (m) {
+        var own = DB.student && String(m.sender_id) === String(DB.student.id);
+        var teacher = m.sender_role !== 'student';
+        return '<article class="chat-message ' + (own ? 'mine' : '') + (teacher ? ' teacher' : '') + '">' +
+          '<div class="chat-message-meta"><strong>' + esc(own ? 'Tú' : m.sender_name) + (teacher ? ' · Profesora' : '') + '</strong><time>' + esc(m.created_at || '') + '</time></div>' +
+          '<div class="chat-message-body">' + esc(m.body || '').replace(/\n/g, '<br>') + '</div>' +
+        '</article>';
+      }).join('');
+      if (!keepPosition || nearBottom) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderStudentChat(data, keepPosition) {
+      renderStudentChatBox(byId('studentChatMessages'), data, keepPosition);
+      renderStudentChatBox(byId('studentChatFloatMessages'), data, keepPosition);
+    }
+
+    function initializeStudentChatState() {
+      if (!DB.student) return;
+      if (studentChatStateLoaded && studentChatStateUserId === String(DB.student.id)) return;
+      studentChatStateLoaded = true;
+      studentChatStateUserId = String(DB.student.id);
+      studentChatKnownIds = localGet('chat_known_ids', {}) || {};
+      studentChatUnreadCount = Number(localGet('chat_unread', 0)) || 0;
+      studentChatNotificationsEnabled = !!localGet('chat_notifications_enabled', false);
+      updateStudentChatBadge();
+      updateStudentChatNotifyButton();
+    }
+
+    function updateStudentChatBadge() {
+      var badge = byId('studentChatUnread');
+      if (!badge) return;
+      badge.textContent = studentChatUnreadCount > 99 ? '99+' : String(studentChatUnreadCount);
+      badge.style.display = studentChatUnreadCount ? 'inline-flex' : 'none';
+      localSet('chat_unread', studentChatUnreadCount);
+    }
+
+    function updateStudentChatNotifyButton() {
+      var button = byId('studentChatNotify');
+      if (!button) return;
+      if (!('Notification' in window)) { button.textContent = 'Avisos no disponibles'; button.disabled = true; return; }
+      button.textContent = studentChatNotificationsEnabled && Notification.permission === 'granted' ? 'Avisos activados' : 'Activar avisos';
+    }
+
+    function markStudentChatRead(courseId, messages) {
+      studentChatKnownIds[String(courseId)] = (messages || []).map(function (m) { return String(m.id); }).slice(-100);
+      studentChatUnreadCount = 0;
+      localSet('chat_known_ids', studentChatKnownIds);
+      updateStudentChatBadge();
+    }
+
+    function notifyStudentChatMessage(message, courseTitle, courseId) {
+      if (!studentChatNotificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        var notice = new Notification('Nuevo mensaje · ' + (courseTitle || 'Masterclass'), {
+          body: String(message.sender_name || 'Participante') + ': ' + String(message.body || '').slice(0, 140),
+          tag: 'lune-chat-' + courseId
+        });
+        notice.onclick = function () { window.focus(); openStudentChatFloat(); notice.close(); };
+      } catch (e) {}
+    }
+
+    function processStudentChatUnread(courseId, data) {
+      var messages = (data && data.messages) || [];
+      var ids = messages.map(function (m) { return String(m.id); });
+      var prior = studentChatKnownIds[String(courseId)];
+      var visible = document.visibilityState !== 'hidden' && (studentChatFloatingOpen || byId('tab-comunidad').classList.contains('active'));
+      if (!Array.isArray(prior)) {
+        studentChatKnownIds[String(courseId)] = ids.slice(-100);
+        localSet('chat_known_ids', studentChatKnownIds);
+      } else if (visible) {
+        markStudentChatRead(courseId, messages);
+      } else {
+        var known = {};
+        prior.forEach(function (id) { known[String(id)] = true; });
+        var fresh = messages.filter(function (m) { return !known[String(m.id)] && String(m.sender_id) !== String(DB.student.id); });
+        if (fresh.length) {
+          studentChatUnreadCount += fresh.length;
+          updateStudentChatBadge();
+          fresh.forEach(function (m) { notifyStudentChatMessage(m, data.course_title, courseId); });
+        }
+        studentChatKnownIds[String(courseId)] = ids.slice(-100);
+        localSet('chat_known_ids', studentChatKnownIds);
+      }
+    }
+
+    function syncStudentChatCourse(value) {
+      if (byId('studentChatCourse')) byId('studentChatCourse').value = value;
+      if (byId('studentChatFloatCourse')) byId('studentChatFloatCourse').value = value;
+      renderStudentChatCohorts(value, '');
+      studentChatRequest++;
+      loadStudentChat(true);
+    }
+
+    function syncStudentChatCohort(value) {
+      if (byId('studentChatCohort')) byId('studentChatCohort').value = value;
+      if (byId('studentChatFloatCohort')) byId('studentChatFloatCohort').value = value;
+      studentChatRequest++;
+      loadStudentChat(true);
+    }
+
+    function submitStudentChat(e, courseSelectId, bodyId, sendId, msgId) {
+      e.preventDefault();
+      var courseId = String(byId(courseSelectId).value || '');
+      var cohortSelectId = courseSelectId === 'studentChatFloatCourse' ? 'studentChatFloatCohort' : 'studentChatCohort';
+      var cohortId = String(byId(cohortSelectId).value || '');
+      var body = String(byId(bodyId).value || '').trim();
+      if (!courseId || !body) return;
+      byId(sendId).disabled = true;
+      setMsg(msgId, 'Enviando…', '');
+      api('sendCourseChatMessage', { course_id: courseId, cohort_id: cohortId, body: body }, token)
+        .then(function () { byId(bodyId).value = ''; setMsg(msgId, '', ''); syncStudentChatCohort(cohortId); })
+        .catch(function (err) { setMsg(msgId, err.message || 'No se pudo enviar el mensaje.', 'error'); })
+        .then(function () { byId(sendId).disabled = false; });
+    }
+
+    function openStudentChatFloat() {
+      studentChatFloatingOpen = true;
+      byId('studentChatPopup').style.display = 'flex';
+      byId('studentChatLaunch').setAttribute('aria-expanded', 'true');
+      loadStudentChat(true);
+      byId('studentChatFloatBody').focus();
+    }
+
+    function closeStudentChatFloat() {
+      studentChatFloatingOpen = false;
+      byId('studentChatPopup').style.display = 'none';
+      byId('studentChatLaunch').setAttribute('aria-expanded', 'false');
+    }
+
+    async function requestStudentChatNotifications() {
+      var button = byId('studentChatNotify');
+      if (!('Notification' in window)) return;
+      try {
+        var permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+        studentChatNotificationsEnabled = permission === 'granted';
+        localSet('chat_notifications_enabled', studentChatNotificationsEnabled);
+        updateStudentChatNotifyButton();
+        if (!studentChatNotificationsEnabled && button) button.textContent = permission === 'denied' ? 'Avisos bloqueados' : 'Avisos no activados';
+      } catch (e) {
+        if (button) button.textContent = 'No se pudieron activar';
+      }
+    }
+
+    async function loadStudentChat(forceScroll) {
+      var sel = studentChatFloatingOpen ? byId('studentChatFloatCourse') : byId('studentChatCourse');
+      var courseId = sel ? String(sel.value || '') : '';
+      var cohortSelect = studentChatFloatingOpen ? byId('studentChatFloatCohort') : byId('studentChatCohort');
+      var cohortId = cohortSelect ? String(cohortSelect.value || '') : '';
+      var box = byId(studentChatFloatingOpen ? 'studentChatFloatMessages' : 'studentChatMessages');
+      if (!courseId || !token) {
+        renderStudentChat({ messages: [] }, false);
+        return;
+      }
+      syncStudentChatSelectValues_(courseId);
+      if (byId('studentChatCohort')) byId('studentChatCohort').value = cohortId;
+      if (byId('studentChatFloatCohort')) byId('studentChatFloatCohort').value = cohortId;
+      var requestId = ++studentChatRequest;
+      var nearBottom = box && box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+      try {
+        var data = await api('getCourseChat', { course_id: courseId, cohort_id: cohortId }, token);
+        if (requestId !== studentChatRequest || !sel || String(sel.value) !== courseId) return;
+        processStudentChatUnread(courseId + '|' + cohortId, data);
+        renderStudentChat(data, !forceScroll && nearBottom);
+      } catch (err) {
+        if (requestId === studentChatRequest) [byId('studentChatMessages'), byId('studentChatFloatMessages')].forEach(function (target) {
+          if (target) target.innerHTML = '<div class="chat-empty">' + esc(err.message || 'No se pudo cargar la conversación.') + '</div>';
+        });
+      }
+    }
+
+    function syncStudentChatSelectValues_(courseId) {
+      if (byId('studentChatCourse')) byId('studentChatCourse').value = courseId;
+      if (byId('studentChatFloatCourse')) byId('studentChatFloatCourse').value = courseId;
+    }
+
     function renderAll() {
       renderStats();
       renderWelcomeGuide();
@@ -813,6 +1357,11 @@
       renderPayments();
       renderCatalog();
       renderAccount();
+      renderSkillPassport();
+      renderPortfolio();
+      renderNotifications();
+      renderStudentChatCourses();
+      loadLiveSessions();
     }
 
     async function loadDashboard() {
@@ -820,6 +1369,7 @@
         DB = await api('getStudentDashboard', {}, token);
         showDash();
         renderAll();
+        if (location.hash === '#envivo') switchTab('envivo');
       } catch (err) {
         sessionStorage.removeItem(TOKEN_KEY); token = '';
         showAuth();
@@ -912,6 +1462,23 @@
       document.querySelectorAll('.tab-btn').forEach(function (b) {
         b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
       });
+      byId('studentChatCourse').addEventListener('change', function () { syncStudentChatCourse(byId('studentChatCourse').value); });
+      byId('studentChatFloatCourse').addEventListener('change', function () { syncStudentChatCourse(byId('studentChatFloatCourse').value); });
+      byId('studentChatCohort').addEventListener('change', function () { syncStudentChatCohort(byId('studentChatCohort').value); });
+      byId('studentChatFloatCohort').addEventListener('change', function () { syncStudentChatCohort(byId('studentChatFloatCohort').value); });
+      byId('studentChatForm').addEventListener('submit', function (e) { submitStudentChat(e, 'studentChatCourse', 'studentChatBody', 'studentChatSend', 'studentChatMsg'); });
+      byId('studentChatFloatForm').addEventListener('submit', function (e) { submitStudentChat(e, 'studentChatFloatCourse', 'studentChatFloatBody', 'studentChatFloatSend', 'studentChatFloatMsg'); });
+      byId('studentChatLaunch').addEventListener('click', function () {
+        if (studentChatFloatingOpen) closeStudentChatFloat();
+        else openStudentChatFloat();
+      });
+      byId('studentChatClose').addEventListener('click', closeStudentChatFloat);
+      byId('studentChatNotify').addEventListener('click', requestStudentChatNotifications);
+      byId('markStudentNotificationsRead').addEventListener('click', function () { api('markNotificationsRead', {}, token).then(loadDashboard).catch(function (err) { alert(err.message || err); }); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && studentChatFloatingOpen) closeStudentChatFloat(); });
+      studentChatTimer = window.setInterval(function () {
+        if (token) loadStudentChat(false);
+      }, 10000);
       byId('authSwitch').addEventListener('click', function (e) {
         if (!e.target || e.target.id !== 'toggleRegister') return;
         e.preventDefault();
@@ -919,8 +1486,8 @@
         byId('registerForm').style.display = reg ? 'block' : 'none';
         byId('loginForm').style.display = reg ? 'none' : 'block';
         byId('authTitle').textContent = reg ? 'Crear cuenta de alumna' : 'Iniciar sesión';
-        byId('authSwitch').innerHTML = reg ? '¿Ya tienes cuenta <a href="#" id="toggleRegister">Inicia sesión aquí</a>'
-          : '¿Aún no tienes cuenta <a href="#" id="toggleRegister">Regístrate aquí</a>';
+        byId('authSwitch').innerHTML = reg ? '¿Ya tienes cuenta? <a href="#" id="toggleRegister">Inicia sesión aquí</a>'
+          : '¿Aún no tienes cuenta? <a href="#" id="toggleRegister">Regístrate aquí</a>';
       });
 
       var sent = false;

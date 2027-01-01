@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF7F3">
   <title>Lune Nailss Spa | Masterclasses de Manicure & Pedicure</title>
   <meta name="description" content="Masterclasses profesionales de manicure y pedicure. Módulos, etapas y sesiones paso a paso con certificado de finalización.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script src="pwa-register.js" defer></script>
 </head>
 <body>
   <!-- CONFIGURACIÓN: URL -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbzIdnOwTJGuXDFN9pNbj9JbZpCBFaPhTyzJlsCM1lPyu6OxzRIfPUR_9CZ6cIXa4cfb/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbxaPXgvkRYZRgBuIsf6VQ_w2iWooggS0T2OiLXo5ccFzZY4Jv8blsW6sPfcJDhttkc/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
@@ -25,12 +30,12 @@
 
   <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
   <a href="#masterclasses" class="active">Masterclasses</a>
+  <a href="#agenda">En vivo · Avisos</a>
   <a href="#beneficios">Beneficios</a>
   <a href="#metodo">Método</a>
   <a href="#como-funciona">Cómo funciona</a>
   <a href="#certificados">Certificados</a>
   <a href="#contacto">Contacto</a>
-  
   </nav>
 
   <div class="nav-actions">
@@ -47,7 +52,6 @@
   <span class="role-ico">☾</span>
   <span><b>Soy profesora</b><small>Panel de gestión</small></span>
   </a>
-  <div class="login-menu-foot">Acceso con tu cuenta registrada</div>
   </div>
   </div>
   <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
@@ -118,6 +122,26 @@
   </div>
   </section>
 
+  <!-- EN VIVO Y AVISOS -->
+  <section class="lune-section lune-agenda" id="agenda">
+  <div class="container">
+  <div class="lune-sec-head reveal">
+  <div>
+  <p class="lune-kicker">02 — Agenda &amp; avisos</p>
+  <h2 class="lune-h2">Masterclasses <em>en vivo</em> y novedades</h2>
+  </div>
+  <p class="lune-sec-note">Fechas y comunicados publicados por el equipo Lune Nailss Spa. El acceso a las sesiones en directo se habilita desde el panel de alumna para quienes tienen una masterclass activa.</p>
+  </div>
+  <div class="lune-agenda-layout" id="agendaContent">
+  <div class="lune-agenda-empty reveal">
+  <span class="lune-agenda-empty-seal" aria-hidden="true">☾</span>
+  <h3>No hay sesiones publicadas por ahora</h3>
+  <p>Cuando la instructora publique una masterclass en directo o un aviso, lo verás aquí con su fecha. El enlace de acceso se habilita únicamente en el panel de alumna.</p>
+  </div>
+  </div>
+  </div>
+  </section>
+
   <!-- BENEFICIOS -->
   <section class="lune-benefits" id="beneficios">
   <div class="container lune-benefits-grid">
@@ -126,7 +150,7 @@
   <div class="lune-benefits-stamp"><span>☾</span><small>Estudio Lune</small></div>
   </div>
   <div class="lune-benefits-copy">
-  <p class="lune-kicker reveal">02 — Por qué Lune</p>
+  <p class="lune-kicker reveal">03 — Por qué Lune</p>
   <h2 class="lune-h2 reveal">Diseñada para aprender de verdad</h2>
   <p class="lune-sec-note reveal" style="margin:16px 0 28px">Una experiencia pensada para ordenar tu práctica, no para acumular videos sueltos.</p>
   <div class="lune-benefit-list">
@@ -143,7 +167,7 @@
   <section class="lune-method" id="metodo">
   <div class="container lune-method-grid">
   <div class="lune-method-intro reveal">
-  <p class="lune-kicker light">03 — El método Lune</p>
+  <p class="lune-kicker light">04 — El método Lune</p>
   <h2 class="lune-display light">Paso a paso,<br><em>sin atajos</em></h2>
   <p class="lune-method-lead">No se trata de ver videos rápidos. Se trata de dominar cada gesto con calma, repetirlo cuando haga falta y sentir la diferencia en tus manos.</p>
   </div>
@@ -159,7 +183,7 @@
   <section class="lune-instructor" id="instructora">
   <div class="container lune-instructor-grid">
   <div class="lune-instructor-copy reveal">
-  <p class="lune-kicker">04 — Quien te acompaña</p>
+  <p class="lune-kicker">05 — Quien te acompaña</p>
   <h2 class="lune-h2">Formación impartida por <em id="instructorBrand">Lune Nailss Spa</em></h2>
   <p>En <span id="instructorBrandInline">Lune Nailss Spa</span> enseñamos el oficio con el mismo cuidado que dedicamos a cada servicio: procesos claros, estándares de higiene y acabados que se sostienen en el tiempo.</p>
   <p>Cada masterclass está estructurada por nuestro equipo docente para que puedas seguirla con orden, practicar a tu ritmo y consultar tus apuntes cuando vuelvas a la mesa de trabajo.</p>
@@ -177,10 +201,10 @@
   <div class="container">
   <div class="lune-sec-head reveal">
   <div>
-  <p class="lune-kicker">05 — Inscripción</p>
+  <p class="lune-kicker">06 — Inscripción</p>
   <h2 class="lune-h2">Tres pasos, sin complicaciones</h2>
   </div>
-  <p class="lune-sec-note"></p>
+  <p class="lune-sec-note">Elige la masterclass, envía tu comprobante y comienza a practicar con el acompañamiento de Lune Nailss Spa.</p>
   </div>
   <div class="lune-steps">
   <div class="lune-step reveal"><span>01</span><h3>Elige tu masterclass</h3><p>Abre el programa y revisa módulos, etapas y sesiones incluidas.</p></div>
@@ -194,7 +218,7 @@
   <section class="lune-cert-section" id="certificados">
   <div class="container lune-cert-grid">
   <div class="lune-cert-copy reveal">
-  <p class="lune-kicker">06 — Tu logro</p>
+  <p class="lune-kicker">07 — Tu logro</p>
   <h2 class="lune-h2">Un certificado que<span> respalda tu práctica</span></h2>
   <p>Al completar tu masterclass con el progreso requerido, recibes un certificado a nombre de la alumna con código único de verificación, fecha de emisión y firma de la instructora.</p>
   <div class="lune-cert-actions">
@@ -203,7 +227,7 @@
   <span class="lune-verify-trigger-ico" aria-hidden="true">✦</span> Verificar certificado
   </button>
   </div>
-  <p class="muted-sm lune-cert-note">¿Eres clienta y quieres confirmar una certificación Puedes validar el código en segundos.</p>
+  <p class="muted-sm lune-cert-note">¿Eres clienta y quieres confirmar una certificación? Puedes validar el código en segundos.</p>
   </div>
   <div class="lune-diploma reveal" aria-label="Ejemplo de diseño de certificado Lune Nailss Spa">
   <div class="lune-diploma-inner">
@@ -235,10 +259,10 @@
   <div class="reveal">
   <p class="lune-kicker">Empieza hoy</p>
   <h2 class="lune-display">Tu siguiente<br><em>masterclass</em></h2>
-  <p class="lune-contact-copy">¿Lista para elevar tu técnica Escríbenos con el nombre de la masterclass y te confirmamos los datos de pago y el acceso.</p>
+  <p class="lune-contact-copy">¿Lista para elevar tu técnica? Escríbenos con el nombre de la masterclass y te confirmamos los datos de pago y el acceso.</p>
   <div class="lune-contact-actions">
   <a class="btn btn-primary" id="whatsappBtn" href="#">Escribir por WhatsApp <span aria-hidden="true">→</span></a>
-  <a class="lune-text-link" href="student.html">¿Ya tienes cuenta Inicia sesión</a>
+  <a class="lune-text-link" href="student.html">¿Ya tienes cuenta? Inicia sesión</a>
   </div>
   </div>
   <div class="lune-receipt reveal">
@@ -248,10 +272,10 @@
   </div>
   <div class="payment-box" id="paymentBox">Cargando instrucciones de pago...</div>
   <div class="lune-receipt-actions">
-  <button type="button" class="lune-copy-btn" id="copyPaymentBtn"><span aria-hidden="true"></span> Copiar datos de pago</button>
+  <button type="button" class="lune-copy-btn" id="copyPaymentBtn"><span aria-hidden="true">⧉</span> Copiar datos de pago</button>
   <span class="lune-copy-feedback" id="copyPaymentFeedback" aria-live="polite"></span>
   </div>
-  <p class="lune-receipt-foot"></p>
+  <p class="lune-receipt-foot">Tu acceso se activa al confirmar el pago. Si tienes dudas, escríbenos por WhatsApp o Instagram.</p>
   </div>
   </div>
   </section>
@@ -259,7 +283,7 @@
   <footer class="footer">
   <div class="container footer-grid">
   <div>
-  <a class="brand" href="#inicio"><span class="brand-mark"></span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
+  <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">☾</span><span class="brand-name">Lune <span>Nailss Spa</span></span></a>
   <p style="margin-top:12px" id="footerTagline">Masterclasses de manicure &amp; pedicure</p>
   <p id="footerContact" style="margin-top:10px"></p>
   </div>
@@ -279,10 +303,16 @@
   </div>
   <div class="container footer-bottom">
   <span> © <span id="year"></span> Lune Nailss Spa. Todos los derechos reservados.</span>
+  <div class="footer-bottom-links">
+  <a href="terminos.html">Términos</a>
+  <a href="privacidad.html">Privacidad</a>
+  <a href="reembolsos.html">Reembolsos</a>
+  <a href="legal.html">Centro legal</a>
+  </div>
   </div>
   </footer>
 
-  <a class="help-fab" id="helpFab" href="#contacto" title="Necesitas ayuda Escríbenos" aria-label="Escribir por WhatsApp">
+  <a class="help-fab" id="helpFab" href="#contacto" title="¿Necesitas ayuda? Escríbenos" aria-label="Escribir por WhatsApp">
   <span class="fab-icon" aria-hidden="true">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-4.2-1L3 20l1.3-4.9a8.3 8.3 0 0 1-1.1-4.1A8.4 8.4 0 0 1 11.7 3 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.2 0 .4 0 .6.5l.8 1.8c.1.2.1.4 0 .6l-.3.5c-.2.2-.3.4-.1.7.3.5.8 1 1.4 1.5.7.5 1.3.7 1.8.8.2 0 .4 0 .6-.2l.7-.8c.2-.2.4-.2.6-.1l1.8.8c.4.2.5.4.5.6v.5c-.1.5-.6 1-1.1 1.2-.5.2-1.1.3-2.2 0-1.3-.4-2.7-1.2-3.8-2.4-1.2-1.2-1.9-2.6-2.1-3.7-.2-1 0-1.7.1-2.1Z"/></svg>
   </span>
@@ -342,8 +372,8 @@
           <div class="form-grid">
             <div class="field">
               <label for="homePayFile">Comprobante de pago (imagen o PDF)</label>
-              <input id="homePayFile" type="file" accept="image/*,application/pdf">
-              <div class="field-hint">Máx. ~8 MB para envío directo.</div>
+              <input id="homePayFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+              <div class="field-hint">Máx. 6 MB para envío directo.</div>
             </div>
             <div class="field">
               <label for="homePayUrl">O enlace del comprobante</label>
@@ -405,8 +435,8 @@
   </div>
   </div>
   <div class="lune-verify-actions" id="verifyActions">
-  <button type="button" class="lune-copy-btn" id="copyVerifyCodeBtn"><span aria-hidden="true"></span> Copiar código</button>
-  <button type="button" class="lune-copy-btn" id="copyVerifyLinkBtn"><span aria-hidden="true"></span> Copiar enlace</button>
+  <button type="button" class="lune-copy-btn" id="copyVerifyCodeBtn"><span aria-hidden="true">⧉</span> Copiar código</button>
+  <button type="button" class="lune-copy-btn" id="copyVerifyLinkBtn"><span aria-hidden="true">⧉</span> Copiar enlace</button>
   <span class="lune-copy-feedback" id="verifyCopyFeedback" aria-live="polite"></span>
   </div>
   </div>
@@ -612,6 +642,61 @@
         });
       });
       setupReveal(grid);
+    }
+
+    function formatEventDate(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      var d = new Date(s.replace(' ', 'T'));
+      if (isNaN(d.getTime())) return s;
+      try {
+        var txt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+        return txt.charAt(0).toUpperCase() + txt.slice(1);
+      } catch (e) { return s; }
+    }
+    function renderAnnouncements(list) {
+      var wrap = byId('agendaContent');
+      if (!wrap) return;
+      var items = (Array.isArray(list) ? list : []).filter(function (a) {
+        return a && String(a.title || '').trim() && String(a.status || 'published').toLowerCase() !== 'draft';
+      });
+      if (!items.length) return;
+      var featured = items.filter(function (a) { return a.type === 'live'; })[0] || null;
+      var rest = items.filter(function (a) { return a !== featured; });
+      var html = '';
+      if (featured) {
+        var fDate = formatEventDate(featured.event_at);
+        html += '<article class="lune-live-feature reveal">' +
+          '<div class="lune-live-head">' +
+            '<span class="lune-live-tag"><i aria-hidden="true"></i> Masterclass en vivo</span>' +
+            (fDate ? '<span class="lune-live-date">' + esc(fDate) + '</span>' : '') +
+          '</div>' +
+          '<h3>' + esc(featured.title) + '</h3>' +
+          (featured.summary ? '<p class="lune-live-summary">' + esc(featured.summary) + '</p>' : '') +
+          (featured.body && featured.body !== featured.summary ? '<p class="lune-live-body">' + esc(featured.body) + '</p>' : '') +
+          '<div class="lune-live-foot">' +
+            '<span class="lune-live-meta">' + (featured.duration_min ? esc(featured.duration_min + ' min · ') : '') + (featured.course_title ? esc(featured.course_title + ' · ') : '') + 'Acceso para alumnas inscritas</span>' +
+            '<a class="btn btn-gold" href="student.html#envivo">Acceder desde mi panel <span aria-hidden="true">→</span></a>' +
+          '</div>' +
+        '</article>';
+      }
+      if (rest.length) {
+        html += '<div class="lune-notice-list reveal">' + rest.map(function (a) {
+          var date = formatEventDate(a.event_at || a.created_at);
+          return '<article class="lune-notice">' +
+            '<div class="lune-notice-head">' +
+              '<span class="lune-notice-tag ' + (a.type === 'live' ? 'live' : '') + '">' + (a.type === 'live' ? 'En vivo' : 'Aviso') + '</span>' +
+              (date ? '<time>' + esc(date) + '</time>' : '') +
+            '</div>' +
+            '<h3>' + esc(a.title) + '</h3>' +
+            (a.summary ? '<p>' + esc(a.summary) + '</p>' : '') +
+            (a.body && a.body !== a.summary ? '<p class="lune-notice-body">' + esc(a.body) + '</p>' : '') +
+            (a.type === 'live' ? '<div class="lune-notice-foot"><a class="lune-text-link" href="student.html#envivo">Acceder desde mi panel <span aria-hidden="true">→</span></a></div>' : '') +
+          '</article>';
+        }).join('') + '</div>';
+      }
+      wrap.innerHTML = html;
+      setupReveal(wrap);
     }
 
     function renderTree(modules) {
@@ -879,6 +964,14 @@
         byId('coursesGrid').innerHTML = '<div class="loading"><span class="form-msg error">' + esc(err.message || err) + '</span></div>';
       }
 
+      // Agenda pública: solo anuncios publicados desde el panel (sin datos simulados)
+      try {
+        var agenda = await api('getPublicAnnouncements', {});
+        renderAnnouncements(agenda.announcements);
+      } catch (err) {
+        // Si el backend aún no se actualizó, se mantiene el estado vacío elegante.
+      }
+
       // Deep links: curso= abre masterclass, code= / verify=1 / #verificar abre verificación
       try {
         var params = new URLSearchParams(location.search);
@@ -984,8 +1077,8 @@
           var f = byId('homePayFile').files && byId('homePayFile').files[0];
           _homePayProofData = { base64: '', name: '', mime: '' };
           if (!f) return;
-          if (f.size > 8 * 1024 * 1024) {
-            setMsg('homePayMsg', 'El archivo supera 8 MB. Sube un enlace en su lugar.', 'error');
+          if (f.size > 6 * 1024 * 1024) {
+            setMsg('homePayMsg', 'El archivo supera 6 MB. Sube un enlace en su lugar.', 'error');
             byId('homePayFile').value = '';
             return;
           }
