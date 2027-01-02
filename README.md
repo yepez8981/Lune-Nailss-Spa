@@ -50,6 +50,14 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
 - La instructora puede señalar una sesión como reto final; aprobar esa práctica será requisito del certificado.
 - La alumna compara sus primeras prácticas aprobadas con las recientes y recibe prioridad para corregir entregas o completar el reto final.
 - La academia se puede instalar en teléfonos y computadoras como aplicación web; conserva el panel básico cuando hay problemas de conexión.
+- Cada masterclass puede incluir su lista de materiales y un enlace opcional para conseguirlos.
+- Las cohortes incluyen cantidad de alumnas, avance medio, tasa de finalización y prácticas pendientes.
+- Las sesiones en vivo admiten grupo específico, material privado, enlace de calendario y confirmación de asistencia desde el panel de alumna.
+- Para activar recordatorios automáticos, una administradora ejecuta `installLuneLiveReminderTrigger()` una vez desde Apps Script y autoriza el activador. Revisa cada 15 minutos y avisa cerca de las 24 horas y 1 hora previas.
+- La egresada puede publicar un perfil verificable con certificados vigentes y competencias evaluadas. Requiere consentimiento explícito y se puede retirar.
+- Al aprobar un pago pendiente se envía un correo de pago aprobado y acceso al curso. Al emitir un certificado se manda el enlace para volver a abrirlo y guardarlo como PDF; administración también puede reenviarlo.
+- En **Configuración**, guarda la URL HTTPS de `student.html` en **Enlace público del panel de alumnas** para que los correos de acceso y de clases incluyan el enlace correcto.
+- Administración puede retirar una cuenta de alumna. El panel consulta sus cursos y pide confirmación si perderá acceso; la cuenta se cierra, se cancelan inscripciones y se conserva historial de pagos, cursos y certificados. Las cuentas retiradas se ocultan y se pueden consultar con “Mostrar eliminadas”.
 
 ## Instalación (sin crear otro Excel)
 
@@ -57,7 +65,7 @@ Plataforma de manicure y pedicure hecha **solo con Google Sheets (tu "Excel") + 
 2. **Extensiones → Apps Script**, borra todo y pega `apps-script/Code.gs`. Guarda.
 3. Selecciona la función `setupLune()` y pulsa **Ejecutar**. Autoriza permisos.
    - Usa **ese mismo Sheet** (`SpreadsheetApp.getActiveSpreadsheet()`); **no crea otro archivo**.
-   - Crea/actualiza las 20 pestañas sin borrar datos existentes.
+   - Crea/actualiza las 21 pestañas sin borrar datos existentes.
    - Migra automáticamente datos de una versión anterior (`Students`, `Lessons`, `Enrollments`).
    - Crea las carpetas en Drive `Lune Nailss Spa / Videos / Materiales / Imagenes / Entregas`; las entregas de prácticas quedan privadas.
    - Privatiza los videos de Drive ya registrados y sincroniza a las alumnas activas.

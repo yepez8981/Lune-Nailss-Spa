@@ -54,7 +54,7 @@
   </div>
 
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbxaPXgvkRYZRgBuIsf6VQ_w2iWooggS0T2OiLXo5ccFzZY4Jv8blsW6sPfcJDhttkc/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzGbJATaTsCBrISCM-jDEs6emumxwyEq9mGDPRmWe_Umpd4urHSznIuwf95vnkTf1WC/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
@@ -150,6 +150,8 @@
   <div class="field"><label for="courseStatus">Estado</label><select id="courseStatus"><option value="draft">Borrador</option><option value="published">Publicada</option><option value="archived">Archivada</option></select></div>
   </div>
   <div class="field"><label for="courseCover">URL de portada (Drive u otra)</label><input id="courseCover" placeholder="https://drive.google.com/..."></div>
+  <div class="field"><label for="courseKitItems">Kit de materiales recomendado</label><textarea id="courseKitItems" rows="4" placeholder="Un producto o herramienta por línea"></textarea><div class="field-hint">Se muestra a las alumnas inscritas como lista de preparación para la clase.</div></div>
+  <div class="field"><label for="courseKitStore">Enlace para adquirir el kit (opcional)</label><input id="courseKitStore" type="url" placeholder="https://..."></div>
   <div class="field" id="instructorField" style="display:none"><label for="courseInstructor">Instructora asignada</label><select id="courseInstructor"></select></div>
   <button class="btn btn-primary btn-block" type="submit">Guardar masterclass</button>
   <button class="btn btn-ghost btn-block" type="button" id="resetCourseBtn" style="margin-top:8px">Limpiar formulario</button>
@@ -265,7 +267,7 @@
   </form>
   </div>
   <div>
-  <h3 style="margin-bottom:14px">Usuarios registrados</h3>
+  <div class="users-table-heading"><div><h3>Usuarios registrados</h3><p class="muted-sm">Las cuentas eliminadas quedan cerradas y se ocultan de esta lista.</p></div><label class="deleted-users-toggle"><input type="checkbox" id="showDeletedUsers"> Mostrar eliminadas</label></div>
   <div class="table-wrap"><table>
   <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
   <tbody id="userTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
@@ -307,7 +309,7 @@
     <form id="cohortForm"><input type="hidden" id="cohortId"><div class="form-grid"><div class="field"><label for="cohortCourse">Masterclass</label><select id="cohortCourse" required></select></div><div class="field"><label for="cohortName">Nombre del grupo</label><input id="cohortName" required placeholder="Edición junio · Grupo A"></div></div>
       <div class="form-grid"><div class="field"><label for="cohortStarts">Inicio</label><input id="cohortStarts" type="date"></div><div class="field"><label for="cohortEnds">Cierre</label><input id="cohortEnds" type="date"></div></div>
       <button type="submit" class="btn btn-outline btn-sm">Guardar grupo</button> <button type="button" class="btn btn-ghost btn-sm" id="cohortReset">Limpiar</button><div class="msg" id="cohortMsg"></div>
-    </form><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Grupo</th><th>Masterclass</th><th>Fechas</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="cohortTable"></tbody></table></div>
+    </form><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Grupo</th><th>Masterclass</th><th>Fechas</th><th>Alumnas</th><th>Avance medio</th><th>Finalización</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="cohortTable"></tbody></table></div>
   </div>
   </section>
 
@@ -328,8 +330,8 @@
   <div>
   <h3 style="margin-bottom:14px">Certificados emitidos</h3>
   <div class="table-wrap"><table>
-  <thead><tr><th>Código</th><th>Alumna</th><th>Masterclass</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
-  <tbody id="certTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
+  <thead><tr><th>Código</th><th>Alumna</th><th>Masterclass</th><th>Fecha</th><th>Estado</th><th>Correo</th><th>Acciones</th></tr></thead>
+  <tbody id="certTable"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody>
   </table></div>
   </div>
   </div>
@@ -347,6 +349,7 @@
   <div class="field"><label for="cfgEmail">Correo de contacto</label><input id="cfgEmail" type="email"></div>
   <div class="field"><label for="cfgInstagram">Instagram</label><input id="cfgInstagram"></div>
   </div>
+  <div class="field"><label for="cfgStudentPanelUrl">Enlace público del panel de alumnas</label><input id="cfgStudentPanelUrl" type="url" placeholder="https://tusitio.com/student.html"><div class="field-hint">Se incluye en los correos de pago aprobado y acceso al curso.</div></div>
   <div class="form-grid">
   <div class="field"><label for="cfgWhatsapp">WhatsApp (con código de país)</label><input id="cfgWhatsapp" placeholder="+1 305 000 0000"></div>
   <div class="field"><label for="cfgCurrency">Moneda</label><input id="cfgCurrency" value="USD"></div>
@@ -396,7 +399,9 @@
       <div class="field" id="annEventWrap"><label for="annEventAt">Fecha y hora</label><input id="annEventAt" type="datetime-local"></div>
       <div class="field" id="annDurationWrap"><label for="annDuration">Duración en minutos</label><input id="annDuration" type="number" min="0" max="600" value="60"></div>
       <div class="field" id="annCourseWrap"><label for="annCourse">Masterclass asociada (opcional)</label><select id="annCourse"><option value="">Cualquier masterclass activa</option></select><div class="field-hint">Solo alumnas con inscripción activa o completada en esa masterclass verán el enlace del en vivo en su panel. Sin enlace, el botón de acceso no aparecerá.</div></div>
+      <div class="field" id="annCohortWrap"><label for="annCohort">Grupo específico (opcional)</label><select id="annCohort"><option value="">Todos los grupos de esta masterclass</option></select></div>
       <div class="field" id="annLinkWrap"><label for="annMeetingUrl">Enlace de la sesión en vivo (privado, opcional)</label><input id="annMeetingUrl" type="url" placeholder="https://meet.google.com/... o YouTube Live"><div class="field-hint">Nunca se publica en la portada: solo se entrega desde el panel de alumna a quien cumple los requisitos. No se permiten enlaces de Drive.</div></div>
+      <div class="field" id="annMaterialsWrap"><label for="annMaterialsUrl">Material de la sesión (opcional)</label><input id="annMaterialsUrl" type="url" placeholder="https://..."><div class="field-hint">Solo las alumnas con acceso a la sesión podrán abrirlo.</div></div>
       <div class="field"><label for="annStatus">Estado</label><select id="annStatus"><option value="published">Publicado en la portada</option><option value="draft">Borrador (oculto)</option></select></div>
       <button class="btn btn-primary btn-block" type="submit">Guardar publicación</button>
       <button class="btn btn-outline btn-block" type="button" id="annResetBtn" style="margin-top:8px">Limpiar formulario</button>
@@ -408,8 +413,8 @@
     <p class="muted-sm" style="margin:6px 0 16px">Edita o elimina cualquier sesión en vivo o aviso.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Publicación</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
-        <tbody id="annTable"><tr><td colspan="5" class="empty">Aún no hay publicaciones.</td></tr></tbody>
+        <thead><tr><th>Publicación</th><th>Tipo</th><th>Fecha</th><th>Asistencia</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="annTable"><tr><td colspan="6" class="empty">Aún no hay publicaciones.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -591,6 +596,7 @@
         setText('tabRequestsBtn', pendingReqs > 0 ? ('Solicitudes · ' + pendingReqs + ' pendientes') : 'Solicitudes');
       }
       setDisplay('instructorField', isAdmin() ? '' : 'none');
+      byId('showDeletedUsers').parentElement.style.display = isAdmin() ? 'inline-flex' : 'none';
       byId('userRole').disabled = !isAdmin();
       setText('roleHint', isAdmin() ? 'Rol: admin: control total de usuarios, cursos, pagos, certificados y configuración.' : 'Rol: instructor: gestionas tus masterclasses, alumnas y certificados.');
       fillSelect(byId('courseInstructor'), (DB.users || []).filter(function (u) { return u.role === 'admin' || u.role === 'instructor'; }), 'id', 'name');
@@ -639,7 +645,7 @@
             '<button class="btn btn-outline btn-sm" data-goto-content="' + esc(c.id) + '">Programa</button>' +
             '<button class="btn btn-ghost btn-sm" data-del-course="' + esc(c.id) + '">' + (c.status === 'archived' ? 'Restaurar' : 'Archivar') + '</button>' +
           '</div></td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay masterclasses. Crea la primera con el formulario.</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="empty">Aún no hay certificados emitidos.</td></tr>';
 
       byId('courseTable').querySelectorAll('[data-edit-course]').forEach(function (b) {
         b.addEventListener('click', function () { editCourse(b.getAttribute('data-edit-course')); });
@@ -667,6 +673,8 @@
       byId('coursePrice').value = c.price_usd || 0;
       byId('courseStatus').value = c.status || 'draft';
       byId('courseCover').value = c.cover_url || '';
+      byId('courseKitItems').value = Array.isArray(c.kit_items) ? c.kit_items.join('\n') : '';
+      byId('courseKitStore').value = c.kit_store_url || '';
       if (c.instructor_id) byId('courseInstructor').value = c.instructor_id;
       byId('courseFormTitle').textContent = 'Editar masterclass';
       setMsg('courseMsg', '', '');
@@ -729,9 +737,10 @@
 
     function renderCohorts() {
       var courses = {}; (DB.courses || []).forEach(function (c) { courses[String(c.id)] = c.title; });
+      var metrics = {}; (DB.cohort_metrics || []).forEach(function (m) { metrics[String(m.cohort_id)] = m; });
       var table = byId('cohortTable');
       if (!table) return;
-      table.innerHTML = (DB.cohorts || []).length ? DB.cohorts.map(function (c) { return '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(courses[String(c.course_id)] || '') + '</td><td>' + esc(c.starts_at || '—') + (c.ends_at ? ' · ' + esc(c.ends_at) : '') + '</td><td>' + badge(c.status || 'active') + '</td><td><div class="actions"><button type="button" class="btn btn-outline btn-sm" data-edit-cohort="' + esc(c.id) + '">Editar</button><button type="button" class="btn btn-ghost btn-sm" data-toggle-cohort="' + esc(c.id) + '">' + (String(c.status) === 'archived' ? 'Restaurar' : 'Archivar') + '</button></div></td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">Todavía no hay grupos creados.</td></tr>';
+      table.innerHTML = (DB.cohorts || []).length ? DB.cohorts.map(function (c) { var m = metrics[String(c.id)] || {}; return '<tr><td><strong>' + esc(c.name) + '</strong>' + (m.pending_practices ? '<div class="muted-sm">' + Number(m.pending_practices) + ' prácticas por revisar</div>' : '') + '</td><td>' + esc(courses[String(c.course_id)] || '') + '</td><td>' + esc(c.starts_at || '—') + (c.ends_at ? ' · ' + esc(c.ends_at) : '') + '</td><td>' + Number(m.student_count || 0) + '</td><td>' + Number(m.average_progress || 0) + '%</td><td>' + Number(m.completion_rate || 0) + '%</td><td>' + badge(c.status || 'active') + '</td><td><div class="actions"><button type="button" class="btn btn-outline btn-sm" data-edit-cohort="' + esc(c.id) + '">Editar</button><button type="button" class="btn btn-ghost btn-sm" data-toggle-cohort="' + esc(c.id) + '">' + (String(c.status) === 'archived' ? 'Restaurar' : 'Archivar') + '</button></div></td></tr>'; }).join('') : '<tr><td colspan="8" class="empty">Todavía no hay grupos creados.</td></tr>';
       table.querySelectorAll('[data-edit-cohort]').forEach(function (b) { b.onclick = function () { var c = DB.cohorts.find(function (x) { return String(x.id) === b.getAttribute('data-edit-cohort'); }); if (!c) return; byId('cohortId').value = c.id; byId('cohortCourse').value = c.course_id; byId('cohortName').value = c.name; byId('cohortStarts').value = c.starts_at || ''; byId('cohortEnds').value = c.ends_at || ''; }; });
       table.querySelectorAll('[data-toggle-cohort]').forEach(function (b) { b.onclick = function () { api('adminArchiveCohort', { id: b.getAttribute('data-toggle-cohort') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); }); }; });
       renderCohortSelect();
@@ -846,11 +855,14 @@
 
     /* ---------- 3. Usuarios ---------- */
     function renderUsers() {
-      byId('userTable').innerHTML = (DB.users || []).length ? (DB.users || []).map(function (u) {
+      var showDeleted = !!(byId('showDeletedUsers') && byId('showDeletedUsers').checked);
+      var visibleUsers = (DB.users || []).filter(function (u) { return showDeleted || String(u.status).toLowerCase() !== 'deleted'; });
+      byId('userTable').innerHTML = visibleUsers.length ? visibleUsers.map(function (u) {
         return '<tr><td><strong>' + esc(u.name) + '</strong></td><td>' + esc(u.email) + '</td>' +
-          '<td>' + badge(u.role) + '</td><td>' + badge(u.status) + '</td>' +
-          '<td class="nowrap"><button class="btn btn-outline btn-sm" data-edit-user="' + esc(u.id) + '">Editar</button></td></tr>';
-      }).join('') : '<tr><td colspan="5" class="empty">Sin usuarios.</td></tr>';
+          '<td>' + badge(u.role) + '</td><td>' + (String(u.status).toLowerCase() === 'deleted' ? '<span class="badge deleted">Eliminada</span>' : badge(u.status)) + '</td>' +
+          '<td class="nowrap"><div class="actions">' + (String(u.status).toLowerCase() !== 'deleted' ? '<button class="btn btn-outline btn-sm" data-edit-user="' + esc(u.id) + '">Editar</button>' : '<span class="muted-sm">Acceso cerrado</span>' + (isAdmin() ? '<button class="btn btn-outline btn-sm" data-restore-student="' + esc(u.id) + '">Restaurar</button>' : '')) +
+          (isAdmin() && u.role === 'student' && String(u.status).toLowerCase() !== 'deleted' ? '<button class="btn btn-danger btn-sm" data-delete-student="' + esc(u.id) + '">Eliminar cuenta</button>' : '') + '</div></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Sin usuarios para mostrar.</td></tr>';
       byId('userTable').querySelectorAll('[data-edit-user]').forEach(function (b) {
         b.addEventListener('click', function () {
           var u = (DB.users || []).find(function (x) { return String(x.id) === b.getAttribute('data-edit-user'); });
@@ -858,6 +870,29 @@
           byId('userId').value = u.id; byId('userName').value = u.name || ''; byId('userEmail').value = u.email || '';
           byId('userPassword').value = ''; byId('userRole').value = u.role; byId('userStatus').value = u.status || 'active';
           byId('userFormTitle').textContent = 'Editar usuario'; setMsg('userMsg', '', '');
+        });
+      });
+      byId('userTable').querySelectorAll('[data-delete-student]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+          var user = (DB.users || []).find(function (row) { return String(row.id) === button.getAttribute('data-delete-student'); });
+          if (!user) return;
+          try {
+            var impact = await api('adminDeleteStudentAccount', { user_id: user.id, preview: true }, token);
+            var courses = impact.active_courses || [];
+            var detail = courses.length ? '\n\nCursos con acceso que perderá:\n• ' + courses.map(function (c) { return c.course_title + ' (' + c.status + ')'; }).join('\n• ') : '\n\nNo tiene cursos activos o completados.';
+            var preserve = '\n\nSe cerrará el acceso y se cancelarán sus inscripciones. Se conserva el historial académico, pagos y certificados.';
+            if (!confirm('¿Eliminar la cuenta de ' + (impact.name || user.name) + '?' + detail + preserve)) return;
+            await api('adminDeleteStudentAccount', { user_id: user.id, confirm_access_loss: true }, token);
+            await loadDashboard();
+            alert('Cuenta eliminada y acceso cerrado. El historial y los certificados se conservaron.');
+          } catch (err) { alert(err.message || 'No se pudo eliminar la cuenta.'); }
+        });
+      });
+      byId('userTable').querySelectorAll('[data-restore-student]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+          if (!confirm('¿Restaurar esta cuenta? Se permitirá iniciar sesión, pero sus cursos anteriores seguirán cancelados.')) return;
+          try { await api('adminRestoreStudentAccount', { user_id: button.getAttribute('data-restore-student') }, token); await loadDashboard(); }
+          catch (err) { alert(err.message || 'No se pudo restaurar la cuenta.'); }
         });
       });
     }
@@ -983,15 +1018,25 @@
         return '<tr><td class="nowrap"><span class="code-box">' + esc(c.certificate_code) + '</span></td>' +
           '<td>' + esc(c.student_name || c.student_email) + '</td><td>' + esc(c.course_title || c.course_id) + '</td>' +
           '<td class="nowrap">' + esc(c.issued_at || '-') + '</td><td>' + badge(c.status) + '</td>' +
+          '<td>' + (c.email_status === 'sent' ? '<span class="badge sent">Enviado</span>' : (c.email_status === 'failed' ? '<span class="badge failed">Falló</span>' : (c.email_status === 'no_email' ? '<span class="badge">Sin correo</span>' : '<span class="badge">Sin registro</span>'))) + '</td>' +
           '<td class="nowrap"><div class="actions">' +
-            '<a class="btn btn-outline btn-sm" href="' + esc(urlBase + '?page=certificate&code=' + encodeURIComponent(c.certificate_code)) + '" target="_blank" rel="noopener">Ver / Imprimir</a>' +
-            (c.status === 'valid' ? '<button class="btn btn-danger btn-sm" data-revoke-cert="' + esc(c.id) + '">Revocar</button>' : '') +
+            '<a class="btn btn-outline btn-sm" href="' + esc(urlBase + '?page=certificate&code=' + encodeURIComponent(c.certificate_code)) + '" target="_blank" rel="noopener">Descargar / imprimir PDF</a>' +
+            (c.status === 'valid' ? '<button class="btn btn-outline btn-sm" data-email-cert="' + esc(c.id) + '">Reenviar correo</button><button class="btn btn-danger btn-sm" data-revoke-cert="' + esc(c.id) + '">Revocar</button>' : '') +
           '</div></td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay masterclasses. Crea la primera con el formulario.</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="empty">Aún no hay certificados emitidos.</td></tr>';
       byId('certTable').querySelectorAll('[data-revoke-cert]').forEach(function (b) {
         b.addEventListener('click', function () {
           if (!confirm('¿Revocar este certificado? Ya no será verificable.')) return;
           api('adminRevokeCertificate', { certificateId: b.getAttribute('data-revoke-cert') }, token).then(loadDashboard).catch(function (e) { alert(e.message || e); });
+        });
+      });
+      byId('certTable').querySelectorAll('[data-email-cert]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          api('adminResendCertificateEmail', { certificate_id: b.getAttribute('data-email-cert') }, token).then(function (result) {
+            alert(result.email_status === 'sent' ? 'Certificado reenviado al correo de la alumna.' : 'No se pudo enviar el correo. Revisa el correo de la cuenta y la autorización de MailApp.');
+            return loadDashboard();
+          }).catch(function (e) { b.disabled = false; alert(e.message || e); });
         });
       });
       renderCertStudents();
@@ -1035,7 +1080,9 @@
       setDisplay('annDurationWrap', isLive ? '' : 'none');
       setDisplay('annCourseWrap', isLive ? '' : 'none');
       setDisplay('annLinkWrap', isLive ? '' : 'none');
-      if (!isLive) { byId('annEventAt').value = ''; byId('annMeetingUrl').value = ''; byId('annCourse').value = ''; }
+      setDisplay('annCohortWrap', isLive ? '' : 'none');
+      setDisplay('annMaterialsWrap', isLive ? '' : 'none');
+      if (!isLive) { byId('annEventAt').value = ''; byId('annMeetingUrl').value = ''; byId('annMaterialsUrl').value = ''; byId('annCourse').value = ''; byId('annCohort').value = ''; }
     }
     function syncAnnCourseOptions() {
       var sel = byId('annCourse');
@@ -1046,6 +1093,12 @@
         return '<option value="' + esc(c.id) + '">' + esc(c.title || c.id) + '</option>';
       }).join('');
       sel.value = current;
+      var cohort = byId('annCohort'), selectedCohort = cohort ? cohort.value : '';
+      if (cohort) {
+        var groups = (DB.cohorts || []).filter(function (c) { return String(c.course_id) === String(sel.value) && String(c.status) !== 'archived'; });
+        cohort.innerHTML = '<option value="">Todos los grupos de esta masterclass</option>' + groups.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
+        cohort.value = groups.some(function (c) { return String(c.id) === String(selectedCohort); }) ? selectedCohort : '';
+      }
     }
     function resetAnnForm() {
       byId('annForm').reset();
@@ -1068,7 +1121,10 @@
       byId('annEventAt').value = String(a.event_at || '').replace(' ', 'T').slice(0, 16);
       byId('annDuration').value = a.duration_min || 60;
       byId('annCourse').value = a.course_id || '';
+      syncAnnCourseOptions();
       byId('annMeetingUrl').value = a.meeting_url || '';
+      byId('annMaterialsUrl').value = a.materials_url || '';
+      byId('annCohort').value = a.cohort_id || '';
       byId('annStatus').value = a.status === 'draft' ? 'draft' : 'published';
       byId('annFormTitle').textContent = 'Editar publicación';
       syncAnnTypeFields();
@@ -1089,9 +1145,10 @@
           (a.course_id ? '<div class="muted-sm">Masterclass: ' + esc(courseTitles[String(a.course_id)] || a.course_id) + '</div>' : '') + '</td>' +
           '<td>' + (a.type === 'live' ? 'En vivo' : 'Aviso') + '</td>' +
           '<td class="nowrap">' + esc(a.event_at || '-') + '</td>' +
+          '<td>' + (a.type === 'live' ? '<span class="badge">' + Number(a.attendance_count || 0) + ' asistencias</span>' : '—') + '</td>' +
           '<td>' + badge(a.status === 'draft' ? 'draft' : 'published') + '</td>' +
           '<td class="nowrap">' + acts + '</td></tr>';
-      }).join('') : '<tr><td colspan="5" class="empty">Aún no hay publicaciones.</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">Aún no hay publicaciones.</td></tr>';
       tbl.querySelectorAll('[data-edit-ann]').forEach(function (b) {
         b.addEventListener('click', function () { editAnnouncement(b.getAttribute('data-edit-ann')); });
       });
@@ -1376,6 +1433,7 @@
       byId('cfgBrand').value = c.brand_name || '';
       byId('cfgTagline').value = c.tagline || '';
       byId('cfgEmail').value = c.contact_email || '';
+      byId('cfgStudentPanelUrl').value = c.student_panel_url || '';
       byId('cfgInstagram').value = c.instagram || '';
       byId('cfgWhatsapp').value = c.whatsapp || '';
       byId('cfgCurrency').value = c.currency || 'USD';
@@ -1532,6 +1590,7 @@
         if (token) loadAdminChat(false);
       }, 10000);
       byId('contentCourseSelect').addEventListener('change', renderContent);
+      byId('showDeletedUsers').addEventListener('change', renderUsers);
       byId('stageModule').addEventListener('change', renderContent);
       byId('sessionModule').addEventListener('change', function () { syncStageSelect(); renderContent(); });
       byId('sessionStage').addEventListener('change', renderContent);
@@ -1555,6 +1614,7 @@
 
       /* En vivo y avisos */
       byId('annType').addEventListener('change', syncAnnTypeFields);
+      byId('annCourse').addEventListener('change', syncAnnCourseOptions);
       byId('annResetBtn').addEventListener('click', resetAnnForm);
       byId('annForm').addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1570,6 +1630,8 @@
           duration_min: type === 'live' ? Number(byId('annDuration').value || 0) : 0,
           course_id: type === 'live' ? byId('annCourse').value : '',
           meeting_url: type === 'live' ? byId('annMeetingUrl').value : '',
+          cohort_id: type === 'live' ? byId('annCohort').value : '',
+          materials_url: type === 'live' ? byId('annMaterialsUrl').value : '',
           status: byId('annStatus').value
         };
         api('adminSaveAnnouncement', payload, token)
@@ -1586,6 +1648,7 @@
           description: byId('courseDesc').value, category: byId('courseCategory').value,
           level: byId('courseLevel').value, price_usd: Number(byId('coursePrice').value || 0),
           cover_url: byId('courseCover').value, status: byId('courseStatus').value,
+          kit_items: byId('courseKitItems').value, kit_store_url: byId('courseKitStore').value,
           instructor_id: byId('courseInstructor').value || undefined
         };
         api('adminSaveCourse', payload, token)
@@ -1704,7 +1767,7 @@
         e.preventDefault(); setMsg('certMsg', 'Emitiendo...', '');
         api('adminIssueCertificate', { course_id: byId('certCourse').value, user_id: byId('certStudent').value }, token)
           .then(function (res) {
-            setMsg('certMsg', 'Certificado ' + res.certificate.code + ' emitido. Ya es verificable e imprimible.', 'success');
+            setMsg('certMsg', 'Certificado ' + res.certificate.code + ' emitido. ' + (res.certificate.email_status === 'sent' ? 'También se envió al correo de la alumna.' : 'No se pudo enviar el correo; usa “Reenviar correo” en la tabla.'), 'success');
             return loadDashboard();
           })
           .catch(function (err) { setMsg('certMsg', err.message || err, 'error'); });
@@ -1715,7 +1778,7 @@
         e.preventDefault(); setMsg('configMsg', 'Guardando...', '');
         api('adminSaveConfig', {
           brand_name: byId('cfgBrand').value, tagline: byId('cfgTagline').value,
-          contact_email: byId('cfgEmail').value, instagram: byId('cfgInstagram').value,
+          contact_email: byId('cfgEmail').value, student_panel_url: byId('cfgStudentPanelUrl').value, instagram: byId('cfgInstagram').value,
           whatsapp: byId('cfgWhatsapp').value, currency: byId('cfgCurrency').value,
           payment_instructions: byId('cfgPayments').value,
           video_provider_default: byId('cfgVideoProvider').value,

@@ -15,7 +15,7 @@
 <div class="lune-loader" id="luneLoader" role="status" aria-live="polite"><div class="lune-loader-ring" aria-hidden="true"></div><p id="luneLoaderText">Cargando tu espacio...</p></div>
   <!-- CONFIGURACIÓN: pega aquí la URL /exec de tu Web App de Apps Script -->
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbxaPXgvkRYZRgBuIsf6VQ_w2iWooggS0T2OiLXo5ccFzZY4Jv8blsW6sPfcJDhttkc/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzGbJATaTsCBrISCM-jDEs6emumxwyEq9mGDPRmWe_Umpd4urHSznIuwf95vnkTf1WC/exec';
     if (localStorage.getItem('lune_theme') === 'night') document.documentElement.setAttribute('data-theme', 'night');
   </script>
 
@@ -173,7 +173,7 @@
 
   <section class="tab-panel" id="tab-pasaporte"><div class="card"><div class="eyebrow">Competencias demostradas</div><h3>Pasaporte de habilidades</h3><p class="muted-sm" style="margin:6px 0 16px">Avance basado en rúbricas aplicadas a tus prácticas aprobadas.</p><div class="skill-passport-grid" id="skillPassportGrid"></div></div></section>
 
-  <section class="tab-panel" id="tab-portafolio"><div class="card"><div class="eyebrow">Tu trabajo profesional</div><h3>Portafolio de prácticas</h3><p class="muted-sm" style="margin:6px 0 12px">Solo las prácticas aprobadas se pueden publicar. Cada publicación requiere tu consentimiento y se puede retirar cuando quieras.</p><div class="portfolio-share" id="portfolioShare"></div><section class="evolution-panel" id="practiceEvolution"></section><div class="portfolio-practice-list" id="portfolioPracticeList"></div></div></section>
+  <section class="tab-panel" id="tab-portafolio"><div class="card"><div class="eyebrow">Tu trabajo profesional</div><h3>Portafolio de prácticas</h3><p class="muted-sm" style="margin:6px 0 12px">Solo las prácticas aprobadas se pueden publicar. Cada publicación requiere tu consentimiento y se puede retirar cuando quieras.</p><div class="portfolio-share" id="portfolioShare"></div><section class="evolution-panel" id="practiceEvolution"></section><div class="portfolio-practice-list" id="portfolioPracticeList"></div></div><div class="card graduate-share-card"><div class="eyebrow">Tu siguiente paso</div><h3>Perfil profesional verificable</h3><p class="muted-sm">Comparte tus certificados vigentes y competencias evaluadas. Tú decides si queda público y puedes retirarlo cuando quieras.</p><div id="graduateProfileShare"></div></div></section>
 
   <section class="tab-panel" id="tab-notificaciones"><div class="card"><div class="chat-heading"><div><div class="eyebrow">Actividad de tu formación</div><h3>Avisos y actualizaciones</h3></div><button type="button" class="btn btn-outline btn-sm" id="markStudentNotificationsRead">Marcar como leídos</button></div><div class="notification-list" id="studentNotifications"></div></div></section>
 
@@ -805,6 +805,8 @@
       var finalPractice = finalSession ? (DB.practice_submissions || []).filter(function (p) { return String(p.session_id) === String(finalSession.id); }).sort(function (a, b) { return String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')); })[0] : null;
       var finalPassed = !!(finalPractice && String(finalPractice.status) === 'approved');
       var finalChallengeHtml = finalSession ? '<div class="final-challenge-status ' + (finalPassed ? 'passed' : '') + '"><span aria-hidden="true">' + (finalPassed ? '✓' : '✦') + '</span><div><strong>Reto final de graduación</strong><p>' + (finalPassed ? 'Aprobado. Ya cumpliste este requisito para tu certificado.' : 'Completa la práctica de «' + esc(finalSession.title) + '» y espera la aprobación de tu instructora.') + '</p></div></div>' : '';
+      var kitItems = Array.isArray(course.kit_items) ? course.kit_items : [];
+      var kitHtml = kitItems.length ? '<section class="course-kit"><div><p class="eyebrow no-line-after">Prepárate para practicar</p><h3>Kit recomendado</h3></div><ul>' + kitItems.map(function (item) { return '<li><span aria-hidden="true">✓</span>' + esc(item) + '</li>'; }).join('') + '</ul>' + (course.kit_store_url ? '<a class="btn btn-outline btn-sm" href="' + esc(course.kit_store_url) + '" target="_blank" rel="noopener">Ver dónde conseguirlo ↗</a>' : '') + '</section>' : '';
       var certHtml = '';
       if (course.certificate) {
         certHtml = '<div class="diploma-preview" style="margin-top:20px">' +
@@ -812,7 +814,7 @@
           '<div class="diploma-name">' + esc((DB.student && DB.student.name) || 'Alumna Lune') + '</div>' +
           '<div class="diploma-course">' + esc(course.title) + '</div>' +
           '<p>Código: <span class="code-box">' + esc(course.certificate.code) + '</span></p>' +
-          '<a class="btn btn-gold btn-sm" href="' + esc(course.certificate.verify_url) + '" target="_blank" rel="noopener">Ver / Imprimir certificado</a>' +
+          '<a class="btn btn-gold btn-sm" href="' + esc(course.certificate.verify_url) + '" target="_blank" rel="noopener">Descargar / imprimir PDF</a><p class="muted-sm" style="margin:8px 0 0">En la vista del certificado, pulsa “Imprimir / Guardar PDF”.</p>' +
         '</div>';
       } else {
         certHtml = '<div class="card" style="margin-top:20px"><div class="progress-row"><span>Tu certificado</span><span>' + course.progress.percent + '%</span></div>' +
@@ -831,7 +833,7 @@
         '<div class="progress-row"><span>Tu progreso</span><span>' + course.progress.completed + ' / ' + course.progress.total + ' sesiones (' + course.progress.percent + '%)</span></div>' +
         '<div class="progress" style="margin-bottom:8px"><div class="progress-bar" style="width:' + course.progress.percent + '%"></div></div>' +
         '<p class="muted-sm" style="margin-bottom:6px">' + esc(progressMsg) + '</p>' +
-        renderMoonMap(course) + renderPlayer() + renderTree(course) + certHtml;
+        kitHtml + renderMoonMap(course) + renderPlayer() + renderTree(course) + certHtml;
 
       var detail = byId('courseDetail');
       if (activeSession) bindSessionExtras(activeSession);
@@ -945,7 +947,7 @@
           '<div class="diploma-course">' + esc(c.title) + '</div>' +
           '<p>Emitido por ' + esc(cert.issued_by_name) + ' ' + esc(cert.issued_at) + '</p>' +
           '<p class="code-box" style="margin-bottom:16px">' + esc(cert.code) + '</p>' +
-          '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Ver e imprimir certificado</a></div>';
+          '<a class="btn btn-gold btn-sm" href="' + esc(cert.verify_url) + '" target="_blank" rel="noopener">Volver a descargar / imprimir PDF</a><p class="muted-sm" style="margin:8px 0 0">En la vista del certificado, pulsa “Imprimir / Guardar PDF”.</p></div>';
       }).join('');
     }
 
@@ -1063,6 +1065,16 @@
       var approved = (DB.practice_submissions || []).filter(function (p) { return String(p.status) === 'approved'; });
       var chronological = approved.slice().sort(function (a, b) { return String(a.submitted_at || '').localeCompare(String(b.submitted_at || '')); });
       byId('portfolioShare').innerHTML = DB.portfolio_url ? '<p class="muted-sm">Tu enlace de portafolio está activo.</p><div class="portfolio-url"><a href="' + esc(DB.portfolio_url) + '" target="_blank" rel="noopener">Abrir portafolio público ↗</a><button type="button" class="btn btn-ghost btn-sm" id="copyPortfolioLink">Copiar enlace</button></div>' : '<p class="muted-sm">El enlace se crea al publicar tu primer trabajo.</p>';
+      var graduateBox = byId('graduateProfileShare');
+      if (graduateBox) {
+        graduateBox.innerHTML = DB.graduate_url ? '<div class="graduate-share-row"><p class="muted-sm">Tu perfil está visible para cualquier persona con el enlace.</p><div class="graduate-share-actions"><a class="btn btn-outline btn-sm" href="' + esc(DB.graduate_url) + '" target="_blank" rel="noopener">Abrir perfil ↗</a><button type="button" class="btn btn-ghost btn-sm" id="copyGraduateLink">Copiar enlace</button><button type="button" class="btn btn-ghost btn-sm" id="hideGraduateProfile">Retirar perfil</button></div></div>' : '<p class="muted-sm">Al publicarlo, podrán consultar tus certificados vigentes y habilidades evaluadas. El perfil no muestra tu correo.</p><button type="button" class="btn btn-primary btn-sm" id="publishGraduateProfile">Publicar mi perfil profesional</button>';
+        var publishGraduate = byId('publishGraduateProfile');
+        if (publishGraduate) publishGraduate.onclick = function () { if (!confirm('¿Autorizas publicar tu nombre, certificados vigentes y competencias evaluadas en un enlace visible para quien lo tenga?')) return; api('studentSetGraduateVisibility', { visible: true, consent: true }, token).then(loadDashboard).catch(function (err) { alert(err.message || err); }); };
+        var hideGraduate = byId('hideGraduateProfile');
+        if (hideGraduate) hideGraduate.onclick = function () { api('studentSetGraduateVisibility', { visible: false }, token).then(loadDashboard).catch(function (err) { alert(err.message || err); }); };
+        var copyGraduate = byId('copyGraduateLink');
+        if (copyGraduate) copyGraduate.onclick = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(DB.graduate_url).then(function () { copyGraduate.textContent = 'Enlace copiado'; }).catch(function () { prompt('Copia tu enlace:', DB.graduate_url); }); else prompt('Copia tu enlace:', DB.graduate_url); };
+      }
       var evolution = byId('practiceEvolution');
       if (chronological.length > 1 && String(chronological[0].id) !== String(chronological[chronological.length - 1].id)) {
         var first = chronological[0], recent = chronological[chronological.length - 1];
@@ -1096,6 +1108,23 @@
       var u = String(url || '').trim();
       return (/^https?:\/\//i.test(u) && !/drive\.google\.com/i.test(u)) ? u : '';
     }
+    function liveCountdown(raw) {
+      var start = new Date(String(raw || '').replace(' ', 'T')).getTime();
+      if (!start) return '';
+      var delta = start - Date.now();
+      if (delta <= 0 && delta > -4 * 60 * 60 * 1000) return 'La sesión está en curso';
+      if (delta <= -4 * 60 * 60 * 1000) return 'Sesión finalizada';
+      var minutes = Math.floor(delta / 60000), days = Math.floor(minutes / 1440), hours = Math.floor((minutes % 1440) / 60), rest = minutes % 60;
+      return days ? 'Comienza en ' + days + ' d ' + hours + ' h' : (hours ? 'Comienza en ' + hours + ' h ' + rest + ' min' : 'Comienza en ' + Math.max(1, rest) + ' min');
+    }
+    function liveCalendarUrl(a) {
+      var start = new Date(String(a.event_at || '').replace(' ', 'T'));
+      if (isNaN(start.getTime())) return '';
+      var end = new Date(start.getTime() + Math.max(15, Number(a.duration_min || 60)) * 60000);
+      function compact(date) { return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+      var details = [a.body || a.summary || '', a.meeting_url || '', a.materials_url || ''].filter(Boolean).join('\n\n');
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(a.title || 'Masterclass Lune') + '&dates=' + compact(start) + '/' + compact(end) + '&details=' + encodeURIComponent(details);
+    }
     function renderLiveSessions(data) {
       var box = byId('liveSessionsBox');
       if (!box) return;
@@ -1110,20 +1139,30 @@
       box.innerHTML = '<div class="stack">' + list.map(function (a) {
         var url = safeLiveUrl(a.meeting_url);
         var date = formatLiveDate(a.event_at);
+        var calendar = liveCalendarUrl(a);
         return '<article class="lune-student-live">' +
           '<div class="lune-student-live-head">' +
             '<span class="lune-live-badge"><i aria-hidden="true"></i> En vivo</span>' +
             (date ? '<time>' + esc(date) + '</time>' : '') +
           '</div>' +
           '<h4>' + esc(a.title) + '</h4>' +
+          '<div class="live-countdown" data-live-countdown="' + esc(a.event_at) + '">' + esc(liveCountdown(a.event_at)) + '</div>' +
           (a.course_title ? '<p class="muted-sm">Masterclass: ' + esc(a.course_title) + '</p>' : '') +
           (a.summary ? '<p style="margin-top:8px">' + esc(a.summary) + '</p>' : '') +
           (a.body && a.body !== a.summary ? '<p class="muted-sm" style="margin-top:8px;white-space:pre-line">' + esc(a.body) + '</p>' : '') +
+          (a.materials_url ? '<a class="btn btn-outline btn-sm live-material-link" href="' + esc(a.materials_url) + '" target="_blank" rel="noopener">Abrir materiales de la sesión ↗</a>' : '') +
           (url
             ? '<div style="margin-top:16px"><a class="btn btn-gold" href="' + esc(url) + '" target="_blank" rel="noopener">Entrar a la sesión en vivo <span aria-hidden="true">→</span></a></div>'
             : '<p class="muted-sm" style="margin-top:14px">El enlace de acceso aún no ha sido publicado por la instructora.</p>') +
+          (calendar ? '<a class="btn btn-ghost btn-sm" style="margin-top:10px" href="' + esc(calendar) + '" target="_blank" rel="noopener">Agregar a mi calendario</a>' : '') +
+          (a.attended ? '<div class="live-attendance-confirmed">✓ Asistencia marcada</div>' : (a.attendance_open ? '<button type="button" class="btn btn-outline btn-sm live-attendance-button" data-live-attendance="' + esc(a.id) + '">Marcar que asistí</button>' : '<p class="muted-sm live-attendance-hint">La confirmación de asistencia se habilita 15 minutos antes de comenzar.</p>')) +
+          (a.course_id ? '<button type="button" class="btn btn-ghost btn-sm live-question-button" data-live-chat="' + esc(a.course_id) + '" data-live-cohort="' + esc(a.cohort_id || '') + '">Abrir preguntas y chat ↗</button>' : '') +
         '</article>';
       }).join('') + '</div>';
+      box.querySelectorAll('[data-live-attendance]').forEach(function (button) { button.onclick = function () { button.disabled = true; api('studentMarkLiveAttendance', { event_id: button.getAttribute('data-live-attendance') }, token).then(loadLiveSessions).catch(function (err) { button.disabled = false; alert(err.message || err); }); }; });
+      box.querySelectorAll('[data-live-chat]').forEach(function (button) { button.onclick = function () { switchTab('comunidad'); syncStudentChatCourse(button.getAttribute('data-live-chat')); syncStudentChatCohort(button.getAttribute('data-live-cohort') || ''); }; });
+      if (window.luneLiveCountdownTimer) clearInterval(window.luneLiveCountdownTimer);
+      window.luneLiveCountdownTimer = setInterval(function () { box.querySelectorAll('[data-live-countdown]').forEach(function (node) { node.textContent = liveCountdown(node.getAttribute('data-live-countdown')); }); }, 30000);
     }
     async function loadLiveSessions() {
       if (!token) return;

@@ -1,6 +1,6 @@
 # Estructura de datos · Lune Nailss Spa
 
-Todo vive en **el mismo Google Sheet** donde pegaste `Code.gs`. Ejecuta `setupLune()` para crear o completar estas 20 pestañas (solo agrega columnas faltantes, nunca borra datos).
+Todo vive en **el mismo Google Sheet** donde pegaste `Code.gs`. Ejecuta `setupLune()` para crear o completar estas 21 pestañas (solo agrega columnas faltantes, nunca borra datos).
 
 ## 1. `Config`
 | key | value | Uso |
@@ -12,6 +12,7 @@ Todo vive en **el mismo Google Sheet** donde pegaste `Code.gs`. Ejecuta `setupLu
 | `whatsapp` | +1 000 000 0000 | Link `wa.me` |
 | `currency` | USD | Precios |
 | `payment_instructions` | Texto Zelle / CashApp / Venmo | Bloque de pago en `index.html` |
+| `student_panel_url` | URL HTTPS de `student.html` | Enlace en correos de acceso y clases en vivo |
 | `certificate_min_progress` | 100 | % mínimo para emitir certificado |
 | `video_provider_default` | `youtube` \| `drive` | Proveedor por defecto |
 | `drive_video_sharing` | `private` (fijo) | Los videos de Drive son privados por correo; `setupLune()` privatiza los existentes y la API rechaza otro valor |
@@ -31,9 +32,10 @@ Todo vive en **el mismo Google Sheet** donde pegaste `Code.gs`. Ejecuta `setupLu
 | `session_version` | Contador que invalida tokens al cambiar contraseña, rol o cerrar sesión |
 | `created_at`, `updated_at` | Fechas |
 | `portfolio_code` | Código aleatorio para el portafolio público compartido por la alumna |
+| `graduate_code`, `graduate_visible` | Enlace y consentimiento para publicar el perfil profesional |
 
 ## 3. `Courses` (Masterclasses)
-`id`, `title`, `subtitle`, `description`, `category`, `level`, `price_usd`, `cover_url`, `instructor_id`, `status` (`draft` \| `published` \| `archived`), `created_at`, `updated_at`, `archived_from`
+`id`, `title`, `subtitle`, `description`, `category`, `level`, `price_usd`, `cover_url`, `instructor_id`, `status` (`draft` \| `published` \| `archived`), `created_at`, `updated_at`, `archived_from`, `kit_json`, `kit_store_url`
 
 ## 4. `Modules` (Módulos)
 `id`, `course_id`, `title`, `description`, `order_index`, `status`, `archived_from`
@@ -58,7 +60,7 @@ Todo vive en **el mismo Google Sheet** donde pegaste `Code.gs`. Ejecuta `setupLu
 Al llegar al 100% la inscripción pasa a `completed` automáticamente.
 
 ## 10. `Certificates`
-`id`, `certificate_code` (`LUNE-AAAA-XXXXX`), `user_id`, `course_id`, `status` (`valid` \| `revoked`), `issued_at`, `issued_by` (id de la instructora), `progress_percent`
+`id`, `certificate_code` (`LUNE-AAAA-XXXXX`), `user_id`, `course_id`, `status` (`valid` \| `revoked`), `issued_at`, `issued_by` (id de la instructora), `progress_percent`, `email_status`
 
 ## 11. `AccountRequests` (solicitudes de cuenta)
 `id`, `user_id`, `student_name`, `student_email`, `type` (`name_change` \| `account_deletion`), `requested_value`, `reason`, `status` (`pending` \| `approved` \| `rejected`), `admin_note`, `created_at`, `resolved_at`, `resolved_by`
@@ -66,7 +68,7 @@ Al llegar al 100% la inscripción pasa a `completed` automáticamente.
 Las alumnas envían solicitudes desde su panel. Administración puede aprobarlas o rechazarlas; un cambio de nombre aprobado actualiza `Users.name`, y una eliminación aprobada bloquea la cuenta y revoca sus sesiones.
 
 ## 12. `Announcements` (avisos y clases en vivo)
-`id`, `title`, `type` (`aviso` \| `live`), `summary`, `body`, `event_at`, `duration_min`, `meeting_url`, `course_id`, `status` (`draft` \| `published`), `created_at`, `updated_at`, `created_by`
+`id`, `title`, `type` (`aviso` \| `live`), `summary`, `body`, `event_at`, `duration_min`, `meeting_url`, `course_id`, `status` (`draft` \| `published`), `created_at`, `updated_at`, `created_by`, `cohort_id`, `materials_url`
 
 La portada solo recibe avisos publicados y nunca recibe `meeting_url`. El endpoint de alumna entrega enlaces de sesiones en vivo únicamente a cuentas con una inscripción `active` o `completed` en la masterclass asociada; si la sesión es general, requiere al menos una inscripción activa o completada. Los enlaces de Drive se rechazan.
 
@@ -94,7 +96,7 @@ Permite organizar una masterclass por grupo y fechas. Cada inscripción se puede
 ## 17. `SkillRubrics` (rúbricas de habilidades)
 `id`, `course_id`, `name`, `criteria_json`, `active`, `created_at`, `updated_at`
 
-Guarda criterios de evaluación de belleza y uñas. `setupLune()` y el panel agregan una rúbrica inicial cuando un curso activo no tiene una.
+Guarda criterios de evaluación del curso. `setupLune()` y el panel agregan una rúbrica inicial cuando un curso activo no tiene una.
 
 ## 18. `SkillAssessments` (evaluaciones)
 `id`, `submission_id`, `user_id`, `course_id`, `session_id`, `rubric_id`, `scores_json`, `score_percent`, `feedback`, `evaluated_by`, `evaluated_at`
@@ -102,7 +104,7 @@ Guarda criterios de evaluación de belleza y uñas. `setupLune()` y el panel agr
 Registra el resultado por criterio y alimenta el pasaporte de habilidades de la alumna.
 
 ## 19. `Notifications` (notificaciones)
-`id`, `user_id`, `type`, `title`, `body`, `target_url`, `is_read`, `email_status`, `created_at`
+`id`, `user_id`, `type`, `title`, `body`, `target_url`, `is_read`, `email_status`, `created_at`, `event_id`
 
 Centraliza avisos sobre pagos, prácticas, anuncios y cambios de cuenta. El correo se intenta enviar cuando hay una dirección válida configurada.
 
@@ -110,6 +112,13 @@ Centraliza avisos sobre pagos, prácticas, anuncios y cambios de cuenta. El corr
 `id`, `actor_id`, `actor_role`, `action`, `entity_type`, `entity_id`, `summary`, `created_at`
 
 Conserva el historial de acciones de operación para facilitar seguimiento.
+
+## 21. `LiveAttendance` (asistencia a clases en vivo)
+`id`, `event_id`, `user_id`, `course_id`, `cohort_id`, `attended_at`, `source`
+
+Cada alumna puede confirmar asistencia desde 15 minutos antes hasta 45 minutos después del cierre de la clase. Se guarda una sola confirmación por persona y sesión.
+
+Los campos opcionales nuevos `Users.graduate_code` y `Users.graduate_visible` controlan el perfil público de egresada. `Courses.kit_json` y `Courses.kit_store_url` guardan los requisitos y recursos recomendados para una masterclass.
 ## Pestañas legacy (solo para migración)
 `Students`, `Lessons` y `Enrollments` antiguos se leen en `setupLune()` y se migran a `Users`, `Modules`, `Stages`, `Sessions` y el nuevo `Enrollments`. No los borres hasta confirmar que todo migró bien (Ver → Registros muestra el conteo).
 
